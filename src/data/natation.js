@@ -19,7 +19,19 @@ const NAT_THEMES = {
   H4: "Histoire 4 - Disciplines et Paris 2024",
   A1: "Analyse - Vitesse, fréquence, amplitude, indice de nage"
 };
-const NAT_Q = [];
+// Quelques vrai/faux pour réviser vite les calculs d'analyse (2e chance) ; les évals restent en QCM A à E
+const NAT_Q = [
+["A","A1","Un 50 m nagé en 25 s correspond à une vitesse moyenne de 2 m/s.",1,"Vitesse = distance / temps = 50 / 25 = 2 m/s."],
+["A","A1","En crawl, 60 coups de bras correspondent à 60 cycles.",0,"Un cycle = un coup de bras droit + un coup de bras gauche : 60 coups de bras = 30 cycles. Pareil en dos."],
+["A","A1","En brasse, un coup de bras compte pour un cycle.",1,"Papillon et brasse : les deux bras travaillent ensemble, 1 coup = 1 cycle."],
+["A","A1","Pour calculer l'amplitude, on garde la coulée dans la distance parcourue.",0,"On retire la coulée en temps ET en distance : amplitude, fréquence et indice se calculent sur la partie nagée."],
+["A","A1","L'indice de nage se calcule en multipliant la vitesse de nage par l'amplitude.",1,"Indice = vitesse x amplitude : il mesure la capacité à aller vite avec peu de cycles."],
+["A","A1","Au haut niveau, l'indice de nage est plus élevé en brasse qu'en crawl.",0,"Repères : crawl 4-4,5, dos 3,5-4, papillon 3,2-3,8, brasse 2,6-3. La brasse a l'indice le plus bas."],
+["A","A1","Au haut niveau, la fréquence gestuelle est plus élevée en dos qu'en papillon.",0,"Repères : papillon 55-56, crawl 52-53, brasse 50, dos 46-47 cycles/min. Le dos est le plus lent."],
+["A","A1","Sur un 200 m, passer en 1'00\"00 aux 100 m puis nager le second 100 m en 59\"00 est un negative split.",1,"Negative split : la seconde moitié de course est plus rapide que la première."],
+["A","A1","Sur un 100 m papillon, le premier 50 m représente environ 46,8 % du temps total.",1,"Papillon 46,8 / 53,2 % : c'est la nage où l'on ralentit le plus en fin de course."],
+["A","A1","Sur un 4 nages, la brasse est la partie qui prend le plus de temps.",1,"200 4N : papillon 22 %, dos 25 %, brasse 29 %, NL 24 %."]
+];
 const NAT_MCQ = [
 // ===================== R1 - FFN, records, compétitions =====================
 ["R","R1","Le rôle de la FFN :",["Élaborer des règlements","Des règlements qui s'appliquent à tous les niveaux de compétition","Des règlements réservés aux compétitions internationales","Établir un programme de compétitions","Homologuer les records du monde à la place de World Aquatics"],[0,1,3],"La FFN élabore des règlements valables à tous les niveaux et établit un programme de compétitions. Les records du monde relèvent de World Aquatics."],

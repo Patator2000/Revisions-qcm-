@@ -40,7 +40,7 @@ const SUBJECTS = {
     F: {vf: NAT_Q, qcm: NAT_MCQ, open: []}, THEMES: NAT_THEMES, PARTS: NAT_PARTS,
     FOCUS: [], doc: "qcm-natation", ls: "qcm-natation-progress-v1",
     RATE: {vf: 30, qcm: 60}, QCM: {ok: 0.4, ko: 0.2}, BAREME: "barème des évals (+0,4 par proposition juste cochée, -0,2 par fausse)",
-    FMT_LABEL: {qcm: "QCM (A à E)"}, COURS: NAT_COURS,
+    FMT_LABEL: {qcm: "QCM (A à E)", vf: "Vrai / Faux"}, FMT0: "qcm", COURS: NAT_COURS,
     FMT_HELP: {qcm: "Comme aux évals : propositions A à E, une ou plusieurs justes. +0,4 par proposition juste cochée, -0,2 par proposition fausse cochée."},
     TARGETS: [
       {id:"regles", label:"Éval règlement", desc:"tout le règlement", fmt:"qcm", themes:["R1","R2","R3","R4"], sim:{n:30, sec:1800}},
@@ -56,7 +56,7 @@ for (const id in SUBJECTS) {
   S.id = id; S.FOCUSSET = new Set(S.FOCUS);
   S.K = {}; for (const f in S.F) S.K[f] = S.F[f].map(q => qLocked(q) ? q[2].lock : (f === "vf" ? "" : PREFIX[f]) + hkey(q[2]));
   S.mem = {}; S.ref = null; S.saving = false; S.dirty = false; S.timer = null;
-  S.sel = new Set(Object.keys(S.THEMES)); S.fmt = ["vf","qcm","open"].find(f => S.F[f] && S.F[f].length) || "vf"; S.target = null; S.sess = null;
+  S.sel = new Set(Object.keys(S.THEMES)); S.fmt = (S.FMT0 && S.F[S.FMT0] && S.F[S.FMT0].length) ? S.FMT0 : ["vf","qcm","open"].find(f => S.F[f] && S.F[f].length) || "vf"; S.target = null; S.sess = null;
   S.TARGETS = S.TARGETS || []; S.RATE = S.RATE || {vf: 30, qcm: 60};
 }
 // Question Kinésis+ pas encore chargée : [partie, thème, {lock: clé}] (voir tools/contenu.js)
