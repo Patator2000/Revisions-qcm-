@@ -3216,7 +3216,8 @@ function handleVoice(raw){
     if (c.vf) { answerVF(2); return ok("NE SAIS PAS"); }
     answerMCQnsp(); return ok("NE SAIS PAS");
   }
-  if (c.nav && /\bsuivant/.test(t)) { $("next").click(); return ok(); }
+  // garde-fou : deux « suivante » à moins de 0,8 s d'écart = le même mot entendu deux fois
+  if (c.nav && /\bsuivant/.test(t)) { if (Date.now() - (window.__vNextAt || 0) < 800) return ok(); window.__vNextAt = Date.now(); $("next").click(); return ok(); }
   if (c.nav && /\bprecedent/.test(t)) { $("prev").click(); return ok(); }
   if (c.vf) {
     if (isLocked()) return /\b(vrai|faux)\b/.test(t) ? ok("déjà répondu, dis « suivante »") : false;
@@ -4034,15 +4035,18 @@ async function voskStart(){
 // un court instant pendant la phrase, et on ignore ensuite sa répétition dans le résultat final.
 const VOSK_QUICK = /^(vrai|faux|suivante?|précédente?|valider?)$/;
 let vExec = {}; // nombre de fois où chaque commande a déjà été exécutée dans la phrase en cours
-const vCount = (words, w) => words.filter(x => x === w).length;
+// « suivant » et « suivante » sont la même commande : le moteur hésite souvent entre les deux pendant la phrase,
+// et les compter séparément faisait sauter deux questions d'un coup
+const vCanon = w => w.replace(/^suivante?$/, "suivante").replace(/^précédente?$/, "précédente").replace(/^valider?$/, "valider");
+const vCount = (words, w) => words.filter(x => vCanon(x) === vCanon(w)).length;
 function voskEarlyCommit(p){
   if (p === vPartial) return;
   vPartial = p; clearTimeout(vPartialT);
-  const words = p.split(" "), last = words[words.length - 1];
-  if (!VOSK_QUICK.test(last) || (vExec[last] || 0) >= vCount(words, last)) return;
+  const words = p.split(" "), last = words[words.length - 1], key = vCanon(last);
+  if (!VOSK_QUICK.test(last) || (vExec[key] || 0) >= vCount(words, last)) return;
   vPartialT = setTimeout(() => {
-    if (vPartial !== p || (vExec[last] || 0) >= vCount(words, last)) return;
-    vExec[last] = (vExec[last] || 0) + 1;
+    if (vPartial !== p || (vExec[key] || 0) >= vCount(words, last)) return;
+    vExec[key] = (vExec[key] || 0) + 1;
     if (!handleVoice(last)) setVoiceNote(`Entendu « ${last} » mais pas compris. ${voiceHelpText()}`);
   }, 300);
 }
@@ -4051,7 +4055,7 @@ function voskFinal(t, done){
   const words = t.split(" ");
   if (!words.every(x => VOSK_QUICK.test(x))) return false;
   const seen = {};
-  words.forEach(x => { seen[x] = (seen[x] || 0) + 1; if (seen[x] > (done[x] || 0)) handleVoice(x); });
+  words.forEach(x => { const k = vCanon(x); seen[k] = (seen[k] || 0) + 1; if (seen[k] > (done[k] || 0)) handleVoice(x); });
   return true;
 }
 function voskResetAudio(){

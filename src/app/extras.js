@@ -126,7 +126,8 @@ function handleVoice(raw){
     if (c.vf) { answerVF(2); return ok("NE SAIS PAS"); }
     answerMCQnsp(); return ok("NE SAIS PAS");
   }
-  if (c.nav && /\bsuivant/.test(t)) { $("next").click(); return ok(); }
+  // garde-fou : deux « suivante » à moins de 0,8 s d'écart = le même mot entendu deux fois
+  if (c.nav && /\bsuivant/.test(t)) { if (Date.now() - (window.__vNextAt || 0) < 800) return ok(); window.__vNextAt = Date.now(); $("next").click(); return ok(); }
   if (c.nav && /\bprecedent/.test(t)) { $("prev").click(); return ok(); }
   if (c.vf) {
     if (isLocked()) return /\b(vrai|faux)\b/.test(t) ? ok("déjà répondu, dis « suivante »") : false;
