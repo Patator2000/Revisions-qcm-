@@ -316,6 +316,9 @@ function planData(){
         if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l || 0), R.p));
       });
       if (!total) continue;
+      // même matière, même programme qu'un examen plus proche (ex. CCI 2e chance après le CCI 2) : une seule ligne, la plus proche
+      const sig = x.id + ":" + [...th].sort().join();
+      if (out.some(o => o.sig === sig && o.d <= d)) continue;
       // on vise les questions les plus proches de la maîtrise en premier : c'est le chemin le plus court vers l'objectif
       const aim = Math.ceil(total * G), toDo = SEEN ? unseen : Math.max(0, aim - m);
       const need = SEEN ? unseen : costs.sort((a, b) => a - b).slice(0, toDo).reduce((a, b) => a + b, 0);
@@ -323,7 +326,7 @@ function planData(){
       const days = Math.max(1, d - 1); // la veille : simulation
       const goal = need ? Math.ceil((need + doneToday) / days) : 0;
       out.push({x, t, d, total, m, left: toDo, aim, goal, doneToday, themes: [...th], R, seen: SEEN,
-        bestFmt: Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || t.fmt || fmtList(x)[0]});
+        sig, bestFmt: Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || t.fmt || fmtList(x)[0]});
     }
   }
   return out.sort((a, b) => a.d - b.d);
