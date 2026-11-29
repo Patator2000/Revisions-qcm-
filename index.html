@@ -2393,7 +2393,7 @@ const SUBJECTS = {
     TARGETS: [
       {id:"regles", label:"Éval règlement", desc:"tout le règlement", fmt:"qcm", themes:["R1","R2","R3","R4"], sim:{n:30, sec:1800}},
       {id:"histoire", label:"Éval histoire", desc:"l'histoire de la natation, des origines à Paris 2024", fmt:"qcm", themes:["H1","H2","H3","H4"], sim:{n:30, sec:1800}},
-      {id:"second", label:"2e chance", date:"", desc:"histoire et calculs d'analyse de la performance", fmt:"qcm", themes:["H1","H2","H3","H4","A1"], sim:{n:30, sec:1800}}
+      {id:"second", label:"2e chance", date:"", desc:"histoire et calculs d'analyse, 34 questions à 0,6 point", fmt:"qcm", perQ:0.6, themes:["H1","H2","H3","H4","A1"], sim:{n:34, sec:1800}}
     ],
     exam: "Deux évaluations séparées : l'une sur le règlement, l'autre sur l'histoire de la natation. 2e chance : histoire et calculs d'analyse de la performance."
   }
@@ -2468,9 +2468,13 @@ function summary(Sx, f){
 }
 // Barème QCM : par défaut celui du CT de physio (question sur 1 point, -0,33 par proposition fausse) ;
 // une matière peut avoir le sien (S.QCM = {ok, ko} : points par proposition juste / fausse cochée)
-function mcqScore(q, sel){ const n = q[4].length, B = S && S.QCM; let s = 0; for (const j of sel) s += q[4].includes(j) ? (B ? B.ok : 1/n) : (B ? -B.ko : -0.33); return Math.round(s * 1000) / 1000; }
-function mcqPositive(q, sel){ const n = q[4].length, B = S && S.QCM; const c = sel.filter(j => q[4].includes(j)).length; return B ? c * B.ok : c / n; }
-function mcqMax(q){ const B = S && S.QCM; return B ? q[4].length * B.ok : 1; }
+// Barème propre à un examen (ex. 2e chance natation : 0,6 point par question entièrement juste, rien sinon)
+function qcmPerQ(){ const t = S && S.TARGETS && S.TARGETS.find(x => x.id === S.target); return t && t.perQ ? t.perQ : 0; }
+function mcqExact(q, sel){ return sel.length === q[4].length && sel.every(j => q[4].includes(j)); }
+function mcqScore(q, sel){ const P = qcmPerQ(); if (P) return mcqExact(q, sel) ? P : 0;
+  const n = q[4].length, B = S && S.QCM; let s = 0; for (const j of sel) s += q[4].includes(j) ? (B ? B.ok : 1/n) : (B ? -B.ko : -0.33); return Math.round(s * 1000) / 1000; }
+function mcqPositive(q, sel){ const P = qcmPerQ(); if (P) return mcqExact(q, sel) ? P : 0; const n = q[4].length, B = S && S.QCM; const c = sel.filter(j => q[4].includes(j)).length; return B ? c * B.ok : c / n; }
+function mcqMax(q){ const P = qcmPerQ(); if (P) return P; const B = S && S.QCM; return B ? q[4].length * B.ok : 1; }
 function fmtName(f, x){ x = x || S; return (x && x.FMT_LABEL && x.FMT_LABEL[f]) || FMT_LABEL[f]; }
 const fr = (x, d=2) => (Math.round(x*100)/100).toFixed(d).replace(".", ",").replace(/,00$/, "").replace(/(,\d)0$/, "$1");
 
