@@ -5,7 +5,8 @@
 // [partie, thème, énoncé, [propositions A..E], [indices des justes], explication]
 const NAT_PARTS = {
   R: "Partie 1 - Le règlement",
-  H: "Partie 2 - L'histoire"
+  H: "Partie 2 - L'histoire",
+  A: "Partie 3 - Analyser la performance (calculs)"
 };
 const NAT_THEMES = {
   R1: "Règlement 1 - FFN, records et compétitions",
@@ -15,7 +16,8 @@ const NAT_THEMES = {
   H1: "Histoire 1 - Des origines à la sportivisation",
   H2: "Histoire 2 - Les grandes dates olympiques",
   H3: "Histoire 3 - De la FINA à World Aquatics, les combinaisons",
-  H4: "Histoire 4 - Disciplines et Paris 2024"
+  H4: "Histoire 4 - Disciplines et Paris 2024",
+  A1: "Analyse - Vitesse, fréquence, amplitude, indice de nage"
 };
 const NAT_Q = [];
 const NAT_MCQ = [
@@ -92,6 +94,27 @@ const NAT_MCQ = [
 
 // ===================== Fiche de cours : l'histoire de la natation =====================
 // Reprend le cours, dans l'ordre chronologique. [repère, texte]
+
+// ===================== A1 - Analyser la performance (calculs) =====================
+NAT_MCQ.push(
+["A","A1","Les formules de base :",["Vitesse = distance / temps","Amplitude = distance nagée / nombre de cycles","Fréquence = nombre de cycles / temps","Indice de nage = vitesse x amplitude","Indice de nage = fréquence x amplitude"],[0,1,2,3],"Vitesse = d / t ; amplitude = distance par cycle ; fréquence = cycles par unité de temps ; indice = vitesse x amplitude. Fréquence x amplitude donne la vitesse, pas l'indice."],
+["A","A1","Compter les cycles :",["En crawl, 1 cycle = un coup de bras droit + un coup de bras gauche","En crawl, 60 coups de bras = 60 cycles","En dos, cycles = coups de bras / 2","En papillon, 1 coup de bras = 1 cycle","En brasse, 1 coup de bras = 1 cycle"],[0,2,3,4],"Crawl et dos : on divise les coups de bras par 2 (60 coups = 30 cycles). Papillon et brasse : les deux bras travaillent ensemble, 1 coup = 1 cycle."],
+["A","A1","Un nageur parcourt 50 m en 31,25 s :",["Sa vitesse moyenne est de 1,6 m/s","Sa vitesse moyenne est de 1,56 m/s","On calcule 50 / 31,25","On calcule 31,25 / 50","Sa vitesse est de 96 m/min"],[0,2,4],"v = 50 / 31,25 = 1,6 m/s, soit 1,6 x 60 = 96 m/min."],
+["A","A1","Un nageur fait 20 cycles en 24 s :",["Il faut convertir le temps en minutes : 24 s = 0,4 min","Sa fréquence est de 50 cycles/min","Sa fréquence est de 0,83 cycle/min","On peut aussi faire 20 / 24 x 60","Sa fréquence est de 48 cycles/min"],[0,1,3],"F = 20 / 0,4 = 50 cycles/min, ce qui revient à 20 / 24 x 60."],
+["A","A1","Sur un 25 m, la coulée fait 5 m et le nageur fait ensuite 12 cycles :",["La distance nagée est de 20 m","L'amplitude est de 20 / 12 = 1,67 m par cycle","L'amplitude est de 25 / 12 = 2,08 m par cycle","On retire la coulée en distance pour calculer l'amplitude","On garde la coulée dans la distance pour l'amplitude"],[0,1,3],"Méthode du cours : amplitude, fréquence et indice se calculent sur la partie nagée, coulées retirées en temps ET en distance."],
+["A","A1","La méthode de calcul validée en cours :",["Vitesse et pourcentages : sur les 25 m complets","Amplitude, fréquence et indice : sur la partie nagée seulement","Les coulées sont retirées en temps et en distance pour l'amplitude, la fréquence et l'indice","Les coulées sont retirées seulement en temps","Le départ et le virage (10 m) se comparent aux vitesses moyennes par nage"],[0,1,2,4],"La vitesse globale se prend sur les 25 m entiers ; les indicateurs de nage se calculent sans les coulées, en temps comme en distance."],
+["A","A1","Indice de nage : vitesse de nage 1,8 m/s, amplitude 2 m/cycle :",["L'indice vaut 3,6","L'indice vaut 0,9","C'est un niveau correct en crawl (repère haut niveau 4 à 4,5)","Il reflète la capacité à aller vite avec peu de cycles","Un indice plus élevé indique un moins bon niveau"],[0,2,3],"Indice = 1,8 x 2 = 3,6. Plus il est élevé, meilleur est le nageur : vitesse obtenue avec de grands cycles."],
+["A","A1","Le lien entre fréquence, amplitude et vitesse :",["Vitesse = fréquence x amplitude (avec des unités cohérentes)","50 cycles/min x 2 m = 100 m/min, soit environ 1,67 m/s","Fréquence et amplitude sont indépendantes, on peut les étudier séparément","On cherche le meilleur compromis entre fréquence et amplitude","En fin de course, la fatigue fait souvent baisser l'amplitude"],[0,1,3,4],"C'est un couple : pour garder la vitesse, si l'amplitude baisse (fatigue), la fréquence doit monter."],
+["A","A1","Repères de fréquence au haut niveau (cycles/min) :",["Papillon 55-56","Crawl 52-53","Brasse 50","Dos 46-47","Le dos a la fréquence la plus élevée"],[0,1,2,3],"Le dos a la fréquence la plus basse ; le papillon la plus haute."],
+["A","A1","Repères d'amplitude au haut niveau (m/cycle) :",["Crawl 2,1-2,2","Dos 2-2,1","Papillon 1,8-1,9","Brasse 1,7","La brasse a la plus grande amplitude"],[0,1,2,3],"Le crawl a la plus grande amplitude, la brasse la plus petite."],
+["A","A1","Repères d'indice de nage au haut niveau :",["Crawl 4-4,5","Dos 3,5-4","Papillon 3,2-3,8","Brasse 2,6-3","La brasse a l'indice le plus élevé"],[0,1,2,3],"Le crawl a l'indice le plus élevé, la brasse le plus bas."],
+["A","A1","Répartition du temps sur un 100 m (premier 50 / second 50) :",["Crawl 48 % / 52 %","Dos 48,5 % / 51,5 %","Brasse 47 % / 53 %","Papillon 46,8 % / 53,2 %","En papillon, le premier 50 représente la plus grande part du temps"],[0,1,2,3],"Le papillon a la plus PETITE part sur le premier 50 : c'est la nage où l'on ralentit le plus en fin de course."],
+["A","A1","100 m crawl en 60 s, passage aux 50 m en 28,8 s :",["Le premier 50 représente 48 % du temps total","On calcule 28,8 / 60 x 100","Le second 50 a été nagé en 31,2 s","C'est une répartition typique du crawl","C'est un negative split"],[0,1,2,3],"28,8 / 60 = 48 % ; second 50 = 60 - 28,8 = 31,2 s, plus lent : ce n'est pas un negative split."],
+["A","A1","Les temps de passage :",["Negative split : la seconde moitié est plus rapide que la première","200 m : 1'00\"00 aux 100 m puis 59\"00 sur le second 100 m = negative split","Une baisse de vitesse précoce peut révéler un départ trop rapide","Une baisse de vitesse précoce peut révéler un manque d'aérobie","On analyse seulement le temps final"],[0,1,2,3],"Analyser une performance, c'est comprendre comment le temps final a été obtenu : passages et gestuelle."],
+["A","A1","Répartition du temps sur un 4 nages :",["200 4N : papillon 22 %, dos 25 %, brasse 29 %, NL 24 %","La brasse est la partie la plus longue","100 4N : papillon environ 20 % du temps","Le papillon est la partie la plus longue","100 4N : brasse environ 30 %"],[0,1,2,4],"La brasse, nage la plus lente, prend le plus de temps ; le papillon, nagé en premier, le moins."],
+["A","A1","Comparer des performances :",["On peut calculer l'écart en % au record du monde","Cet écart permet de comparer un 50 m et un 1500 m","La table de cotation FFN attribue jusqu'à 1000 points","La table FFN permet de comparer entre épreuves et entre sexes","On ne peut comparer que des temps sur la même distance"],[0,1,2,3],"Pourcentage d'écart à un étalon ou points FFN : deux façons de comparer des courses différentes."]
+);
+
 const NAT_COURS = {
   titre: "Le cours : l'histoire de la natation",
   intro: "La pratique sportive de la natation n'a qu'environ 150 ans, mais l'homme nage depuis la Préhistoire. Lis la frise une fois en entier, puis passe aux QCM d'histoire.",
@@ -158,6 +181,18 @@ const NAT_COURS = {
       ["Natation artistique", "Synchronisation, technique, chorégraphie, expression ; apnées ; duo mixte possible ; musique sous l'eau ; portés sans appui au fond grâce au rétropédalage."],
       ["Hors World Aquatics", "Le sauvetage sportif et la nage avec palmes."],
       ["Paris 2024", "Natation course : duel États-Unis / Australie, Léon Marchand et Summer McIntosh. Eau libre : drafting, arrivée à la plaque. Water-polo : finale hommes Serbie / Croatie, l'Espagne championne chez les femmes face à l'Australie. Plongeon : hégémonie chinoise, surtout en synchronisé."]
+    ]},
+    {titre: "Calculs d'analyse (2e chance)", reperes: [
+      ["Vitesse", "distance / temps, sur les 25 m complets (ex. 50 m en 31,25 s = 1,6 m/s)"],
+      ["Cycles", "crawl et dos : coups de bras / 2 ; papillon et brasse : 1 coup = 1 cycle"],
+      ["Fréquence", "cycles / temps en minutes, sur la partie nagée (20 cycles en 24 s = 50 cycles/min)"],
+      ["Amplitude", "distance nagée / cycles, coulées retirées (20 m en 12 cycles = 1,67 m/cycle)"],
+      ["Indice de nage", "vitesse de nage x amplitude (1,8 m/s x 2 m = 3,6)"],
+      ["Repères fréquence", "papillon 55-56, crawl 52-53, brasse 50, dos 46-47 cycles/min"],
+      ["Repères amplitude", "crawl 2,1-2,2, dos 2-2,1, papillon 1,8-1,9, brasse 1,7 m/cycle"],
+      ["Repères indice", "crawl 4-4,5, dos 3,5-4, papillon 3,2-3,8, brasse 2,6-3"],
+      ["100 m : 1er / 2e 50", "crawl 48/52 %, dos 48,5/51,5 %, brasse 47/53 %, papillon 46,8/53,2 %"],
+      ["4 nages (200 m)", "papillon 22 %, dos 25 %, brasse 29 %, NL 24 %"]
     ]}
   ]
 };

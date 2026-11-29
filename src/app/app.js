@@ -44,9 +44,10 @@ const SUBJECTS = {
     FMT_HELP: {qcm: "Comme aux évals : propositions A à E, une ou plusieurs justes. +0,4 par proposition juste cochée, -0,2 par proposition fausse cochée."},
     TARGETS: [
       {id:"regles", label:"Éval règlement", desc:"tout le règlement", fmt:"qcm", themes:["R1","R2","R3","R4"], sim:{n:30, sec:1800}},
-      {id:"histoire", label:"Éval histoire", desc:"l'histoire de la natation, des origines à Paris 2024", fmt:"qcm", themes:["H1","H2","H3","H4"], sim:{n:30, sec:1800}}
+      {id:"histoire", label:"Éval histoire", desc:"l'histoire de la natation, des origines à Paris 2024", fmt:"qcm", themes:["H1","H2","H3","H4"], sim:{n:30, sec:1800}},
+      {id:"second", label:"2e chance", date:"", desc:"histoire et calculs d'analyse de la performance", fmt:"qcm", themes:["H1","H2","H3","H4","A1"], sim:{n:30, sec:1800}}
     ],
-    exam: "Deux évaluations séparées : l'une sur le règlement, l'autre sur l'histoire de la natation."
+    exam: "Deux évaluations séparées : l'une sur le règlement, l'autre sur l'histoire de la natation. 2e chance : histoire et calculs d'analyse de la performance."
   }
 };
 const PREFIX = {vf: "q", qcm: "m", open: "o"};
