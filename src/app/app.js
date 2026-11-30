@@ -1,5 +1,6 @@
 // ================= Matières =================
 const ICONS = {
+  lutte: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="5" r="1.8"/><circle cx="17" cy="5" r="1.8"/><path d="M7 7.5v5l-3 6M7 12.5l3 6M17 7.5v5l3 6M17 12.5l-3 6M8.5 9.5l7 0"/></svg>',
   natation: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="16.5" cy="6" r="1.8"/><path d="M4 11.5l4.5-3 3.5 2.5 3-1.5"/><path d="M2 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/></svg>',
   anat: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>',
   physio: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.60 10.60 L11.67 12.95 L11.67 17.65 L7.60 20.00 L3.53 17.65 L3.53 12.95Z M11.67 12.95 L15.74 10.60 L19.81 12.95 L19.81 17.65 L15.74 20.00 L11.67 17.65 M4.75 16.95 L4.75 13.65 M10.45 16.95 L7.60 18.59 M15.74 12.01 L18.59 13.66 M18.59 16.95 L15.74 18.59 M15.74 10.60 L15.74 7.30"/><circle cx="15.74" cy="5.60" r="1.7"/></svg>'
@@ -48,6 +49,17 @@ const SUBJECTS = {
       {id:"second", label:"2e chance", date:"2026-12-07", desc:"histoire et calculs d'analyse, 34 questions à 0,6 point", fmt:"qcm", perQ:0.6, themes:["H1","H2","H3","H4","A1"], sim:{n:34, sec:1800}}
     ],
     exam: "Deux évaluations séparées : l'une sur le règlement, l'autre sur l'histoire de la natation. 2e chance : histoire et calculs d'analyse de la performance."
+  },
+  lutte: {
+    name: "Lutte", desc: "Le CCI théorique : sports de combat, arts martiaux, règlement et technique de la lutte",
+    F: {vf: LUTTE_Q, qcm: [], open: LUTTE_OPEN}, THEMES: LUTTE_THEMES, PARTS: LUTTE_PARTS,
+    FOCUS: [], doc: "qcm-lutte", ls: "qcm-lutte-progress-v1",
+    RATE: {vf: 30, qcm: 60}, FMT0: "open", COURS: LUTTE_COURS,
+    FMT_LABEL: {open: "Questions du CCI", vf: "Vrai / Faux"},
+    TARGETS: [
+      {id:"cci", label:"CCI théorique", date:"", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", themes:["L1","L2","L3","L4"]}
+    ],
+    exam: "CCI théorique : 20 questions ouvertes sur 20 points."
   }
 };
 const PREFIX = {vf: "q", qcm: "m", open: "o"};
@@ -605,7 +617,7 @@ function renderOpen(q){
   const a = answers[cur] || (answers[cur] = {text:"", shown:false, self:null, ai:null});
   const box = $("answers"); box.className = "openq"; box.innerHTML = "";
   const ta = document.createElement("textarea"); ta.className = "answer"; ta.rows = 7;
-  ta.placeholder = "Rédige ta réponse comme à l'écrit du CP : phrases courtes, mots clés, valeurs chiffrées, exemples.";
+  ta.placeholder = "Rédige ta réponse comme à l'écrit : phrases courtes, mots clés, valeurs chiffrées, exemples.";
   ta.value = a.text; ta.oninput = () => { a.text = ta.value; };
   ta.addEventListener("keydown", e => e.stopPropagation());
   box.appendChild(ta);
