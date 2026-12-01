@@ -299,6 +299,23 @@ function planCost(k, p){ return k <= 0 ? 0 : p >= 0.999 ? k : (Math.pow(1 / p, k
 function planGoalKey(){ return "kinesis-plangoal-" + (typeof mailUserKey === "function" ? mailUserKey() : "local"); }
 // « vu » = révision de surface : voir chaque question au moins une fois
 function planGoal(){ try { const r = localStorage.getItem(planGoalKey()); if (r === "vu") return "vu"; const v = +r; return [50, 80, 100].includes(v) ? v : 100; } catch(e) { return 100; } }
+// Note estimée sur 20 d'un contrôle de questions ouvertes : pour chaque question, moyenne de tes 3 dernières
+// auto-évaluations (je savais 1, à moitié 0,5, pas su 0) ; une question jamais faite compte 0.
+// Les vrai/faux n'entrent pas dans la note.
+function qNote(x, k){
+  const st = x.mem[k]; if (!st) return 0;
+  if (st.r && st.r.length) return st.r.reduce((a, b) => a + b, 0) / st.r.length;
+  return st.l >= 2 ? 1 : st.l === 1 ? 0.5 : 0;
+}
+function noteData(x, t){
+  const qs = []; (x.F.open || []).forEach((q, i) => { if (t.themes.includes(q[1]) && /^\d+\./.test(q[2])) qs.push(qNote(x, x.K.open[i])); });
+  if (!qs.length) return null;
+  const est = qs.reduce((a, b) => a + b, 0) * 20 / qs.length, goal = t.note;
+  // combien de questions remonter à 1 pour atteindre l'objectif, en commençant par les plus faibles
+  let gap = (goal - est) * qs.length / 20, left = 0;
+  for (const v of [...qs].sort((a, b) => a - b)) { if (gap <= 0.001) break; gap -= 1 - v; left++; }
+  return {est: Math.round(est * 4) / 4, goal, left, n: qs.length, seen: qs.filter(v => v > 0).length};
+}
 function planData(){
   const goalSet = planGoal(), SEEN = goalSet === "vu", G = SEEN ? 1 : goalSet / 100;
   const today = dayKey(), out = [];
@@ -316,6 +333,12 @@ function planData(){
         if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l || 0), R.p));
       });
       if (!total) continue;
+      if (t.note) { // objectif en note sur 20 (CCI de lutte) plutôt qu'en pourcentage de maîtrise
+        const N = noteData(x, t);
+        if (N) { const h = (x.mem._h || {})[today] || {};
+          out.push({x, t, d, N, total: N.n, m: 0, left: N.left, goal: N.left, doneToday: h.a || 0, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: "open"});
+          continue; }
+      }
       const sig = x.id + ":" + [...th].sort().join();
       // on vise les questions les plus proches de la maîtrise en premier : c'est le chemin le plus court vers l'objectif
       const aim = Math.ceil(total * G), toDo = SEEN ? unseen : Math.max(0, aim - m);
@@ -343,6 +366,7 @@ function planHtml(P){
   if (!P.length && !RD.length) return "";
   const day = d => new Date(d + "T08:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
   const rows = P.map((p, n) => {
+    if (p.N) return noteRow(p, n, day);
     const pct = Math.round(p.m / p.total * 100), todayPct = p.goal ? Math.min(100, Math.round(p.doneToday / p.goal * 100)) : 100;
     const msg = !p.left ? (p.seen ? "Tu as tout vu : passe à un objectif de maîtrise." : "Objectif atteint : garde le rythme avec une simulation.")
       : p.d === 0 ? "C'est aujourd'hui."
@@ -363,6 +387,18 @@ function planHtml(P){
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
     <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button><span class="plan-sep">maîtriser</span>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
 }
+function noteRow(p, n, day){
+  const N = p.N, fr2 = v => String(v).replace(".", ","), ok = N.est >= N.goal;
+  const msg = ok ? `Objectif atteint : ${fr2(N.est)}/20. Refais un CCI blanc pour confirmer.`
+    : !N.seen ? "Fais un CCI blanc : les 20 questions, rédigées comme à l'écrit."
+    : `Encore ${N.left} question${N.left > 1 ? "s" : ""} à remonter pour viser ${N.goal}`;
+  return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><span class="plan-d">${day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-bar plan-note" title="Note estimée"><i style="width:${Math.min(100, N.est / 20 * 100)}%"></i><s style="left:${N.goal / 20 * 100}%"></s></div>
+      <div class="plan-f"><span>${msg}</span><span>note estimée <b>${fr2(N.est)}/20</b> · objectif ${N.goal}</span></div>
+      <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${!N.seen ? "CCI blanc" : ok ? "Continuer" : "Réviser"}</button>
+    </div>`;
+}
 function renderPlan(){
   const box = $("plan"); if (!box) return;
   let P = []; try { P = planData(); } catch(e) { console.warn("plan", e); }
@@ -373,12 +409,12 @@ function renderPlan(){
   box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => {
     const p = P[+b.dataset.plan]; S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
     fmt = S.fmt = p.bestFmt;
-    const rest = p.goal - p.doneToday;
-    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: false, shuffle: true, voice: true});
+    const rest = p.N ? (p.N.seen ? Math.max(p.N.left, 5) : p.x.F.open.filter(q => p.themes.includes(q[1])).length) : p.goal - p.doneToday;
+    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: !!(p.N && p.N.seen), shuffle: true, voice: true});
     go("subject");
     $("segMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "train"));
     $("segCount").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === opts.count));
-    $("swWeighted").classList.remove("on"); $("swShuffle").classList.add("on"); $("swVoice").classList.add("on");
+    $("swWeighted").classList.toggle("on", opts.weighted); $("swShuffle").classList.add("on"); $("swVoice").classList.add("on");
     if (typeof updCount === "function") updCount();
     if (!S.sess && !$("start").disabled) $("start").click(); // une série en pause : on ne l'écrase pas, la page propose de la reprendre
   });

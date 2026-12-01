@@ -400,6 +400,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .fiche-l{margin:0 0 6px;padding-left:18px}.fiche-l li{margin:0 0 6px;line-height:1.5;font-size:.93em}
 .fiche .cours-go{margin:8px 0 14px}
 .fiche-q{margin:14px 0 6px;font-weight:600;font-size:.93em}
+.copie{border-left:3px solid #d9822b;background:rgba(217,130,43,.09);border-radius:6px;padding:8px 10px;margin:6px 0 8px;font-size:.88em}
+.copie-e{font-style:italic;opacity:.8;margin:3px 0}
+.copie-f{color:#b4531a}
+.copie-n{font-weight:400;opacity:.75}
+@media (prefers-color-scheme:dark){.copie-f{color:#ffb070}}
+.fiche-att{margin:4px 0 2px}
+.plan-note{position:relative}
+.plan-note s{position:absolute;top:-3px;bottom:-3px;width:2px;background:currentColor;opacity:.55}
 .fiche-cp>summary{color:var(--cc,var(--accent))}
 .mod-add{border-style:dashed;background:transparent;box-shadow:none}.mod-add .ico{font-size:1.8rem;font-weight:300;background:var(--surface2);color:var(--muted)}
 .mod-panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
@@ -2366,108 +2374,142 @@ const LUTTE_OPEN = [
   "Le maintien au sol (ex. lutte : le tombé ; judo : l'immobilisation)",
   "La conquête et la préservation du territoire (ex. sumo : faire sortir l'adversaire du cercle)",
   "La soumission de l'adversaire par une clé ou un étranglement (ex. judo, où la clé ne se fait qu'au coude ; jiu-jitsu brésilien)",
-  "La mise hors combat de l'adversaire : le K.-O. (ex. boxe)",
-  "Ce sont les 5 finalités de ton cours. Ta copie avait « amenée de l'adversaire » sans « à terre » et la « supériorité technique » à la place de la conquête du territoire"]],
+  "La mise hors combat de l'adversaire : le K.-O. (ex. boxe)"],
+  {ecrit: "amenée de l'adversaire, maintien au sol, soumission par étranglement ou luxation, mise hors d'état de combattre (K.-O.), supériorité technique (match à la décision aux points) ; exemples : lutte, lutte, judo, boxe, lutte",
+   faux: "« Amenée » entouré : il faut dire mise (ou amenée) À TERRE. « Supériorité technique » barré : ce n'est pas une finalité, la 5e c'est la conquête et la préservation du territoire, avec le sumo en exemple. Varie aussi tes exemples (trois fois « lutte »)."}],
 ["L","L1","2. Donnez une définition des sports de combat.",[
   "Définition du cours : « des pratiques individuelles d'affrontement, face à face, dans lesquelles il y a constamment contre-communication entre les adversaires »",
   "« Ces pratiques se distinguent entre elles par un certain rapport de distance, avec la médiation ou non d'une arme »",
   "Combattre, c'est imposer physiquement à l'adversaire un état corporel qu'il refuse activement, l'empêcher d'atteindre le même but, en respectant son intégrité physique",
   "Il faut une opposition réelle : sans opposition (catch, capoeira, aïkido, compétition de kata), c'est une activité simulacre, pas un sport de combat",
-  "C'est une opposition réglementée et codifiée, qui se gagne aux points ou par différents moyens"]],
+  "C'est une opposition réglementée et codifiée, qui se gagne aux points ou par différents moyens"],
+  {ecrit: "un face-à-face entre deux adversaires qui contre-communiquent, par l'intermédiaire ou non d'une arme",
+   faux: "Bonne réponse, rien à corriger. Pour aller plus loin, ajoute « pratique individuelle d'affrontement » et le rapport de distance."}],
 ["L","L1","3. Quel est le double intérêt des règles dans les sports de combat ?",[
   "Protéger les combattants : préserver leur intégrité physique (coups et prises interdits, catégories de poids, arbitrage)",
   "Donner un sens à l'affrontement : fixer ce qui est autorisé et comment on gagne (les finalités), ce qui rend le combat équitable et comparable",
-  "Formule à retenir : la règle sécurise et elle définit le jeu"]],
+  "Formule à retenir : la règle sécurise et elle définit le jeu"],
+  {ecrit: "les règles encadrent le combat pour la sécurité des combattants, et permettent d'avoir des finalités différentes selon les sports de combat",
+   faux: "La sécurité, c'était bon. Le prof a mis un « ? » sur la 2e partie : « avoir des finalités » reste flou. Dis clairement que la règle fixe ce qui est permis et comment on gagne, ce qui donne son sens et son équité au combat."}],
 ["L","L2","4. Qu'est-ce qu'un kata en judo et en karaté ?",[
   "Une « forme » : un enchaînement codifié et préétabli de techniques, toujours exécuté dans le même ordre",
   "En karaté : exécuté seul, contre un ou plusieurs adversaires imaginaires",
   "En judo : exécuté à deux, un qui exécute la technique (tori) et un qui la subit (uke)",
   "Il sert à apprendre, mémoriser et transmettre les techniques et les principes de l'art martial",
   "Il peut être jugé en compétition (précision, rythme, puissance, attitude)",
-  "Le cours le définit comme un répertoire de techniques codifiées et répertoriées ; une compétition de kata n'est pas un sport de combat, faute d'opposition réelle"]],
+  "Le cours le définit comme un répertoire de techniques codifiées et répertoriées ; une compétition de kata n'est pas un sport de combat, faute d'opposition réelle"],
+  {ecrit: "une suite de techniques que le pratiquant doit réaliser, le kata est jugé",
+   faux: "0 point : trop vague. Il manquait le mot « codifié » (enchaînement préétabli, toujours dans le même ordre), la différence entre karaté (seul, face à des adversaires imaginaires) et judo (à deux, tori et uke), et à quoi il sert."}],
 ["L","L2","5. Quel est l'art martial ancestral japonais qui est à l'origine du judo et du karaté ?",[
   "Le ju-jitsu (jujutsu), l'art martial des samouraïs",
-  "Jigoro Kano a fondé le judo en 1882 à partir du ju-jitsu, en retirant les techniques les plus dangereuses"]],
+  "Jigoro Kano a fondé le judo en 1882 à partir du ju-jitsu, en retirant les techniques les plus dangereuses"],
+  {ecrit: "le ju-jitsu", faux: "Juste. Garde la même réponse."}],
 ["L","L2","6. Quelle est la particularité de la lutte turque ? Comment s'appellent les pratiquants de sumo ?",[
   "Lutte turque (yağlı güreş) : les lutteurs sont enduits d'huile d'olive",
   "Ils portent un pantalon de cuir, le kispet ; on peut saisir l'adversaire par ce pantalon",
   "Le plus célèbre tournoi est celui de Kırkpınar, à Edirne, l'un des plus anciens du monde",
   "Elle servait à entraîner les soldats ; la culotte en peau de buffle pèse environ 13 kg ; le but est de mettre l'adversaire sur le dos",
-  "Les pratiquants de sumo sont les sumotoris, ou rikishis (« homme fort »), qui portent le mawashi, une bande de tissu nouée à la taille"]],
+  "Les pratiquants de sumo sont les sumotoris, ou rikishis (« homme fort »), qui portent le mawashi, une bande de tissu nouée à la taille"],
+  {ecrit: "les combattants sont recouverts d'huile ; sumotori",
+   faux: "Le fond est juste, mais la particularité est trop courte : précise « huile d'olive » et ajoute le pantalon de cuir (kispet, 13 kg). Le prof a souligné « sumotori » : donne aussi le terme du cours, rikishi."}],
 ["L","L2","7. Quels étaient les trois activités de combat pratiquées par les Grecs aux Jeux olympiques antiques ? De quels sports modernes étaient-ils les ancêtres ?",[
   "La lutte, appelée palè ; la lutte debout s'appelle l'orthopalè",
   "Le pugilat, combat avec les poings protégés par des lanières de cuir",
-  "Le pancrace, qui mélange lutte et coups (attention à l'orthographe : pancrace, pas « pancréas »)",
-  "Ils sont les ancêtres (et non « originaires ») de la lutte, de la boxe et des arts martiaux mixtes (MMA)"]],
+  "Le pancrace, qui mélange lutte et coups",
+  "Ils sont les ancêtres de la lutte, de la boxe et des arts martiaux mixtes (MMA)"],
+  {ecrit: "la lutte, le pugilat et le « pancréas » ; ils sont « originaires » de la lutte, de la boxe et des arts martiaux mixtes",
+   faux: "Trois fautes relevées : « pancréas » entouré (c'est le pancrace), « originaires » entouré (ils sont les ANCÊTRES), et le prof a écrit « orthopalè » au-dessus de « lutte » : il voulait le nom grec."}],
 ["L","L2","8. À quelle époque fut créée la lutte gréco-romaine ? Quelle est sa caractéristique principale ?",[
   "Au XIXe siècle, en France : on l'appelait d'abord la « lutte française », avant de la baptiser « gréco-romaine » en référence à l'Antiquité",
   "Elle est au programme des premiers Jeux olympiques modernes, à Athènes en 1896 (1896 n'est pas sa date de création)",
   "Caractéristique : on lutte uniquement avec le haut du corps",
-  "Interdiction de saisir l'adversaire sous la ceinture et d'utiliser les jambes pour attaquer (pas de crocs-en-jambe ni de ceinturage des jambes)"]],
+  "Interdiction de saisir l'adversaire sous la ceinture et d'utiliser les jambes pour attaquer (pas de crocs-en-jambe ni de ceinturage des jambes)"],
+  {ecrit: "1896 ; contact et utilisation des jambes interdits pour toute technique, on lutte uniquement sur le haut du corps",
+   faux: "1896 est faux : c'est l'année des premiers JO modernes, pas la création. On demandait une époque : le XIXe siècle, en France (« lutte française »). La caractéristique était bonne."}],
 ["L","L2","9. Comment s'appelait le fondateur du judo ? Que veut dire « judo » ?",[
   "Jigoro Kano (1860-1938), qui fonde le judo en 1882 au Kodokan, à Tokyo",
-  "Judo signifie « la voie de la souplesse » : ju = souplesse, do = la voie",
-  "Ta copie ne donnait que « M. Kano » sans le prénom, et pas le sens du mot"]],
+  "Judo signifie « la voie de la souplesse » : ju = souplesse, do = la voie"],
+  {ecrit: "Mr Kano (rien sur le sens du mot)",
+   faux: "Il fallait le prénom, Jigoro Kano, et tu n'as pas répondu à la 2e question : judo = la voie de la souplesse."}],
 ["L","L4","10. Quelles sont les différences essentielles entre la lutte libre et le judo ?",[
   "Tenue : maillot (justaucorps) en lutte ; judogi (kimono) en judo, qui sert aux saisies",
   "Saisies : en lutte libre, on peut saisir et attaquer les jambes avec les mains ; en judo, c'est interdit",
   "Victoire : en lutte, par tombé (deux omoplates au tapis) ou aux points ; en judo, par ippon (projection sur le dos avec force, vitesse et contrôle, immobilisation, clé ou étranglement)",
   "Clés et étranglements : autorisés en judo (clé au coude uniquement), interdits en lutte",
   "Surface : tapis circulaire en lutte ; tatami (à l'origine en paille de riz) en judo",
-  "Durée : 2 x 3 min en lutte ; 4 min en judo, où le combat au sol est court"]],
+  "Durée : 2 x 3 min en lutte ; 4 min en judo, où le combat au sol est court"],
+  {ecrit: "en lutte on peut attraper les jambes, la préhension se fait uniquement sur le corps contrairement au judo ; en judo étranglements et luxations du coude autorisés, le combat se termine si l'adversaire est projeté avec force et amplitude sur le dos",
+   faux: "Juste mais incomplet. « Attraper » souligné : le mot technique est saisir. Il manquait la tenue (maillot / judogi), la victoire par tombé en lutte, la surface et la durée."}],
 ["L","L3","11. Comment s'appelle la surface de combat en lutte ? Quelle est sa dimension ?",[
   "Le tapis",
   "La surface de combat est un cercle de 9 m de diamètre",
   "Il comprend la zone centrale de lutte (7 m de diamètre) et une bande rouge de 1 m de large, la zone de passivité",
   "La surface de protection totale mesure 12 m x 12 m",
-  "Le cercle central fait 1 m de diamètre : c'est là que commence le combat (ta copie donnait seulement ce cercle, d'où le 0)"]],
+  "Le cercle central fait 1 m de diamètre : c'est là que commence le combat"],
+  {ecrit: "le tapis ; on distingue le rond central : 1 m de diamètre",
+   faux: "0 point. Le cercle de 1 m n'est que le centre (et on dit cercle central, « rond central » est barré). La dimension demandée, c'est la surface de combat : 9 m de diamètre, dont 7 m de zone centrale et 1 m de bande rouge, protection de 12 m x 12 m."}],
 ["L","L3","12. Quelle est la durée d'un combat de lutte olympique ?",[
   "Deux périodes de 3 minutes",
   "Séparées par une pause de 30 secondes",
   "Le temps est arrêté à chaque interruption de l'arbitre (sorties, consultations)",
-  "Le combat peut s'arrêter avant la fin : tombé, supériorité technique, disqualification"]],
+  "Le combat peut s'arrêter avant la fin : tombé, supériorité technique, disqualification"],
+  {ecrit: "3 min, puis 30 s de repos, puis 3 min (s'il n'y a pas de tombé) ; temps arrêté pendant les sorties et les temps de « discussion » arbitre-juge",
+   faux: "Presque parfait. « Discussion » souligné : le mot du règlement est consultation."}],
 ["L","L3","13. Donnez la cotation des actions en lutte debout.",[
-  "2 points : amenée au sol (takedown), l'attaquant passe derrière l'adversaire et le contrôle au sol ; c'est l'oubli relevé sur ta copie (« 2 points ? »)",
+  "2 points : amenée au sol (takedown), l'attaquant passe derrière l'adversaire et le contrôle au sol",
   "4 points : amenée au sol directement en position de danger, ou projection de grande amplitude",
   "5 points : projection de grande amplitude qui envoie l'adversaire directement en position de danger",
   "1 point : sortie de tapis, quand l'adversaire met un pied hors de la surface de combat",
-  "1 point aussi à l'adversaire sur certaines fautes (passivité sanctionnée, refus de prise)"]],
+  "1 point aussi à l'adversaire sur certaines fautes (passivité sanctionnée, refus de prise)"],
+  {ecrit: "5 points : projection du défenseur sur le dos avec amplitude ; 4 points : projection en position de danger (attaque aux jambes et le défenseur tombe sur le dos) ; sortie de tapis debout : 1 point",
+   faux: "Tu as oublié l'action à 2 points (le prof a écrit « 2 points ? ») : l'amenée au sol, la plus fréquente."}],
 ["L","L3","14. Donnez la cotation des actions en lutte au sol.",[
   "Tombé : fin du combat, victoire",
   "2 points : mise en danger de l'adversaire, par exemple par un retournement (le croisillon donne 2 points à chaque tour complet)",
-  "Renversement : le lutteur dessous passe dessus et prend le contrôle ; ta copie le comptait 1 point, ton prof a noté 2 points : retiens la valeur de ton cours",
-  "Le passage dans le dos (passage arrière) est une action debout, pas au sol : c'est la correction « debout ! » de ta copie"]],
+  "2 points : le renversement (passage arrière), quand le lutteur dessous passe dessus et prend le contrôle"],
+  {ecrit: "tombé : fin du combat ; 2 points : mise en danger ou technique de retournement (1 croisillon = 2 points) ; 1 point : « surpassé » (passage dans le dos de l'attaquant qui était dans notre dos) ; 2 points : passage dans le dos de l'adversaire",
+   faux: "Le renversement vaut 2 points, pas 1 : le prof a barré « surpassé » et écrit « 2 pts, passage arrière ». La dernière ligne (passage dans le dos de l'adversaire) est barrée avec « debout ! » : c'est une action debout, elle n'a rien à faire ici."}],
 ["L","L3","15. Que vérifie l'arbitre sur les deux lutteurs avant le combat ? Comment s'appelle ce protocole ?",[
   "Les ongles (coupés courts)",
   "La transpiration et l'absence de produit gras ou glissant sur le corps",
   "La tenue : maillot rouge ou bleu, chaussures sans boucle ni partie métallique",
   "L'absence de bijoux, d'objets métalliques ou rigides ; les bandages et les genouillères",
-  "Le nom du protocole : reprends celui de ton cours (ta copie a eu les points avec « START »)"]],
+  "Le protocole s'appelle le START"],
+  {ecrit: "les ongles, la sudation, les tenues, les bandages, pas d'arme ni de morceaux métalliques ou rigides, la genouillère ; c'est le START",
+   faux: "Tous les points. Réécris exactement ça."}],
 ["L","L3","16. Donnez la définition de la mise en danger.",[
   "Le dos du défenseur est tourné vers le tapis",
   "La ligne du dos (ou des épaules) du défenseur forme un angle de moins de 90° avec le tapis",
-  "Le défenseur résiste avec la tête, les épaules ou les coudes pour ne pas être tombé",
-  "Ta copie parlait de l'adversaire « qui attaque » : c'est le dos du DÉFENSEUR qui compte"]],
+  "Le défenseur résiste avec la tête, les épaules ou les coudes pour ne pas être tombé"],
+  {ecrit: "c'est lorsque la ligne de dos est orientée à -90° donc en direction du sol (il faut que l'adversaire attaque)",
+   faux: "Deux corrections : « sol » remplacé par « tapis », et « l'adversaire attaque » barré, remplacé par « du défenseur ». C'est la ligne du dos DU DÉFENSEUR qui forme un angle de moins de 90° avec le tapis."}],
 ["L","L3","17. Donnez la définition du tombé.",[
   "Les deux omoplates du défenseur touchent le tapis en même temps",
   "Elles sont maintenues le temps que l'arbitre constate le tombé (il compte mentalement)",
-  "L'arbitre frappe alors le tapis et siffle : le tombé met fin au combat, quel que soit le score",
-  "Ta copie donnait « 2 secondes » : le prof a corrigé par « mentalement »"]],
+  "L'arbitre frappe alors le tapis et siffle : le tombé met fin au combat, quel que soit le score"],
+  {ecrit: "le contact simultané des deux omoplates de l'adversaire pendant 2 secondes, soit le temps que l'arbitre prononce « tombé »",
+   faux: "Pas de durée chiffrée : le prof a remplacé « 2 secondes » par « mentalement », l'arbitre compte dans sa tête. Dis aussi « du défenseur » plutôt que « de l'adversaire »."}],
 ["L","L4","18. Donnez la définition de la garde en lutte. Distinguez deux gardes au sol en lutte libre.",[
-  "Définition : la garde est la position de base du lutteur, prête à attaquer et à se défendre (ta copie oubliait la définition)",
+  "Définition : la garde est la position de base du lutteur, prête à attaquer et à se défendre",
   "Appuis écartés, genoux fléchis, buste penché vers l'avant, bras devant, centre de gravité bas",
   "Garde au sol à quatre pattes : mains et genoux au tapis, utile pour se relever ou contre-attaquer",
-  "Garde au sol à plat ventre : bras et jambes écartés pour se protéger, il est plus difficile pour l'adversaire de retourner le lutteur"]],
+  "Garde au sol à plat ventre : bras et jambes écartés pour se protéger, il est plus difficile pour l'adversaire de retourner le lutteur"],
+  {ecrit: "garde à quatre pattes (utile pour contre-attaquer) ; garde au sol à plat ventre (plus difficile pour l'adversaire de nous retourner, bras et jambes pour contrôler)",
+   faux: "« Définition » entouré : tu as sauté la 1re partie. Commence par définir la garde (position de base, prête à attaquer et à se défendre), puis les deux gardes au sol, qui étaient justes."}],
 ["L","L4","19. Quelle est la différence entre une saisie et un contrôle ?",[
-  "La saisie : une prise de main sur une partie du corps de l'adversaire (poignet, bras, nuque, jambe) ; ce n'est pas une clé articulaire",
+  "La saisie : une prise de main sur une partie du corps de l'adversaire (poignet, bras, nuque, jambe)",
   "Le contrôle : un ensemble de saisies qui maîtrise l'adversaire et limite ses mouvements (ex. verrouiller le bras et la tête ensemble)",
-  "La saisie est un moyen, le contrôle une maîtrise de l'adversaire"]],
+  "La saisie est un moyen, le contrôle une maîtrise de l'adversaire"],
+  {ecrit: "une saisie, c'est une clé articulaire (attraper le poignet, la nuque...) ; un contrôle est un ensemble de saisies (ex. verrouiller bras et tête ensemble)",
+   faux: "« Clé articulaire » barré, remplacé par « prise » : une saisie est une prise de main, pas une clé. Le contrôle était juste."}],
 ["L","L4","20. Qu'est-ce qu'une préaction en lutte ? Donnez des exemples.",[
   "Une action préparatoire qui crée une opportunité d'attaque : déséquilibrer, provoquer une réaction, ouvrir la garde de l'adversaire",
   "Exemples : tirer sur le bras",
   "Le « snap » : tirer la nuque vers le bas",
   "Pousser-tirer pour déséquilibrer",
-  "Fléchir les jambes comme une feinte d'attaque"]]
+  "Fléchir les jambes comme une feinte d'attaque"],
+  {ecrit: "une action qui crée une opportunité afin d'attaquer ; tirer sur le bras, « snap » (tirer la nuque vers le bas), pousser-tirer, fléchir les jambes (feinte d'attaque)",
+   faux: "Tout juste. Réécris la même chose."}]
 ];
 
 // Bonus tiré du cours (définition de Parlebas, classification, 3 voies)
@@ -2604,7 +2646,7 @@ const SUBJECTS = {
     RATE: {vf: 30, qcm: 60}, FMT0: "open", COURS: LUTTE_COURS,
     FMT_LABEL: {open: "Questions du CCI", vf: "Vrai / Faux"},
     TARGETS: [
-      {id:"cci", label:"CCI théorique", date:"2026-12-02", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", themes:["L1","L2","L3","L4","L5"]}
+      {id:"cci", label:"CCI théorique", date:"2026-12-02", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", note: 16, themes:["L1","L2","L3","L4","L5"]}
     ],
     exam: "CCI théorique : 20 questions ouvertes sur 20 points."
   }
@@ -2660,6 +2702,8 @@ function applyResult(prev, res, isLuck){
   else if (res === "ok") { if (isLuck) { st.p++; st.l = Math.min(st.l, 1); } else { st.g++; st.l = Math.min(5, st.l + 1); } }
   else if (res === "partial") { st.k++; st.l = Math.min(st.l, 1); }
   else { st.k++; st.l = 0; }
+  // questions ouvertes : les 3 dernières auto-évaluations (1 = je savais, 0,5 = à moitié, 0 = pas su) pour la note estimée
+  if (fmt === "open") st.r = [...(st.r || []), res === "ok" ? 1 : res === "partial" ? 0.5 : 0].slice(-3);
   return st;
 }
 function commit(i){
@@ -2681,6 +2725,8 @@ function summary(Sx, f){
 // une matière peut avoir le sien (S.QCM = {ok, ko} : points par proposition juste / fausse cochée)
 // Barème propre à un examen (ex. 2e chance natation : 0,6 point par question entièrement juste, rien sinon)
 function qcmPerQ(){ const t = S && S.TARGETS && S.TARGETS.find(x => x.id === S.target); return t && t.perQ ? t.perQ : 0; }
+function copieHtml(q){ const c = q[4]; if (!c || !c.ecrit) return "";
+  return `<div class="copie"><div><b>Sur ta copie</b>${c.note ? ` <span class="copie-n">${esc(c.note)}</span>` : ""}</div><div class="copie-e">« ${esc(c.ecrit)} »</div><div class="copie-f">${esc(c.faux)}</div></div>`; }
 function mcqExact(q, sel){ return sel.length === q[4].length && sel.every(j => q[4].includes(j)); }
 function mcqScore(q, sel){ const P = qcmPerQ(); if (P) return mcqExact(q, sel) ? P : 0;
   const n = q[4].length, B = S && S.QCM; let s = 0; for (const j of sel) s += q[4].includes(j) ? (B ? B.ok : 1/n) : (B ? -B.ko : -0.33); return Math.round(s * 1000) / 1000; }
@@ -2867,7 +2913,7 @@ function renderCours(){
   if (C.type === "fiches") {
     const sujets = ch => !ch.sujets ? "" : ch.themes.filter(t => S.THEMES[t]).map(t => {
       const qs = (S.F.open || []).filter(q => q[1] === t); if (!qs.length) return "";
-      return `<h3>${esc(S.THEMES[t])}</h3>` + qs.map(q => `<p class="fiche-q">${esc(q[2])}</p><ul class="fiche-l">${q[3].map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("");
+      return `<h3>${esc(S.THEMES[t])}</h3>` + qs.map(q => `<p class="fiche-q">${esc(q[2])}</p>${copieHtml(q)}<p class="small muted fiche-att">Ce qu'il fallait écrire :</p><ul class="fiche-l">${q[3].map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("");
     }).join("");
     $("coursBody").innerHTML = C.chapitres.map((ch, n) => `<details class="fiche${ch.sujets ? " fiche-cp" : ""}"><summary>${esc(ch.titre)}</summary>
       ${ch.sections.map(sec => `<h3>${esc(sec.h)}</h3><ul class="fiche-l">${sec.pts.map(p => `<li>${coursMd(p)}</li>`).join("")}</ul>`).join("")}${sujets(ch)}
@@ -3197,7 +3243,7 @@ Donne : une note sur 20, les éléments acquis, les éléments manquants, les er
   const out = document.createElement("div"); out.id = "aiOut"; box.appendChild(out);
   if (a.ai) out.innerHTML = aiHtml(a.ai);
   if (a.shown) {
-    $("fb").innerHTML = `<div class="fb ok"><b>Corrigé type : éléments attendus</b><ul class="kp">${q[3].map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
+    $("fb").innerHTML = `${copieHtml(q)}<div class="fb ok"><b>Corrigé type : éléments attendus</b><ul class="kp">${q[3].map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
       <div class="selfeval"><span class="small"><b>Ton auto-évaluation :</b></span>
       <button data-s="ok" class="${a.self==="ok"?"on":""}">Je savais</button><button data-s="partial" class="${a.self==="partial"?"on":""}">À moitié</button><button data-s="ko" class="${a.self==="ko"?"on":""}">Pas su</button></div>`;
     $("fb").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { a.self = b.dataset.s; commit(cur); render(); });
@@ -3325,7 +3371,7 @@ function finish(timeUp){
     let body = "";
     if (fmt === "vf") body = `<div class="small">Ta réponse : ${LABEL[a]}${luck[i] && a===q[3] ? " (juste, au pif)" : ""}. <b>Réponse correcte : ${LABEL[q[3]]}</b></div><div class="small muted">${esc(q[4])}</div>`;
     else if (fmt === "qcm") body = `<ul class="small plist">${q[3].map((t,j) => `<li class="${q[4].includes(j) ? "r" : ""}${a.sel.includes(j) ? " c" : ""}">${LET[j]}. ${esc(t)}${q[4].includes(j) ? " ✓" : ""}${a.sel.includes(j) ? " (cochée)" : ""}</li>`).join("")}</ul><div class="small">${a.nsp ? "Ne sait pas." : `Points : ${fr(mcqScore(q,a.sel))}.`} <b>Bonnes réponses : ${q[4].map(j => LET[j]).join(", ")}</b>${luck[i] ? " (au pif)" : ""}</div><div class="small muted">${esc(q[5])}</div>`;
-    else body = `<div class="small muted">Éléments attendus :</div><ul class="small kp">${q[3].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    else body = `${copieHtml(q)}<div class="small muted">Éléments attendus :</div><ul class="small kp">${q[3].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     return `<div class="err"><span class="tag">${S.THEMES[q[1]]}</span><div class="q">${esc(q[2])}</div>${qImg(q) ? `<img class="qimg" src="${qImg(q)}" alt="Schéma">` : ""}${body}<button class="btn ghost small" data-ask="${qi}">Poser une question sur ce point</button><div data-askbox="${qi}"></div></div>`;
   }).join("") : `<div class="empty">Rien à revoir. Bravo !</div>`;
   $("errors").querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { b.remove(); renderAsk($("errors").querySelector(`[data-askbox="${b.dataset.ask}"]`), +b.dataset.ask); });
@@ -3838,6 +3884,23 @@ function planCost(k, p){ return k <= 0 ? 0 : p >= 0.999 ? k : (Math.pow(1 / p, k
 function planGoalKey(){ return "kinesis-plangoal-" + (typeof mailUserKey === "function" ? mailUserKey() : "local"); }
 // « vu » = révision de surface : voir chaque question au moins une fois
 function planGoal(){ try { const r = localStorage.getItem(planGoalKey()); if (r === "vu") return "vu"; const v = +r; return [50, 80, 100].includes(v) ? v : 100; } catch(e) { return 100; } }
+// Note estimée sur 20 d'un contrôle de questions ouvertes : pour chaque question, moyenne de tes 3 dernières
+// auto-évaluations (je savais 1, à moitié 0,5, pas su 0) ; une question jamais faite compte 0.
+// Les vrai/faux n'entrent pas dans la note.
+function qNote(x, k){
+  const st = x.mem[k]; if (!st) return 0;
+  if (st.r && st.r.length) return st.r.reduce((a, b) => a + b, 0) / st.r.length;
+  return st.l >= 2 ? 1 : st.l === 1 ? 0.5 : 0;
+}
+function noteData(x, t){
+  const qs = []; (x.F.open || []).forEach((q, i) => { if (t.themes.includes(q[1]) && /^\d+\./.test(q[2])) qs.push(qNote(x, x.K.open[i])); });
+  if (!qs.length) return null;
+  const est = qs.reduce((a, b) => a + b, 0) * 20 / qs.length, goal = t.note;
+  // combien de questions remonter à 1 pour atteindre l'objectif, en commençant par les plus faibles
+  let gap = (goal - est) * qs.length / 20, left = 0;
+  for (const v of [...qs].sort((a, b) => a - b)) { if (gap <= 0.001) break; gap -= 1 - v; left++; }
+  return {est: Math.round(est * 4) / 4, goal, left, n: qs.length, seen: qs.filter(v => v > 0).length};
+}
 function planData(){
   const goalSet = planGoal(), SEEN = goalSet === "vu", G = SEEN ? 1 : goalSet / 100;
   const today = dayKey(), out = [];
@@ -3855,6 +3918,12 @@ function planData(){
         if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l || 0), R.p));
       });
       if (!total) continue;
+      if (t.note) { // objectif en note sur 20 (CCI de lutte) plutôt qu'en pourcentage de maîtrise
+        const N = noteData(x, t);
+        if (N) { const h = (x.mem._h || {})[today] || {};
+          out.push({x, t, d, N, total: N.n, m: 0, left: N.left, goal: N.left, doneToday: h.a || 0, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: "open"});
+          continue; }
+      }
       const sig = x.id + ":" + [...th].sort().join();
       // on vise les questions les plus proches de la maîtrise en premier : c'est le chemin le plus court vers l'objectif
       const aim = Math.ceil(total * G), toDo = SEEN ? unseen : Math.max(0, aim - m);
@@ -3882,6 +3951,7 @@ function planHtml(P){
   if (!P.length && !RD.length) return "";
   const day = d => new Date(d + "T08:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
   const rows = P.map((p, n) => {
+    if (p.N) return noteRow(p, n, day);
     const pct = Math.round(p.m / p.total * 100), todayPct = p.goal ? Math.min(100, Math.round(p.doneToday / p.goal * 100)) : 100;
     const msg = !p.left ? (p.seen ? "Tu as tout vu : passe à un objectif de maîtrise." : "Objectif atteint : garde le rythme avec une simulation.")
       : p.d === 0 ? "C'est aujourd'hui."
@@ -3902,6 +3972,18 @@ function planHtml(P){
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
     <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button><span class="plan-sep">maîtriser</span>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
 }
+function noteRow(p, n, day){
+  const N = p.N, fr2 = v => String(v).replace(".", ","), ok = N.est >= N.goal;
+  const msg = ok ? `Objectif atteint : ${fr2(N.est)}/20. Refais un CCI blanc pour confirmer.`
+    : !N.seen ? "Fais un CCI blanc : les 20 questions, rédigées comme à l'écrit."
+    : `Encore ${N.left} question${N.left > 1 ? "s" : ""} à remonter pour viser ${N.goal}`;
+  return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><span class="plan-d">${day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-bar plan-note" title="Note estimée"><i style="width:${Math.min(100, N.est / 20 * 100)}%"></i><s style="left:${N.goal / 20 * 100}%"></s></div>
+      <div class="plan-f"><span>${msg}</span><span>note estimée <b>${fr2(N.est)}/20</b> · objectif ${N.goal}</span></div>
+      <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${!N.seen ? "CCI blanc" : ok ? "Continuer" : "Réviser"}</button>
+    </div>`;
+}
 function renderPlan(){
   const box = $("plan"); if (!box) return;
   let P = []; try { P = planData(); } catch(e) { console.warn("plan", e); }
@@ -3912,12 +3994,12 @@ function renderPlan(){
   box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => {
     const p = P[+b.dataset.plan]; S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
     fmt = S.fmt = p.bestFmt;
-    const rest = p.goal - p.doneToday;
-    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: false, shuffle: true, voice: true});
+    const rest = p.N ? (p.N.seen ? Math.max(p.N.left, 5) : p.x.F.open.filter(q => p.themes.includes(q[1])).length) : p.goal - p.doneToday;
+    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: !!(p.N && p.N.seen), shuffle: true, voice: true});
     go("subject");
     $("segMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "train"));
     $("segCount").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === opts.count));
-    $("swWeighted").classList.remove("on"); $("swShuffle").classList.add("on"); $("swVoice").classList.add("on");
+    $("swWeighted").classList.toggle("on", opts.weighted); $("swShuffle").classList.add("on"); $("swVoice").classList.add("on");
     if (typeof updCount === "function") updCount();
     if (!S.sess && !$("start").disabled) $("start").click(); // une série en pause : on ne l'écrase pas, la page propose de la reprendre
   });

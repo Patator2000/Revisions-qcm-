@@ -57,7 +57,7 @@ const SUBJECTS = {
     RATE: {vf: 30, qcm: 60}, FMT0: "open", COURS: LUTTE_COURS,
     FMT_LABEL: {open: "Questions du CCI", vf: "Vrai / Faux"},
     TARGETS: [
-      {id:"cci", label:"CCI théorique", date:"2026-12-02", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", themes:["L1","L2","L3","L4","L5"]}
+      {id:"cci", label:"CCI théorique", date:"2026-12-02", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", note: 16, themes:["L1","L2","L3","L4","L5"]}
     ],
     exam: "CCI théorique : 20 questions ouvertes sur 20 points."
   }
@@ -113,6 +113,8 @@ function applyResult(prev, res, isLuck){
   else if (res === "ok") { if (isLuck) { st.p++; st.l = Math.min(st.l, 1); } else { st.g++; st.l = Math.min(5, st.l + 1); } }
   else if (res === "partial") { st.k++; st.l = Math.min(st.l, 1); }
   else { st.k++; st.l = 0; }
+  // questions ouvertes : les 3 dernières auto-évaluations (1 = je savais, 0,5 = à moitié, 0 = pas su) pour la note estimée
+  if (fmt === "open") st.r = [...(st.r || []), res === "ok" ? 1 : res === "partial" ? 0.5 : 0].slice(-3);
   return st;
 }
 function commit(i){
@@ -134,6 +136,8 @@ function summary(Sx, f){
 // une matière peut avoir le sien (S.QCM = {ok, ko} : points par proposition juste / fausse cochée)
 // Barème propre à un examen (ex. 2e chance natation : 0,6 point par question entièrement juste, rien sinon)
 function qcmPerQ(){ const t = S && S.TARGETS && S.TARGETS.find(x => x.id === S.target); return t && t.perQ ? t.perQ : 0; }
+function copieHtml(q){ const c = q[4]; if (!c || !c.ecrit) return "";
+  return `<div class="copie"><div><b>Sur ta copie</b>${c.note ? ` <span class="copie-n">${esc(c.note)}</span>` : ""}</div><div class="copie-e">« ${esc(c.ecrit)} »</div><div class="copie-f">${esc(c.faux)}</div></div>`; }
 function mcqExact(q, sel){ return sel.length === q[4].length && sel.every(j => q[4].includes(j)); }
 function mcqScore(q, sel){ const P = qcmPerQ(); if (P) return mcqExact(q, sel) ? P : 0;
   const n = q[4].length, B = S && S.QCM; let s = 0; for (const j of sel) s += q[4].includes(j) ? (B ? B.ok : 1/n) : (B ? -B.ko : -0.33); return Math.round(s * 1000) / 1000; }
@@ -320,7 +324,7 @@ function renderCours(){
   if (C.type === "fiches") {
     const sujets = ch => !ch.sujets ? "" : ch.themes.filter(t => S.THEMES[t]).map(t => {
       const qs = (S.F.open || []).filter(q => q[1] === t); if (!qs.length) return "";
-      return `<h3>${esc(S.THEMES[t])}</h3>` + qs.map(q => `<p class="fiche-q">${esc(q[2])}</p><ul class="fiche-l">${q[3].map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("");
+      return `<h3>${esc(S.THEMES[t])}</h3>` + qs.map(q => `<p class="fiche-q">${esc(q[2])}</p>${copieHtml(q)}<p class="small muted fiche-att">Ce qu'il fallait écrire :</p><ul class="fiche-l">${q[3].map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("");
     }).join("");
     $("coursBody").innerHTML = C.chapitres.map((ch, n) => `<details class="fiche${ch.sujets ? " fiche-cp" : ""}"><summary>${esc(ch.titre)}</summary>
       ${ch.sections.map(sec => `<h3>${esc(sec.h)}</h3><ul class="fiche-l">${sec.pts.map(p => `<li>${coursMd(p)}</li>`).join("")}</ul>`).join("")}${sujets(ch)}
@@ -650,7 +654,7 @@ Donne : une note sur 20, les éléments acquis, les éléments manquants, les er
   const out = document.createElement("div"); out.id = "aiOut"; box.appendChild(out);
   if (a.ai) out.innerHTML = aiHtml(a.ai);
   if (a.shown) {
-    $("fb").innerHTML = `<div class="fb ok"><b>Corrigé type : éléments attendus</b><ul class="kp">${q[3].map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
+    $("fb").innerHTML = `${copieHtml(q)}<div class="fb ok"><b>Corrigé type : éléments attendus</b><ul class="kp">${q[3].map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
       <div class="selfeval"><span class="small"><b>Ton auto-évaluation :</b></span>
       <button data-s="ok" class="${a.self==="ok"?"on":""}">Je savais</button><button data-s="partial" class="${a.self==="partial"?"on":""}">À moitié</button><button data-s="ko" class="${a.self==="ko"?"on":""}">Pas su</button></div>`;
     $("fb").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { a.self = b.dataset.s; commit(cur); render(); });
@@ -778,7 +782,7 @@ function finish(timeUp){
     let body = "";
     if (fmt === "vf") body = `<div class="small">Ta réponse : ${LABEL[a]}${luck[i] && a===q[3] ? " (juste, au pif)" : ""}. <b>Réponse correcte : ${LABEL[q[3]]}</b></div><div class="small muted">${esc(q[4])}</div>`;
     else if (fmt === "qcm") body = `<ul class="small plist">${q[3].map((t,j) => `<li class="${q[4].includes(j) ? "r" : ""}${a.sel.includes(j) ? " c" : ""}">${LET[j]}. ${esc(t)}${q[4].includes(j) ? " ✓" : ""}${a.sel.includes(j) ? " (cochée)" : ""}</li>`).join("")}</ul><div class="small">${a.nsp ? "Ne sait pas." : `Points : ${fr(mcqScore(q,a.sel))}.`} <b>Bonnes réponses : ${q[4].map(j => LET[j]).join(", ")}</b>${luck[i] ? " (au pif)" : ""}</div><div class="small muted">${esc(q[5])}</div>`;
-    else body = `<div class="small muted">Éléments attendus :</div><ul class="small kp">${q[3].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    else body = `${copieHtml(q)}<div class="small muted">Éléments attendus :</div><ul class="small kp">${q[3].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     return `<div class="err"><span class="tag">${S.THEMES[q[1]]}</span><div class="q">${esc(q[2])}</div>${qImg(q) ? `<img class="qimg" src="${qImg(q)}" alt="Schéma">` : ""}${body}<button class="btn ghost small" data-ask="${qi}">Poser une question sur ce point</button><div data-askbox="${qi}"></div></div>`;
   }).join("") : `<div class="empty">Rien à revoir. Bravo !</div>`;
   $("errors").querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { b.remove(); renderAsk($("errors").querySelector(`[data-askbox="${b.dataset.ask}"]`), +b.dataset.ask); });
