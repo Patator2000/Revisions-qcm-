@@ -345,7 +345,8 @@ function planHtml(P){
   const rows = P.map((p, n) => {
     const pct = Math.round(p.m / p.total * 100), todayPct = p.goal ? Math.min(100, Math.round(p.doneToday / p.goal * 100)) : 100;
     const msg = !p.left ? (p.seen ? "Tu as tout vu : passe à un objectif de maîtrise." : "Objectif atteint : garde le rythme avec une simulation.")
-      : p.d <= 1 ? (p.d === 0 ? "C'est aujourd'hui." : "Demain : fais une simulation et revois tes erreurs.")
+      : p.d === 0 ? "C'est aujourd'hui."
+      : p.d === 1 && p.goal - p.doneToday <= 0 ? "Demain : relis tes erreurs, c'est tout."
       : `${p.doneToday} / ${p.goal} réponses aujourd'hui`;
     return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
       <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>

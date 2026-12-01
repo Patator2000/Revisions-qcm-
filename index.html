@@ -2355,24 +2355,25 @@ const LUTTE_THEMES = {
   L1: "Sports de combat : définition, finalités, règles",
   L2: "Arts martiaux et histoire des luttes",
   L3: "Règlement de la lutte olympique",
-  L4: "Technique et vocabulaire"
+  L4: "Technique et vocabulaire",
+  L5: "Cours : classification, luttes du monde, Jeux olympiques"
 };
 
 // Questions ouvertes : [partie, thème, question, éléments attendus]
 const LUTTE_OPEN = [
 ["L","L1","1. Quelles sont les 5 finalités des sports de combat permettant la domination de son adversaire ? Donne un sport en exemple pour chacune.",[
-  "Projeter ou amener l'adversaire au sol (ex. judo : ippon sur projection)",
-  "Maintenir l'adversaire au sol, l'immobiliser (ex. lutte : le tombé ; judo : l'immobilisation)",
-  "Soumettre l'adversaire par une clé articulaire ou un étranglement (ex. judo, jiu-jitsu)",
-  "Mettre l'adversaire hors d'état de combattre (ex. boxe : le K.-O.)",
-  "Dominer l'adversaire aux points : supériorité marquée par l'arbitre ou les juges (ex. lutte, boxe : décision aux points)",
-  "Attention au vocabulaire : ta copie disait « amenée de l'adversaire » sans préciser « au sol », et « supériorité technique » au lieu de « supériorité aux points »"]],
+  "La mise à terre de l'adversaire (ex. judo, lutte sénégalaise : faire toucher le sol)",
+  "Le maintien au sol (ex. lutte : le tombé ; judo : l'immobilisation)",
+  "La conquête et la préservation du territoire (ex. sumo : faire sortir l'adversaire du cercle)",
+  "La soumission de l'adversaire par une clé ou un étranglement (ex. judo, où la clé ne se fait qu'au coude ; jiu-jitsu brésilien)",
+  "La mise hors combat de l'adversaire : le K.-O. (ex. boxe)",
+  "Ce sont les 5 finalités de ton cours. Ta copie avait « amenée de l'adversaire » sans « à terre » et la « supériorité technique » à la place de la conquête du territoire"]],
 ["L","L1","2. Donnez une définition des sports de combat.",[
-  "Une activité d'opposition duelle : deux adversaires face à face",
-  "Une relation de contre-communication : chacun cherche à dominer l'autre et à l'empêcher de le dominer",
-  "Un affrontement direct, corps à corps ou par l'intermédiaire d'une arme (escrime, kendo)",
-  "Un affrontement codifié par un règlement qui fixe les finalités (comment gagner) et protège l'intégrité physique",
-  "Réalisé dans un espace et un temps limités, sous le contrôle d'un arbitre"]],
+  "Définition du cours : « des pratiques individuelles d'affrontement, face à face, dans lesquelles il y a constamment contre-communication entre les adversaires »",
+  "« Ces pratiques se distinguent entre elles par un certain rapport de distance, avec la médiation ou non d'une arme »",
+  "Combattre, c'est imposer physiquement à l'adversaire un état corporel qu'il refuse activement, l'empêcher d'atteindre le même but, en respectant son intégrité physique",
+  "Il faut une opposition réelle : sans opposition (catch, capoeira, aïkido, compétition de kata), c'est une activité simulacre, pas un sport de combat",
+  "C'est une opposition réglementée et codifiée, qui se gagne aux points ou par différents moyens"]],
 ["L","L1","3. Quel est le double intérêt des règles dans les sports de combat ?",[
   "Protéger les combattants : préserver leur intégrité physique (coups et prises interdits, catégories de poids, arbitrage)",
   "Donner un sens à l'affrontement : fixer ce qui est autorisé et comment on gagne (les finalités), ce qui rend le combat équitable et comparable",
@@ -2382,7 +2383,8 @@ const LUTTE_OPEN = [
   "En karaté : exécuté seul, contre un ou plusieurs adversaires imaginaires",
   "En judo : exécuté à deux, un qui exécute la technique (tori) et un qui la subit (uke)",
   "Il sert à apprendre, mémoriser et transmettre les techniques et les principes de l'art martial",
-  "Il peut être jugé en compétition (précision, rythme, puissance, attitude)"]],
+  "Il peut être jugé en compétition (précision, rythme, puissance, attitude)",
+  "Le cours le définit comme un répertoire de techniques codifiées et répertoriées ; une compétition de kata n'est pas un sport de combat, faute d'opposition réelle"]],
 ["L","L2","5. Quel est l'art martial ancestral japonais qui est à l'origine du judo et du karaté ?",[
   "Le ju-jitsu (jujutsu), l'art martial des samouraïs",
   "Jigoro Kano a fondé le judo en 1882 à partir du ju-jitsu, en retirant les techniques les plus dangereuses"]],
@@ -2390,7 +2392,8 @@ const LUTTE_OPEN = [
   "Lutte turque (yağlı güreş) : les lutteurs sont enduits d'huile d'olive",
   "Ils portent un pantalon de cuir, le kispet ; on peut saisir l'adversaire par ce pantalon",
   "Le plus célèbre tournoi est celui de Kırkpınar, à Edirne, l'un des plus anciens du monde",
-  "Les pratiquants de sumo sont les sumotoris (ou rikishis en japonais)"]],
+  "Elle servait à entraîner les soldats ; la culotte en peau de buffle pèse environ 13 kg ; le but est de mettre l'adversaire sur le dos",
+  "Les pratiquants de sumo sont les sumotoris, ou rikishis (« homme fort »), qui portent le mawashi, une bande de tissu nouée à la taille"]],
 ["L","L2","7. Quels étaient les trois activités de combat pratiquées par les Grecs aux Jeux olympiques antiques ? De quels sports modernes étaient-ils les ancêtres ?",[
   "La lutte, appelée palè ; la lutte debout s'appelle l'orthopalè",
   "Le pugilat, combat avec les poings protégés par des lanières de cuir",
@@ -2410,12 +2413,13 @@ const LUTTE_OPEN = [
   "Saisies : en lutte libre, on peut saisir et attaquer les jambes avec les mains ; en judo, c'est interdit",
   "Victoire : en lutte, par tombé (deux omoplates au tapis) ou aux points ; en judo, par ippon (projection sur le dos avec force, vitesse et contrôle, immobilisation, clé ou étranglement)",
   "Clés et étranglements : autorisés en judo (clé au coude uniquement), interdits en lutte",
-  "Surface : tapis circulaire en lutte ; tatami carré en judo"]],
+  "Surface : tapis circulaire en lutte ; tatami (à l'origine en paille de riz) en judo",
+  "Durée : 2 x 3 min en lutte ; 4 min en judo, où le combat au sol est court"]],
 ["L","L3","11. Comment s'appelle la surface de combat en lutte ? Quelle est sa dimension ?",[
   "Le tapis",
   "La surface de combat est un cercle de 9 m de diamètre",
   "Il comprend la zone centrale de lutte (7 m de diamètre) et une bande rouge de 1 m de large, la zone de passivité",
-  "Autour, une zone de protection d'1,5 m",
+  "La surface de protection totale mesure 12 m x 12 m",
   "Le cercle central fait 1 m de diamètre : c'est là que commence le combat (ta copie donnait seulement ce cercle, d'où le 0)"]],
 ["L","L3","12. Quelle est la durée d'un combat de lutte olympique ?",[
   "Deux périodes de 3 minutes",
@@ -2466,6 +2470,25 @@ const LUTTE_OPEN = [
   "Fléchir les jambes comme une feinte d'attaque"]]
 ];
 
+// Bonus tiré du cours (définition de Parlebas, classification, 3 voies)
+LUTTE_OPEN.push(
+["L","L5","Bonus. Donnez la définition de la lutte (Pierre Parlebas).",[
+  "« Un sport de combat où le contact corporel est direct, dans lequel la maîtrise de l'adversaire passe nécessairement par la préhension et la manipulation de celui-ci »",
+  "C'est donc un sport de combat de préhension : prises, saisies et contrôles sur l'adversaire",
+  "Opposition directe, entre adversaires de poids voisins, sur une surface qui autorise les chutes, dans un espace (le cercle) et un temps limités",
+  "La victoire avant la fin du temps : par tombé ou par supériorité ; sinon aux points, debout et au sol"]],
+["L","L5","Bonus. Comment classe-t-on les sports de combat ? Donnez des exemples.",[
+  "Ils se différencient par le but (mettre K.-O., soumettre, faire un tombé...) et par la manière (préhension ou percussion)",
+  "Percussion : boxe anglaise, boxe française, karaté, taekwondo",
+  "Préhension : judo, sumo, lutte, sambo",
+  "Mixtes : MMA",
+  "Ils se distinguent aussi par la tenue, les traditions (saluer) et la surface de combat (tapis, tatami, cage)"]],
+["L","L5","Bonus. Quelle différence entre art de la guerre, art martial et sport de combat ?",[
+  "L'art de la guerre : destiné à la préparation militaire, tout est permis ; c'est la voie externe",
+  "L'art martial : ajoute une dimension spirituelle et méditative ; c'est la voie interne",
+  "Le sport de combat : la troisième voie, codifiée et réglementée, tournée vers la compétition"]]
+);
+
 // Quelques vrai/faux pour réviser vite
 const LUTTE_Q = [
 ["L","L1","Les règles des sports de combat servent à la fois à protéger les combattants et à définir comment on gagne.",1,"C'est le double intérêt des règles : sécurité et sens de l'affrontement."],
@@ -2487,7 +2510,19 @@ const LUTTE_Q = [
 ["L","L3","Le tombé correspond au contact simultané des deux omoplates du défenseur avec le tapis.",1,"Maintenu le temps que l'arbitre le constate : le combat s'arrête."],
 ["L","L4","Une saisie est une clé articulaire.",0,"Une saisie est une prise de main (poignet, nuque, bras). Un contrôle est un ensemble de saisies."],
 ["L","L4","Tirer la nuque de l'adversaire vers le bas (« snap ») est une préaction.",1,"Une préaction prépare l'attaque en déséquilibrant ou en provoquant une réaction."],
-["L","L4","En lutte libre, on peut attaquer les jambes avec les mains, contrairement au judo.",1,"Différence majeure avec le judo actuel, où c'est interdit."]
+["L","L4","En lutte libre, on peut attaquer les jambes avec les mains, contrairement au judo.",1,"Différence majeure avec le judo actuel, où c'est interdit."],
+["L","L1","La conquête et la préservation du territoire fait partie des finalités des sports de combat.",1,"Exemple : le sumo, où l'on fait sortir l'adversaire du cercle."],
+["L","L1","Le catch, l'aïkido et la compétition de kata sont des sports de combat.",0,"Sans opposition réelle, ce sont des activités simulacres."],
+["L","L1","En judo, la soumission par clé articulaire ne se fait qu'au coude.",1,"Seules les clés au coude sont autorisées."],
+["L","L5","Le judo, le sumo et le sambo sont des sports de combat de préhension.",1,"Avec la lutte. La boxe, le karaté et le taekwondo sont de percussion ; le MMA est mixte."],
+["L","L5","Selon Parlebas, en lutte, la maîtrise de l'adversaire passe nécessairement par la préhension et la manipulation.",1,"C'est la définition de la lutte du cours."],
+["L","L5","L'art martial correspond à la voie externe, tournée vers la préparation militaire.",0,"La voie externe, c'est l'art de la guerre. L'art martial ajoute la dimension spirituelle : la voie interne."],
+["L","L5","La lutte libre est entrée aux Jeux olympiques en 1904, la lutte féminine en 2004.",1,"Gréco-romaine 1896, libre 1904, féminine 2004."],
+["L","L5","Le judo est olympique depuis 1972 pour les hommes et 1992 pour les femmes.",1,"Karaté : 2021 ; taekwondo : 2000 ; boxe : 1904 et 2012 pour les femmes."],
+["L","L5","Le gouren est la lutte bretonne, rattachée à la Fédération française de lutte.",1,"Le but est de mettre l'adversaire sur le dos ; le vainqueur gagnait autrefois un bélier."],
+["L","L5","En lutte mongole, le perdant passe sous le bras du vainqueur, qui imite un oiseau.",1,"La bökh servait à préparer les guerriers mongols."],
+["L","L5","Le sambo a été créé aux États-Unis.",0,"Il a été créé en URSS, en mélangeant lutte et judo."],
+["L","L5","Le judo est arrivé en France vers 1935.",1,"Le Kodokan, fondé par Jigoro Kano en 1882, est la salle d'origine du judo."]
 ];
 
 const LUTTE_COURS = {
@@ -2496,7 +2531,7 @@ const LUTTE_COURS = {
   chapitres: [
   {
     id: "CCI", titre: "Les 20 questions du CCI et ce qu'il faut écrire", fmt: "open", sujets: true,
-    themes: ["L1", "L2", "L3", "L4"],
+    themes: ["L1", "L2", "L3", "L4", "L5"],
     sections: [
       {h: "Méthode", pts: [
         "Chaque question vaut environ 1 point : réponds à **toutes les parties** de la question (beaucoup en ont deux : « Que veut dire judo ? », « Quelle est sa dimension ? »).",
@@ -2569,7 +2604,7 @@ const SUBJECTS = {
     RATE: {vf: 30, qcm: 60}, FMT0: "open", COURS: LUTTE_COURS,
     FMT_LABEL: {open: "Questions du CCI", vf: "Vrai / Faux"},
     TARGETS: [
-      {id:"cci", label:"CCI théorique", date:"", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", themes:["L1","L2","L3","L4"]}
+      {id:"cci", label:"CCI théorique", date:"2026-12-02", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", themes:["L1","L2","L3","L4","L5"]}
     ],
     exam: "CCI théorique : 20 questions ouvertes sur 20 points."
   }
@@ -3849,7 +3884,8 @@ function planHtml(P){
   const rows = P.map((p, n) => {
     const pct = Math.round(p.m / p.total * 100), todayPct = p.goal ? Math.min(100, Math.round(p.doneToday / p.goal * 100)) : 100;
     const msg = !p.left ? (p.seen ? "Tu as tout vu : passe à un objectif de maîtrise." : "Objectif atteint : garde le rythme avec une simulation.")
-      : p.d <= 1 ? (p.d === 0 ? "C'est aujourd'hui." : "Demain : fais une simulation et revois tes erreurs.")
+      : p.d === 0 ? "C'est aujourd'hui."
+      : p.d === 1 && p.goal - p.doneToday <= 0 ? "Demain : relis tes erreurs, c'est tout."
       : `${p.doneToday} / ${p.goal} réponses aujourd'hui`;
     return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
       <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>

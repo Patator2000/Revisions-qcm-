@@ -57,7 +57,7 @@ const SUBJECTS = {
     RATE: {vf: 30, qcm: 60}, FMT0: "open", COURS: LUTTE_COURS,
     FMT_LABEL: {open: "Questions du CCI", vf: "Vrai / Faux"},
     TARGETS: [
-      {id:"cci", label:"CCI théorique", date:"", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", themes:["L1","L2","L3","L4"]}
+      {id:"cci", label:"CCI théorique", date:"2026-12-02", desc:"les 20 questions du CCI, à l'écrit", fmt:"open", themes:["L1","L2","L3","L4","L5"]}
     ],
     exam: "CCI théorique : 20 questions ouvertes sur 20 points."
   }
