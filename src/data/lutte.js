@@ -28,7 +28,7 @@ const LUTTE_OPEN = [
   "Il faut une opposition réelle : sans opposition (catch, capoeira, aïkido, compétition de kata), c'est une activité simulacre, pas un sport de combat",
   "C'est une opposition réglementée et codifiée, qui se gagne aux points ou par différents moyens"],
   {ecrit: "un face-à-face entre deux adversaires qui contre-communiquent, par l'intermédiaire ou non d'une arme",
-   faux: "Bonne réponse, rien à corriger. Pour aller plus loin, ajoute « pratique individuelle d'affrontement » et le rapport de distance."}],
+   faux: "1 sur 2 : la base est juste mais incomplète. Il manquait « pratiques individuelles d'affrontement », le rapport de distance, et l'idée d'imposer à l'adversaire un état qu'il refuse en respectant son intégrité physique."}],
 ["L","L1","3. Quel est le double intérêt des règles dans les sports de combat ?",[
   "Protéger les combattants : préserver leur intégrité physique (coups et prises interdits, catégories de poids, arbitrage)",
   "Donner un sens à l'affrontement : fixer ce qui est autorisé et comment on gagne (les finalités), ce qui rend le combat équitable et comparable",
@@ -47,7 +47,7 @@ const LUTTE_OPEN = [
 ["L","L2","5. Quel est l'art martial ancestral japonais qui est à l'origine du judo et du karaté ?",[
   "Le ju-jitsu (jujutsu), l'art martial des samouraïs",
   "Jigoro Kano a fondé le judo en 1882 à partir du ju-jitsu, en retirant les techniques les plus dangereuses"],
-  {ecrit: "le ju-jitsu", faux: "Juste. Garde la même réponse."}],
+  {ecrit: "le ju-jitsu", faux: "2 sur 2. Garde la même réponse."}],
 ["L","L2","6. Quelle est la particularité de la lutte turque ? Comment s'appellent les pratiquants de sumo ?",[
   "Lutte turque (yağlı güreş) : les lutteurs sont enduits d'huile d'olive",
   "Ils portent un pantalon de cuir, le kispet ; on peut saisir l'adversaire par ce pantalon",
@@ -120,7 +120,7 @@ const LUTTE_OPEN = [
   "L'absence de bijoux, d'objets métalliques ou rigides ; les bandages et les genouillères",
   "Le protocole s'appelle le START"],
   {ecrit: "les ongles, la sudation, les tenues, les bandages, pas d'arme ni de morceaux métalliques ou rigides, la genouillère ; c'est le START",
-   faux: "Tous les points. Réécris exactement ça."}],
+   faux: "2 sur 2. Réécris exactement ça."}],
 ["L","L3","16. Donnez la définition de la mise en danger.",[
   "Le dos du défenseur est tourné vers le tapis",
   "La ligne du dos (ou des épaules) du défenseur forme un angle de moins de 90° avec le tapis",
@@ -153,7 +153,7 @@ const LUTTE_OPEN = [
   "Pousser-tirer pour déséquilibrer",
   "Fléchir les jambes comme une feinte d'attaque"],
   {ecrit: "une action qui crée une opportunité afin d'attaquer ; tirer sur le bras, « snap » (tirer la nuque vers le bas), pousser-tirer, fléchir les jambes (feinte d'attaque)",
-   faux: "Tout juste. Réécris la même chose."}]
+   faux: "1,5 sur 2 sans annotation du prof : tes exemples étaient bons, c'est sûrement la définition qui était trop courte. Ajoute le but de la préaction : déséquilibrer l'adversaire, provoquer sa réaction, ouvrir sa garde."}]
 ];
 
 // Bonus tiré du cours (définition de Parlebas, classification, 3 voies)
@@ -220,7 +220,7 @@ const LUTTE_COURS = {
     themes: ["L1", "L2", "L3", "L4", "L5"],
     sections: [
       {h: "Méthode", pts: [
-        "Chaque question vaut environ 1 point : réponds à **toutes les parties** de la question (beaucoup en ont deux : « Que veut dire judo ? », « Quelle est sa dimension ? »).",
+        "Chaque question est notée sur 2 points, puis le total sur 40 est ramené sur 20 : réponds à **toutes les parties** de la question (beaucoup en ont deux : « Que veut dire judo ? », « Quelle est sa dimension ? »).",
         "Commence par la **définition** quand on te demande « qu'est-ce que », puis donne un **exemple**.",
         "Soigne le **vocabulaire** : pancrace, amenée **au sol**, dos du **défenseur**, ancêtre (pas « originaire »).",
         "Pour les cotations, donne la **valeur en points** et une phrase qui décrit l'action.",
