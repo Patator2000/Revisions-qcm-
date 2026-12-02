@@ -55,6 +55,6 @@ function mailsCard(){
   return `<button class="subj" data-mod-open="mails" style="--c:var(--mails);--cs:var(--mails-soft)">
     <div class="ico">${MODULE_EXTRA.mails.icon}</div>
     <h3>Mails</h3>
-    <div class="foot"><span>${ok ? names : "aucune boîte"}</span><span>${ok ? n + " à voir" : "à connecter"}</span></div>
+    <div class="foot"><span>${ok ? names : "à connecter"}</span><span>${ok ? n + " à voir" : ""}</span></div>
   </button>`;
 }

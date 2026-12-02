@@ -211,7 +211,7 @@ function go(v){ view = v; renderView(); window.scrollTo(0,0); saveRoute(); }
 function renderView(){
   ["home","mails","notes","subject","quiz","result"].forEach(v => $("v-"+v).classList.toggle("hidden", v !== view));
   const c = $("crumb");
-  const parts = [`<button data-go="home">Tableau de bord</button>`];
+  const parts = [`<button data-go="home"><span class="cr-long">Tableau de bord</span><span class="cr-short">Accueil</span></button>`];
   if (view === "mails") parts.push(`<span class="sep">/</span><span class="here">Mails</span>`);
   else if (view === "notes") parts.push(`<span class="sep">/</span><span class="here">Notes</span>`);
   else if (view !== "home" && S) parts.push(`<span class="sep">/</span>`, view === "subject" ? `<span class="here">${S.name}</span>` : `<button data-go="subject">${S.name}</button>`);
@@ -244,7 +244,7 @@ function renderHome(){
       <div class="ico">${ICONS[x.id]}</div>
       <h3>${x.name}</h3>
       ${on ? `<div class="meter"><i style="width:${pct}%"></i></div>
-      <div class="foot"><span>${sm.total} questions</span><span>${storeReady ? `${pct} % maîtrisé` : "..."}</span></div>
+      <div class="foot"><span class="q-n">${sm.total} questions</span><span title="maîtrisé">${storeReady ? `${pct} %` : "..."}</span></div>
 ` : ""}
     </button>`;
   }).join("") + (modOn("notes") ? notesCard() : "") + (modOn("mails") ? mailsCard() : "");
@@ -342,9 +342,12 @@ function renderCours(){
 }
 function renderTargets(){
   const card = $("targetCard");
-  card.classList.toggle("hidden", !S.TARGETS.length);
-  if (!S.TARGETS.length) return;
-  const list = [{id:null, label:"Révision libre"}, ...S.TARGETS];
+  // les contrôles passés ou retirés des objectifs ne sont plus proposés
+  const live = S.TARGETS.filter(t => !t.date || (daysTo(t.date) + (t.week ? 6 : 0) >= 0 && !(typeof tOff === "function" && tOff(S, t))));
+  if (S.target && !live.some(t => t.id === S.target)) S.target = null;
+  card.classList.toggle("hidden", !live.length);
+  if (!live.length) return;
+  const list = [{id:null, label:"Révision libre"}, ...live];
   $("segTarget").innerHTML = list.map(t => `<button data-v="${t.id || ""}" class="${(S.target || null) === t.id ? "on" : ""}">${t.label}</button>`).join("");
   $("segTarget").querySelectorAll("button").forEach(b => b.onclick = () => {
     const id = b.dataset.v || null; S.target = id;
@@ -386,7 +389,7 @@ function renderSessCard(){
 function selected(){ const Q = items(); return Q.map((q,i) => i).filter(i => S.sel.has(Q[i][1]) && !qLocked(Q[i])); }
 function updCount(){
   const n = selected().length, lim = opts.count ? Math.min(n, opts.count) : n;
-  $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""} sur ${n} sélectionnée${n>1?"s":""}`;
+  $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""}${n > lim ? ` tirées parmi ${n}` : ""} en ${fmtName(fmt).toLowerCase()}`;
   $("start").disabled = !storeReady || lim === 0;
   const avail = [...new Set(items().map(q => q[1]))], on = avail.filter(t => S.sel.has(t)).length;
   if ($("themesSum")) $("themesSum").textContent = on === avail.length ? `tous les thèmes (${avail.length})` : `${on} sur ${avail.length} sélectionné${on > 1 ? "s" : ""}`;
@@ -502,6 +505,9 @@ function start(list, timerSec){
 function render(){
   const q = items()[deck[cur]];
   $("qnum").textContent = `Question ${cur+1} sur ${deck.length}`;
+  // sur téléphone, chaque nouvelle question repart du haut de la page (pas quand on corrige la même question)
+  if (render.lastQ !== deck[cur] && window.innerWidth <= 700) window.scrollTo({top: 0, behavior: "instant"});
+  render.lastQ = deck[cur];
   $("qtheme").textContent = S.THEMES[q[1]];
   $("prog").style.width = ((cur+1)/deck.length*100) + "%";
   $("qtext").textContent = q[2];

@@ -158,7 +158,7 @@ function dashDonut(D){
   const need = Math.max(0, Math.ceil(next / 100 * D.total) - D.m), perDay = wkGain / 7, eta = perDay > 0 ? Math.ceil(need / perDay) : null;
   const pace = `<div class="dash-pace"><div class="dp-big">${wkGain > 0 ? "+" + wkGain : "0"}</div><div class="dp-txt"><b>questions maîtrisées cette semaine</b><span>${
     !need ? "Palier de " + next + " % atteint, bravo !" : eta ? `À ce rythme, ${next} % dans environ <b>${eta} jour${eta > 1 ? "s" : ""}</b>` : ""}</span></div></div>`;
-  return pace + `<div class="dash-rep"><div class="dash-donut"><svg viewBox="0 0 110 110">${arcs}</svg><div class="dash-donut-c" title="${D.total - D.u} questions vues au moins une fois sur ${D.total}"><b>${(() => { const v = D.total ? (D.total - D.u) / D.total * 100 : 0; return v > 0 && v < 10 ? (Math.round(v * 10) / 10).toString().replace(".", ",") : Math.round(v); })()}<small> %</small></b><span>vu</span></div></div><div class="dash-legs">${leg}</div></div>${subs}`;
+  return pace + `<div class="dash-rep"><div class="dash-donut"><svg viewBox="0 0 110 110">${arcs}</svg><div class="dash-donut-c" title="${D.total - D.u} questions vues au moins une fois sur ${D.total}"><b>${(() => { const v = D.total ? (D.total - D.u) / D.total * 100 : 0; return v > 0 && v < 10 ? (Math.round(v * 10) / 10).toString().replace(".", ",") : Math.round(v); })()}<small> %</small></b><span>vu</span></div></div><div class="dash-legs">${leg}</div></div>`;
 }
 function dashSpark(arr, col, tips){
   if (arr.length < 2) return "";
@@ -184,7 +184,6 @@ function renderDash(){
   const d7 = D.pts.length > 1 && ref ? pct - ref.v : null;
   const seenPct = D.total ? (D.total - D.u) / D.total * 100 : 0;
   const rate = D.tries ? D.g / D.tries * 100 : null, rateT = D.today.a ? D.today.c / D.today.a * 100 : null;
-  const days14 = dashSince(D, 14), spA = days14.map(d => (D.act[d] && D.act[d].a) || 0), spR = days14.map(d => D.act[d] && D.act[d].a ? D.act[d].c / D.act[d].a * 100 : 0);
   const fmtP = v => (Math.round(v * 10) / 10).toFixed(v < 10 && v % 1 ? 1 : 0).replace(".", ",");
   const wRow = z => {
     const col = z.x.id, nm = String(z.x.THEMES[z.t] || z.t).replace(/</g, "&lt;");
@@ -196,29 +195,18 @@ function renderDash(){
   <div class="dash-card span8 dash-hero">
     <div class="dash-k">Maîtrise globale</div>
     <div class="dash-big">${fmtP(pct)}<small> %</small> ${dashDelta(d7, " pt" + (Math.abs(d7) >= 2 ? "s" : "") + " sur 7 j")}</div>
-    <div class="dash-sub">${D.m} questions maîtrisées sur ${D.total} · ${D.live.map(x => `${x.name} ${fmtP(summary(x).m / summary(x).total * 100)} %`).join(" · ")}</div>
+    <div class="dash-sub">${D.m} questions maîtrisées sur ${D.total}</div>
     ${dashGoal(D)}
-    <div class="${D.pts.length < 2 ? "dash-empty" : ""}" data-empty="La courbe se dessine au fil des jours de révision">${dashArea(D.pts)}</div>
+    ${D.pts.length >= 3 ? dashArea(D.pts) : ""}
     ${dashWeek(D)}
   </div>
   <div class="dash-card span4">
     <div class="dash-k">Répartition</div>
     ${dashDonut(D)}
   </div>
-  <div class="dash-card span6 dash-kpi">
-    <div class="dash-k">Taux de réussite</div>
-    <div class="dash-mid">${rate === null ? "-" : fmtP(rate) + "<small> %</small>"}</div>
-    <div class="dash-sub">${rateT === null ? "" : "aujourd'hui " + Math.round(rateT) + " %"} ${rate !== null && rateT !== null ? dashDelta(rateT - rate, " pts") : ""}</div>
-    ${days14.length > 1 ? dashSpark(spR, "var(--accent)", days14.map(d => { const e = D.act[d]; return `<b>${dashFmtDay(d)}</b><br>${e && e.a ? Math.round(e.c / e.a * 100) + " % de réussite<br><span>" + e.c + " justes sur " + e.a + "</span>" : "aucune réponse"}`; })) + `<div class="dash-axis"><span>${dashFmtDay(days14[0])}</span><span>aujourd'hui</span></div>` : ""}
-  </div>
-  <div class="dash-card span6 dash-kpi">
-    <div class="dash-k">Aujourd'hui</div>
-    <div class="dash-mid">${D.today.a}<small> réponse${D.today.a > 1 ? "s" : ""}</small></div>
-    <div class="dash-sub">moyenne 7 j : ${fmtP(D.avg7)} ${D.avg7 >= 5 ? dashDelta(Math.max(-100, Math.min(300, (D.today.a - D.avg7) / D.avg7 * 100)), " %") : D.today.a ? dashDelta(Math.round(D.today.a - D.avg7), " vs moyenne") : ""}</div>
-    ${days14.length > 1 ? dashSpark(spA, "var(--ok)", days14.map(d => { const e = D.act[d]; return `<b>${dashFmtDay(d)}</b><br>${e && e.a ? e.a + " réponse" + (e.a > 1 ? "s" : "") : "aucune réponse"}`; })) + `<div class="dash-axis"><span>${dashFmtDay(days14[0])}</span><span>aujourd'hui</span></div>` : ""}
-  </div>
   <div class="dash-card span8">
     <div class="dash-k">Activité par jour <span class="dash-legend"><i class="ok"></i>justes <i class="ko"></i>fausses</span></div>
+    <div class="dash-act"><span><b>${D.today.a}</b> réponse${D.today.a > 1 ? "s" : ""} aujourd'hui${rateT === null ? "" : ` · ${Math.round(rateT)} % justes`}</span>${rate === null ? "" : `<span>${fmtP(rate)} % de réussite au total</span>`}</div>
     <div class="${Object.values(D.act).some(v => v.a) ? "" : "dash-empty"}" data-empty="Tes réponses de chaque jour s'afficheront ici">${dashBars(D)}</div>
   </div>
   <div class="dash-card span4">
@@ -378,7 +366,7 @@ function planHtml(P){
     const msg = !p.left ? (p.seen ? "Tu as tout vu : passe à un objectif de maîtrise." : "Objectif atteint : garde le rythme avec une simulation.")
       : p.d === 0 ? "C'est aujourd'hui."
       : p.d === 1 && p.goal - p.doneToday <= 0 ? "Demain : relis tes erreurs, c'est tout."
-      : `${p.doneToday} / ${p.goal} réponses aujourd'hui`;
+      : planTime(p);
     return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
       <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar" title="Réponses du jour"><i style="width:${todayPct}%"></i></div>
@@ -394,6 +382,14 @@ function planHtml(P){
     </div>`).join("");
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
     <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button><span class="plan-sep">maîtriser</span>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${back}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
+}
+// Temps estimé pour finir l'objectif du jour (secondes par réponse selon le format) ; au-delà de 4 h, hors de portée
+const PLAN_SEC = {vf: 10, qcm: 25, open: 75};
+function planTime(p){
+  const rest = Math.max(0, p.goal - p.doneToday), min = Math.round(rest * (PLAN_SEC[p.bestFmt] || 20) / 60);
+  const t = min < 60 ? `${Math.max(1, min)} min` : `${Math.floor(min / 60)} h${min % 60 >= 5 ? String(min % 60).padStart(2, "0") : ""}`;
+  if (!rest) return `${p.doneToday} / ${p.goal} réponses`;
+  return min > 240 ? `${p.doneToday} / ${p.goal} réponses · <span class="plan-ko">≈ ${t}, hors de portée</span>` : `${p.doneToday} / ${p.goal} réponses · ≈ ${t}`;
 }
 function noteRow(p, n, day){
   const N = p.N, fr2 = v => String(v).replace(".", ","), ok = N.est >= N.goal;
