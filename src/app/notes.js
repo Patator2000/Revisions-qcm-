@@ -80,6 +80,44 @@ function notesGroups(){
 }
 function notesMean(){ const a = notesGroups().map(g => g.avg).filter(v => v !== null); return a.length ? a.reduce((s, v) => s + v, 0) / a.length : null; }
 function notesR(v){ return (Math.round(v * 100) / 100).toFixed(2).replace(".", ",").replace(/,?0+$/, "").replace(/,$/, ""); }
+// Calcul de l'année de L1 STAPS (parcours classique), d'après le fichier « Aide suivi résultats L1 » de l'UFR :
+// note d'UE x ECTS ; on passe si la moyenne de l'année est d'au moins 10 ET si les blocs 6.1, 6.2 et 4 sont d'au moins 8.
+// Le bloc 1&3 est affiché sans compter dans le passage, comme dans le fichier. Codes TOMUSS des UE du semestre d'automne.
+const L1_BLOCS = [
+  {id: "6.1", label: "Bloc 6.1 · sciences", seuil: true, ues: [
+    {n: "Anatomie A", e: 3, c: ["UE-SPT1335L"]}, {n: "Anatomie B", e: 3}, {n: "Physiologie A", e: 3, c: ["UE-SPT1336L"]}, {n: "Physiologie B", e: 3}, {n: "Psychologie", e: 6}]},
+  {id: "6.2", label: "Bloc 6.2 · pratiques", seuil: true, ues: [
+    {n: "Spé natation A", e: 6, c: ["UE-SPT1363L"]}, {n: "Spé B", e: 3}, {n: "Appro 1 · cirque", e: 6, c: ["UE-SPT1456L"]}, {n: "Appro 2 · lutte", e: 6, c: ["UE-SPT1517L"]}, {n: "Appro 3", e: 6}]},
+  {id: "4", label: "Bloc 4 · histoire et projet", seuil: true, ues: [
+    {n: "Histoire", e: 6, c: ["UE-SPT1210L"]}, {n: "C3P", e: 3, c: ["UE-SPT1544L"]}]},
+  {id: "1&3", label: "Bloc 1&3 · outils", seuil: false, ues: [
+    {n: "Informatique", e: 2}, {n: "Expression et communication", e: 2}, {n: "Anglais", e: 2, c: ["UE-SPT1340L"]}]}
+];
+function notesYear(){
+  const avg = {}; notesGroups().forEach(g => { if (g.avg !== null) avg[g.ue] = g.avg; });
+  let ys = 0, ye = 0;
+  const blocs = L1_BLOCS.map(b => {
+    let s = 0, e = 0, tot = 0;
+    const ues = b.ues.map(u => { tot += u.e; const v = (u.c || []).map(c => avg[c]).find(v => v !== undefined); if (v !== undefined) { s += v * u.e; e += u.e; } return {...u, v}; });
+    ys += s; ye += e;
+    return {...b, ues, avg: e ? s / e : null, done: e, tot};
+  });
+  const tot = blocs.reduce((t, b) => t + b.tot, 0), avgY = ye ? ys / ye : null;
+  const bad = blocs.filter(b => b.seuil && b.avg !== null && b.avg < 8);
+  return {blocs, avg: avgY, done: ye, tot, ok: avgY !== null && avgY >= 10 && !bad.length, bad};
+}
+function notesCol(v, seuil){ return v === null ? "" : v >= 10 ? "ok" : seuil && v < 8 ? "ko" : "mid"; }
+function notesYearHtml(){
+  const Y = notesYear(); if (Y.avg === null) return "";
+  const msg = Y.bad.length ? `${Y.bad.map(b => "le " + b.label.split(" ·")[0].toLowerCase()).join(" et ")} sous 8 : en l'état, c'est le redoublement, quelle que soit la moyenne.`
+    : Y.avg < 10 ? "Moyenne de l'année sous 10 : il faut remonter."
+    : "Pour l'instant, tu passes : moyenne d'au moins 10 et aucun bloc sous 8.";
+  return `<div class="notes-mean"><div><b>${notesR(Y.avg)}</b><span>/20</span></div><p class="small">Moyenne de l'année, pondérée par les ECTS, sur ${Y.done} ECTS notés sur ${Y.tot}. ${msg}<br><span class="muted">Note d'une UE = moyenne simple de ses notes sur 20 (sans les coefficients des épreuves, que TOMUSS ne donne pas). Non officiel.</span></p></div>
+    <details class="notes-year"><summary class="small">Détail par bloc (passage : année ≥ 10 et blocs 6.1, 6.2, 4 ≥ 8)</summary>
+    ${Y.blocs.map(b => `<div class="notes-bloc"><div class="notes-bloc-h"><b>${esc(b.label)}</b><span class="small muted">${b.done}/${b.tot} ECTS</span><span class="notes-pill ${notesCol(b.avg, b.seuil)}">${b.avg === null ? "-" : notesR(b.avg)}</span></div>
+      ${b.ues.map(u => `<div class="notes-ects"><span>${esc(u.n)}</span><span class="small muted">${u.e} ECTS</span><span class="${notesCol(u.v === undefined ? null : u.v, false)}">${u.v === undefined ? `<span class="muted small">${u.c ? "à venir" : "printemps"}</span>` : notesR(u.v)}</span></div>`).join("")}</div>`).join("")}
+    </details>`;
+}
 function notesNew(){ notesLoad(); return NOTES.list.filter(n => n.date > NOTES.seen); }
 function notesFmt(v){ const x = notesVal(v); return x ? notesR(x.a) + "/" + x.b : String(v).replace(/(\d)\.(\d)/g, "$1,$2"); }
 function notesWhen(t){ if (!t) return ""; const d = new Date(t); return d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"}); }
@@ -88,7 +126,7 @@ function notesCard(){
   notesLoad();
   const nv = notesNew(), last = NOTES.list[0];
   const foot = NOTES.has === false ? `<span>à connecter</span><span></span>`
-    : last ? `<span>${notesMean() !== null ? "moyenne " + notesR(notesMean()) : esc(notesFmt(last.val))}</span><span>${nv.length ? nv.length + " nouvelle" + (nv.length > 1 ? "s" : "") : NOTES.list.length + " notes"}</span>`
+    : last ? `<span>${notesYear().avg !== null ? "moyenne " + notesR(notesYear().avg) : esc(notesFmt(last.val))}</span><span>${nv.length ? nv.length + " nouvelle" + (nv.length > 1 ? "s" : "") : NOTES.list.length + " notes"}</span>`
     : `<span>${NOTES.busy ? "..." : "aucune note"}</span><span></span>`;
   return `<button class="subj${nv.length ? " notes-new" : ""}" data-mod-open="notes" style="--c:var(--notes);--cs:var(--notes-soft)">
     <div class="ico">${MODULE_EXTRA.notes.icon}</div><h3>Notes</h3><div class="foot">${foot}</div></button>`;
@@ -103,11 +141,11 @@ function notesRender(){
     <div class="notes-row"><input id="notesUrl" type="url" placeholder="https://tomuss.univ-lyon1.fr/S/…/rss/…" autocomplete="off"><button class="btn small primary" id="notesSave">Connecter</button></div><p class="small" id="notesMsg"></p></div>`;
   if (NOTES.has === false) { box.innerHTML = link; bindNotesLink(); return; }
   const nv = new Set(notesNew().map(n => n.k));
-  const groups = notesGroups().sort((a, b) => Math.max(...b.list.map(n => n.date || 0)) - Math.max(...a.list.map(n => n.date || 0))), mean = notesMean();
+  const groups = notesGroups().sort((a, b) => Math.max(...b.list.map(n => n.date || 0)) - Math.max(...a.list.map(n => n.date || 0)));
   const head = `<div class="notes-head"><span class="small muted">${NOTES.busy ? "Mise à jour…" : NOTES.err ? esc(NOTES.err) : NOTES.at ? "À jour" : ""}</span>
     <button class="mail-ico${NOTES.busy ? " spin" : ""}" id="notesRefresh" title="Actualiser" aria-label="Actualiser"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>`;
   const body = !NOTES.list.length ? `<p class="muted">${NOTES.busy ? "Chargement…" : "Aucune note publiée pour l'instant."}</p>`
-    : (mean !== null ? `<div class="notes-mean"><div><b>${notesR(mean)}</b><span>/20</span></div><p class="small muted">Moyenne indicative sur ${groups.filter(g => g.avg !== null).length} UE, sans coefficients : moyenne simple des notes sur 20 de chaque UE, puis des UE. La vraie moyenne dépend des coefficients et des épreuves pas encore notées.</p></div>` : "")
+    : notesYearHtml()
       + groups.map(g => `<div class="notes-ue"><div class="notes-ue-h"><b>${esc(g.nom)}</b><span class="small muted">${esc(g.ue.replace(/^UE-/, ""))}</span>${g.avg !== null ? `<span class="notes-avg">${notesR(g.avg)}</span>` : ""}</div>
       ${g.list.slice().sort((a, b) => a.col.localeCompare(b.col, "fr", {numeric: true})).map(n => { const v = notesVal(n.val), det = v && v.b !== 20 && g.list.some(m => (notesVal(m.val) || {}).b === 20);
         return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof)].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join("")}</div>`).join("");
