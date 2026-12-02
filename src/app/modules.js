@@ -12,14 +12,22 @@ function moduleList(){
 let MODS = null; // Set des modules actifs ; null = pas encore connu
 function modKey(){ return "kinesis-modules-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"); }
 function modLoadLocal(){ try { const r = localStorage.getItem(modKey()); MODS = new Set(r ? JSON.parse(r) : []); } catch(e) { MODS = new Set(); } }
-function modOn(id){ if (!MODS) modLoadLocal(); return MODS.has(id); }
+// Une matière dont tous les contrôles sont passés se retire d'elle-même (accueil, objectifs) ;
+// on peut la remettre à la main dans « Mes modules » (marque « +id »)
+function modExpired(id){
+  const x = SUBJECTS[id]; if (!x || !x.TARGETS || typeof daysTo !== "function") return false;
+  const ds = x.TARGETS.filter(t => t.date).map(t => daysTo(t.date) + (t.week ? 6 : 0));
+  return ds.length > 0 && ds.length === x.TARGETS.length && ds.every(d => d < 0);
+}
+function modOn(id){ if (!MODS) modLoadLocal(); return MODS.has(id) && (!modExpired(id) || MODS.has("+" + id)); }
 function modSet(list){ // reçu du compte
   MODS = new Set(list || []);
   try { localStorage.setItem(modKey(), JSON.stringify([...MODS])); } catch(e) {}
 }
 async function modToggle(id){
   if (!MODS) modLoadLocal();
-  MODS.has(id) ? MODS.delete(id) : MODS.add(id);
+  if (modOn(id)) { MODS.delete(id); MODS.delete("+" + id); }
+  else { MODS.add(id); if (modExpired(id)) MODS.add("+" + id); }
   try { localStorage.setItem(modKey(), JSON.stringify([...MODS])); } catch(e) {}
   if (typeof SB !== "undefined" && SB && typeof SB_USER !== "undefined" && SB_USER)
     SB.from("profiles").upsert({user_id: SB_USER.id, modules: [...MODS]}).then(r => { if (r.error) console.warn("modules", r.error.message); });
@@ -31,7 +39,7 @@ function modulesPanel(){
   return `<div class="mod-panel" id="modPanel">
     <div class="mod-head"><b>Mes modules</b><button class="mod-x" id="modClose" aria-label="Fermer">×</button></div>
     ${all.map(m => `<div class="mod-row"><span class="mod-ico" style="--c:var(--${m.id}, var(--accent));--cs:var(--${m.id}-soft, var(--surface2))">${m.icon}</span>
-      <span class="mod-txt"><b>${m.name}</b></span>
+      <span class="mod-txt"><b>${m.name}</b>${modExpired(m.id) ? ` <span class="small muted">contrôles passés</span>` : ""}</span>
       <button class="switch${modOn(m.id) ? " on" : ""}" data-mod="${m.id}" aria-label="${m.name}"></button></div>`).join("")}
   </div>`;
 }

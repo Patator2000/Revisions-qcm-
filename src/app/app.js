@@ -307,7 +307,8 @@ function renderSubject(){
   setSave(); updCount();
 }
 function targetThemes(t){ const all = Object.keys(S.THEMES); return t.themes === "all" ? all : t.themes.filter(x => all.includes(x)); }
-function daysTo(d){ const t = new Date(d + "T08:00:00"), n = new Date(); return Math.ceil((t - n) / 86400000); }
+function daysTo(d){ // en jours de calendrier : 0 le jour même, -1 dès minuit passé
+  const t = new Date(d + "T12:00:00"), n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((t - n) / 86400000); }
 // Fiche de cours (natation : l'histoire), à lire avant les QCM
 function coursMd(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 function renderCours(){
