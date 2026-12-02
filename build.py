@@ -37,7 +37,7 @@ def check(name, html):
 # 1) assemblage commun
 data = "\n".join(read("data/" + f) for f in DATA + DATA_LIBRE)
 app = (read("app/app.js")
-       .replace("/*EXTRAS*/", read("app/extras.js") + "\n" + read("app/dash.js") + "\n" + read("app/modules.js") + "\n" + read("app/notes.js"))
+       .replace("/*EXTRAS*/", read("app/extras.js") + "\n" + read("app/dash.js") + "\n" + read("app/modules.js") + "\n" + read("app/notes.js") + "\n" + read("app/edt.js"))
        .replace("/*ASK*/", read("app/ask.js")))
 full = read("template.html").replace("/*__DATA__*/", data).replace("/*__APP__*/", app)
 
