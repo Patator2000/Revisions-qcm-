@@ -340,8 +340,8 @@ function mailRender(){
   const on = typeof modOn === "function" && modOn("mails");
   box.classList.toggle("hidden", !on); if (!on) return;
   $("mailBody").innerHTML = mailBoxHtml();
-  const card = document.querySelector("#subjects [data-mod-open]");
-  if (card && typeof mailsCard === "function") { card.outerHTML = mailsCard(); const c2 = document.querySelector("#subjects [data-mod-open]"); if (c2) c2.onclick = () => go("mails"); }
+  const card = document.querySelector("#subjects [data-mod-open=\"mails\"]");
+  if (card && typeof mailsCard === "function") { card.outerHTML = mailsCard(); const c2 = document.querySelector("#subjects [data-mod-open=\"mails\"]"); if (c2) c2.onclick = () => go("mails"); }
   const n = mailImportant().length, badge = $("mailCount");
   if (badge) { badge.textContent = n; badge.classList.toggle("hidden", !n); }
   const q = id => $("mailBody").querySelector("#" + id);

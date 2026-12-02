@@ -9,13 +9,13 @@
 :root{
   --bg:#f5f6f8;--surface:#ffffff;--surface2:#f0f2f5;--ink:#15181d;--muted:#667080;--line:#e2e5ea;
   --accent:#2f5fd0;--accent-soft:#e8eefc;--ok:#1b7f4b;--ok-soft:#e5f5ec;--ko:#c0352b;--ko-soft:#fcebea;--warn:#9a6a00;--warn-soft:#fdf4dc;
-  --anat:#2f5fd0;--anat-soft:#e8eefc;--physio:#0f8a7e;--physio-soft:#e1f4f1;--natation:#7a4fd6;--natation-soft:#f0eafc;--lutte:#b8326a;--lutte-soft:#fbe8f0;--mails:#d9480f;--mails-soft:#fdeee6;
+  --anat:#2f5fd0;--anat-soft:#e8eefc;--physio:#0f8a7e;--physio-soft:#e1f4f1;--natation:#7a4fd6;--natation-soft:#f0eafc;--lutte:#b8326a;--lutte-soft:#fbe8f0;--mails:#d9480f;--mails-soft:#fdeee6;--notes:#2b8a3e;--notes-soft:#e6f4ea;
   --r:14px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#111317;--surface:#1a1d23;--surface2:#22262d;--ink:#e9ebef;--muted:#99a1ad;--line:#2d323a;
   --accent:#7ea2ff;--accent-soft:#1f2a44;--ok:#5ccf8f;--ok-soft:#16301f;--ko:#ff8b80;--ko-soft:#3a1e1c;--warn:#e7c063;--warn-soft:#352c14;
-  --anat:#7ea2ff;--anat-soft:#1f2a44;--physio:#4fd1c0;--physio-soft:#143330;--natation:#b79cff;--natation-soft:#2a2044;--lutte:#ff7fb0;--lutte-soft:#3d1a2a;--mails:#ff9a62;--mails-soft:#3a2417;--shadow:none}
+  --anat:#7ea2ff;--anat-soft:#1f2a44;--physio:#4fd1c0;--physio-soft:#143330;--natation:#b79cff;--natation-soft:#2a2044;--lutte:#ff7fb0;--lutte-soft:#3d1a2a;--mails:#ff9a62;--mails-soft:#3a2417;--notes:#69db7c;--notes-soft:#16301d;--shadow:none}
   .btn.primary{color:#0b1220}}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -402,6 +402,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 @media (prefers-color-scheme:dark){.copie-f{color:#ffb070}}
 .fiche-att{margin:4px 0 2px}
 .plan-note{position:relative}
+.subj.notes-new{box-shadow:0 0 0 2px var(--notes)}
+.notes-head{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 6px}
+.notes-ue{padding:10px 0;border-top:1px solid var(--line)}
+.notes-ue-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:4px}
+.notes-it{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:5px 8px;border-radius:8px}
+.notes-it .small{grid-column:1/3}
+.notes-it.new{background:var(--notes-soft)}
+.notes-val{font-variant-numeric:tabular-nums}
+.notes-row{display:flex;gap:8px}.notes-row input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}
+.notes-set{margin-top:12px}
 .plan-x{margin-left:auto;order:3;border:0;background:none;color:inherit;opacity:.35;font-size:1.05em;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer}
 .plan-x:hover{opacity:.8;background:var(--surface2)}
 .plan-x.sure{opacity:1;font-size:.78em;font-weight:600;color:#fff;background:var(--warn)}
@@ -477,6 +487,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 <!-- Mails : notifications -->
 <section id="v-mails" class="hidden">
   <div class="card mail-box" id="mailBox"><div class="mail-title"><span>Notifs</span><span class="mail-count hidden" id="mailCount"></span></div><div id="mailBody"></div></div>
+</section>
+
+<!-- Notes TOMUSS -->
+<section id="v-notes" class="hidden">
+  <div class="card"><div class="mail-title"><span>Notes</span></div><div id="notesBody"></div></div>
 </section>
 
 <!-- Matière : progression + choix des thèmes -->

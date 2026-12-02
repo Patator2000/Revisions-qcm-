@@ -209,10 +209,11 @@ async function flush(Sx){
 // ================= Navigation =================
 function go(v){ view = v; renderView(); window.scrollTo(0,0); saveRoute(); }
 function renderView(){
-  ["home","mails","subject","quiz","result"].forEach(v => $("v-"+v).classList.toggle("hidden", v !== view));
+  ["home","mails","notes","subject","quiz","result"].forEach(v => $("v-"+v).classList.toggle("hidden", v !== view));
   const c = $("crumb");
   const parts = [`<button data-go="home">Tableau de bord</button>`];
   if (view === "mails") parts.push(`<span class="sep">/</span><span class="here">Mails</span>`);
+  else if (view === "notes") parts.push(`<span class="sep">/</span><span class="here">Notes</span>`);
   else if (view !== "home" && S) parts.push(`<span class="sep">/</span>`, view === "subject" ? `<span class="here">${S.name}</span>` : `<button data-go="subject">${S.name}</button>`);
   if (view === "quiz") parts.push(`<span class="sep">/</span><span class="here">${sim ? sim.label : fmtName(fmt)}</span>`);
   if (view === "result") parts.push(`<span class="sep">/</span><span class="here">Bilan</span>`);
@@ -224,6 +225,7 @@ function renderView(){
   if (view === "home") renderHome();
   if (view === "mails" && typeof mailOnHome === "function") mailOnHome();
   if (view === "subject") renderSubject();
+  if (view === "notes" && typeof notesOnView === "function") notesOnView();
 }
 
 // ================= Accueil =================
@@ -231,7 +233,7 @@ function renderHome(){
   try { renderDash(); } catch(e) { console.warn("dash", e); }
   if (typeof renderPlan === "function") renderPlan();
   const mine = Object.values(SUBJECTS).filter(x => fmtList(x).length && modOn(x.id));
-  $("homeEmpty").classList.toggle("hidden", mine.length > 0 || modOn("mails"));
+  $("homeEmpty").classList.toggle("hidden", mine.length > 0 || modOn("mails") || modOn("notes"));
   $("dash").classList.toggle("hidden", !mine.length); $("dashH2").classList.toggle("hidden", !mine.length);
   $("modPanelBox").innerHTML = modPanelOpen ? modulesPanel() : ""; bindModulesPanel($("modPanelBox"));
   $("subjects").innerHTML = mine.map(x => {
@@ -245,9 +247,10 @@ function renderHome(){
       <div class="foot"><span>${sm.total} questions</span><span>${storeReady ? `${pct} % maîtrisé` : "..."}</span></div>
 ` : ""}
     </button>`;
-  }).join("") + (modOn("mails") ? mailsCard() : "");
+  }).join("") + (modOn("notes") ? notesCard() : "") + (modOn("mails") ? mailsCard() : "");
   $("homeEmptyBtn").onclick = () => { modPanelOpen = true; renderHome(); };
-  const mc = $("subjects").querySelector("[data-mod-open]"); if (mc) mc.onclick = () => go("mails");
+  const mc = $("subjects").querySelector('[data-mod-open="mails"]'); if (mc) mc.onclick = () => go("mails");
+  if (modOn("notes")) { bindNotesCard(); notesFetch(false); }
   if (typeof mailOnHome === "function") mailOnHome();
   $("subjects").querySelectorAll(".subj[data-s]").forEach(b => b.onclick = () => {
     const x = SUBJECTS[b.dataset.s]; if (!fmtList(x).length) return;
