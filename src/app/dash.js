@@ -316,13 +316,20 @@ function noteData(x, t){
   for (const v of [...qs].sort((a, b) => a - b)) { if (gap <= 0.001) break; gap -= 1 - v; left++; }
   return {est: Math.round(est * 4) / 4, goal, left, n: qs.length, seen: qs.filter(v => v > 0).length};
 }
+// Contrôles retirés à la main (« j'ai assez révisé ») : mem._off = {t, ids}, synchronisé avec le reste de la progression
+function tOff(x, t){ const o = x.mem && x.mem._off; return !!(o && o.ids && o.ids.includes(t.id)); }
+function tOffSet(x, id, on){
+  const o = x.mem._off || {ids: []}, ids = new Set(o.ids || []);
+  on ? ids.add(id) : ids.delete(id);
+  x.mem._off = {t: Date.now(), ids: [...ids]}; scheduleSave(x);
+}
 function planData(){
   const goalSet = planGoal(), SEEN = goalSet === "vu", G = SEEN ? 1 : goalSet / 100;
   const today = dayKey(), out = [];
   for (const x of Object.values(SUBJECTS)) {
     if (!fmtList(x).length || !modOn(x.id) || !x.TARGETS) continue;
     for (const t of x.TARGETS) {
-      if (!t.date) continue;
+      if (!t.date || tOff(x, t)) continue;
       const d = daysTo(t.date); if (d < 0) continue;
       const all = Object.keys(x.THEMES), th = new Set(t.themes === "all" ? all : t.themes.filter(z => all.includes(z)));
       let total = 0, m = 0, unseen = 0; const R = planRate(x), costs = [], perF = {};
@@ -363,7 +370,7 @@ function rendusData(){
 }
 function planHtml(P){
   const RD = rendusData();
-  if (!P.length && !RD.length) return "";
+  if (!P.length && !RD.length && !planOffs().length) return "";
   const day = d => new Date(d + "T08:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
   const rows = P.map((p, n) => {
     if (p.N) return noteRow(p, n, day);
@@ -373,19 +380,20 @@ function planHtml(P){
       : p.d === 1 && p.goal - p.doneToday <= 0 ? "Demain : relis tes erreurs, c'est tout."
       : `${p.doneToday} / ${p.goal} réponses aujourd'hui`;
     return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
-      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar" title="Réponses du jour"><i style="width:${todayPct}%"></i></div>
       <div class="plan-f"><span>${msg}</span><span>${p.seen ? `encore ${p.left} jamais vues sur ${p.total}` : `encore ${p.left} à maîtriser · ${pct} %`}${p.R.real ? ` · ${Math.round(p.R.raw * 100)} % de réussite` : ""}</span></div>
       <button class="btn small${todayPct >= 100 ? " ghost" : " primary"}" data-plan="${n}">${todayPct >= 100 && p.left ? "Continuer" : "Réviser"}</button>
     </div>`;
   }).join("");
   const g = planGoal();
+  const offs = planOffs(), back = offs.length ? `<div class="plan-off small muted">Retiré${offs.length > 1 ? "s" : ""} : ${offs.map((o, i) => `<button class="plan-back" data-back="${i}" title="Remettre dans les objectifs">${esc(o.t.label)} ${esc(o.x.name.toLowerCase())} ↺</button>`).join(" ")}</div>` : "";
   const rendus = RD.map(o => `<div class="plan-row rendu">
       <div class="plan-h"><b>${esc(o.r.label)}</b><span class="plan-d">${day(o.r.date)}, ${o.r.h} · ${o.d === 0 ? "aujourd'hui" : "J-" + o.d}</span></div>
       <div class="plan-f"><span>${esc(o.r.note)}</span></div>
     </div>`).join("");
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
-    <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button><span class="plan-sep">maîtriser</span>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
+    <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button><span class="plan-sep">maîtriser</span>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${back}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
 }
 function noteRow(p, n, day){
   const N = p.N, fr2 = v => String(v).replace(".", ","), ok = N.est >= N.goal;
@@ -393,16 +401,32 @@ function noteRow(p, n, day){
     : !N.seen ? "Fais un CCI blanc : les 20 questions, rédigées comme à l'écrit."
     : `Encore ${N.left} question${N.left > 1 ? "s" : ""} à remonter pour viser ${N.goal}`;
   return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
-      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><span class="plan-d">${day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar plan-note" title="Note estimée"><i style="width:${Math.min(100, N.est / 20 * 100)}%"></i><s style="left:${N.goal / 20 * 100}%"></s></div>
       <div class="plan-f"><span>${msg}</span><span>note estimée <b>${fr2(N.est)}/20</b> · objectif ${N.goal}</span></div>
       <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${!N.seen ? "CCI blanc" : ok ? "Continuer" : "Réviser"}</button>
     </div>`;
 }
+function planOffs(){
+  const out = [];
+  for (const x of Object.values(SUBJECTS)) {
+    if (!fmtList(x).length || !x.TARGETS || !(MODS && MODS.has(x.id))) continue;
+    for (const t of x.TARGETS) if (t.date && tOff(x, t) && daysTo(t.date) + (t.week ? 6 : 0) >= 0) out.push({x, t});
+  }
+  return out;
+}
 function renderPlan(){
   const box = $("plan"); if (!box) return;
   let P = []; try { P = planData(); } catch(e) { console.warn("plan", e); }
   box.innerHTML = planHtml(P);
+  // ×, en deux temps pour éviter un retrait par erreur : 1er clic « Retirer ? », 2e clic confirme
+  box.querySelectorAll("[data-off]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Retirer ?"; setTimeout(() => { if (b.isConnected) { b.classList.remove("sure"); b.textContent = "×"; } }, 4000); return; }
+    const p = P[+b.dataset.off]; tOffSet(p.x, p.t.id, true); renderView();
+  });
+  const offs = planOffs();
+  box.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { const o = offs[+b.dataset.back]; tOffSet(o.x, o.t.id, false); renderView(); });
   box.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { try { localStorage.setItem(planGoalKey(), b.dataset.goal); } catch(e) {} renderPlan(); });
   // « Réviser » lance tout de suite une série : entraînement, le nombre de réponses qu'il reste pour l'objectif du jour,
   // tirage au hasard, sans priorité, réponse à l'oral (sauf questions ouvertes)

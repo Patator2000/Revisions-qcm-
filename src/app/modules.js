@@ -16,8 +16,8 @@ function modLoadLocal(){ try { const r = localStorage.getItem(modKey()); MODS = 
 // on peut la remettre à la main dans « Mes modules » (marque « +id »)
 function modExpired(id){
   const x = SUBJECTS[id]; if (!x || !x.TARGETS || typeof daysTo !== "function") return false;
-  const ds = x.TARGETS.filter(t => t.date).map(t => daysTo(t.date) + (t.week ? 6 : 0));
-  return ds.length > 0 && ds.length === x.TARGETS.length && ds.every(d => d < 0);
+  const ds = x.TARGETS.filter(t => t.date).map(t => typeof tOff === "function" && tOff(x, t) ? -1 : daysTo(t.date) + (t.week ? 6 : 0));
+  return ds.length > 0 && ds.every(d => d < 0); // seuls les contrôles datés comptent
 }
 function modOn(id){ if (!MODS) modLoadLocal(); return MODS.has(id) && (!modExpired(id) || MODS.has("+" + id)); }
 function modSet(list){ // reçu du compte
