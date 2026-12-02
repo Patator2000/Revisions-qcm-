@@ -32,3 +32,8 @@ begin
 end $$;
 revoke all on function public.tomuss_feed(text) from public, anon;
 grant execute on function public.tomuss_feed(text) to authenticated;
+
+-- Historique complet des notes (le flux n'en donne que 10) : gardé ici pour tous les appareils
+alter table public.tomuss add column if not exists notes jsonb not null default '[]'::jsonb;
+alter table public.tomuss drop constraint if exists tomuss_notes_size;
+alter table public.tomuss add constraint tomuss_notes_size check (pg_column_size(notes) < 200000);
