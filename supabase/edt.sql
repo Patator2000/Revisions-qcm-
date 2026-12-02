@@ -19,3 +19,8 @@ begin
 end $$;
 revoke all on function public.edt_feed() from public, anon;
 grant execute on function public.edt_feed() to authenticated;
+
+-- Cours retirés à la main (annulés…) : identifiants UID de l'agenda, synchronisés entre appareils
+alter table public.tomuss add column if not exists edt_off jsonb not null default '[]'::jsonb;
+alter table public.tomuss drop constraint if exists tomuss_edt_off_size;
+alter table public.tomuss add constraint tomuss_edt_off_size check (pg_column_size(edt_off) < 50000);
