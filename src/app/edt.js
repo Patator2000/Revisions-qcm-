@@ -103,7 +103,8 @@ function edtMonday(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(
 // Révisions : l'objectif du jour de chaque contrôle (Objectif du jour), converti en minutes, jusqu'au contrôle.
 // Dossiers : l'effort estimé (RENDUS.effort, en heures) réparti sur les jours qui restent avant la date limite.
 // Rythme de Thomas : entraînement du lundi au vendredi de 18 h à minuit, pas de réveil avant 10 h (sauf cours plus tôt),
-// coucher à 3 h au plus tard, et au moins 7 h de sommeil + 1 h pour se préparer avant le premier cours du lendemain.
+// coucher à 3 h au plus tard, et quand c'est possible 9 h 30 de sommeil : la soirée s'arrête 9 h 30 + 1 h de préparation
+// avant le premier cours du lendemain, et après une soirée tardive, la journée suivante commence 9 h 30 après le coucher.
 // Créneaux : en semaine 10 h-12 h, 13 h 30-17 h 45, puis après l'entraînement de 0 h 15 jusqu'à l'heure du coucher ;
 // le week-end 10 h-12 h 30, 14 h-19 h, 20 h 30 jusqu'à l'heure du coucher. Hors cours, avec 15 min de marge.
 // Blocs de 90 min au plus, 15 min de pause entre deux, le plus urgent d'abord.
@@ -131,14 +132,16 @@ function edtTasks(){
 function edtProgram(days, busy){
   const now = Date.now(), T = edtTasks(), out = new Map(), t0 = new Date(now); t0.setHours(0, 0, 0, 0);
   const at = (d, h, mi) => { const x = new Date(d); x.setHours(h, mi, 0, 0); return x.getTime(); };
+  let lastBed = null; // heure du coucher la veille (fin du dernier bloc du soir), pour garder 9 h 30 de sommeil
   days.forEach(d => {
     const wk = d.getDay() === 0 || d.getDay() === 6, di = Math.round((new Date(d).setHours(0, 0, 0, 0) - t0) / 864e5);
     const sameD = (t, x) => new Date(t).toDateString() === x.toDateString();
     const first = busy.filter(e => sameD(e.s, d)).reduce((m, e) => Math.min(m, e.s), Infinity);
     const nd = new Date(d); nd.setDate(nd.getDate() + 1);
     const firstNext = busy.filter(e => sameD(e.s, nd)).reduce((m, e) => Math.min(m, e.s), Infinity);
-    const bed = Math.min(at(d, 27, 0), firstNext - 8 * 36e5); // 3 h du matin, ou plus tôt si cours tôt le lendemain
-    const up = Math.min(at(d, 10, 0), first - 15 * 6e4);       // levé à 10 h, ou plus tôt s'il y a cours avant
+    const SLEEP = 9.5 * 36e5;
+    const bed = Math.min(at(d, 27, 0), firstNext - SLEEP - 36e5);   // 3 h au plus tard, et 9 h 30 de sommeil + 1 h avant le premier cours
+    const up = Math.min(Math.max(at(d, 10, 0), lastBed ? lastBed + SLEEP : 0), first - 15 * 6e4); // pas avant 10 h ni avant 9 h 30 de sommeil, sauf cours plus tôt
     let free = (wk ? [[up, at(d, 12, 30)], [at(d, 14, 0), at(d, 19, 0)], [at(d, 20, 30), bed]]
                    : [[up, at(d, 12, 0)], [at(d, 13, 30), at(d, 17, 45)], [at(d, 24, 15), bed]]);
     const start = di === 0 ? Math.ceil(now / 9e5) * 9e5 : 0;
@@ -161,6 +164,8 @@ function edtProgram(days, busy){
       if (dayEnd < task.end && left >= 20) blocks.miss = (blocks.miss || 0) + left;
     });
     out.set(d.toDateString(), blocks);
+    const late = blocks.filter(b => b.e > at(d, 22, 0)).reduce((m, b) => Math.max(m, b.e), 0);
+    lastBed = Math.max(late, wk ? at(d, 23, 0) : at(d, 24, 0));
   });
   return out;
 }
@@ -264,6 +269,6 @@ function edtProgHtml(vis, extra, now){
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
       ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span>${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}">Réviser</button>` : ""}</div>`).join("")}
     </div>`; }).join("")}</div>
-    <p class="small muted edt-pn">Révisions : ton objectif du jour pour chaque contrôle. Dossiers : temps estimé réparti jusqu'à la date limite. Placé hors cours et hors entraînement (lun.-ven. 18 h-minuit), sans réveil avant 10 h, coucher à 3 h au plus tard et au moins 8 h avant le premier cours du lendemain.</p>`;
+    <p class="small muted edt-pn">Révisions : ton objectif du jour pour chaque contrôle. Dossiers : temps estimé réparti jusqu'à la date limite. Placé hors cours et hors entraînement (lun.-ven. 18 h-minuit), sans réveil avant 10 h, coucher à 3 h au plus tard, et 9 h 30 de sommeil quand c'est possible.</p>`;
 }
 function edtOnView(){ edtRender(); edtFetch(false); }
