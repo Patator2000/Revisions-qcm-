@@ -11,7 +11,6 @@ function edtLoad(){
 function edtSave(){ try { localStorage.setItem(edtKey(), JSON.stringify({list: EDT.list, at: EDT.at, off: [...EDT.off]})); } catch(e) {} }
 // identifiant d'un cours : UID de l'agenda, sinon début + intitulé
 function edtId(e){ return e.u || (e.s + "|" + e.t); }
-function edtVisible(){ return EDT.list.filter(e => !EDT.off.has(edtId(e))); }
 // retirer / remettre un cours (annulé…) ; gardé dans la base pour tous les appareils
 function edtToggle(id, off){
   off ? EDT.off.add(id) : EDT.off.delete(id); edtSave();
@@ -64,7 +63,7 @@ function edtDay(t){
 function edtRoom(l){ return String(l || "").split(/\s*https?:/)[0].replace(/\s*\\?,\s*$/, "").trim(); }
 function edtCard(){
   edtLoad();
-  const L = edtVisible(), now = Date.now(), cur = L.find(e => e.s <= now && e.e > now), next = L.find(e => e.s > now);
+  const L = EDT.list.filter(e => !edtHidden(e)), now = Date.now(), cur = L.find(e => e.s <= now && e.e > now), next = L.find(e => e.s > now);
   const ev = cur || next;
   const foot = EDT.has === false ? `<span>à connecter</span><span></span>`
     : ev ? `<span>${cur ? "en cours" : edtDay(ev.s).toLowerCase() + " " + edtH(ev.s)} · ${esc(ev.t)}</span><span></span>`
@@ -73,23 +72,66 @@ function edtCard(){
     <div class="ico">${MODULE_EXTRA.edt.icon}</div><h3>Cours</h3><div class="foot">${foot}</div></button>`;
 }
 function bindEdtCard(){ const c = $("subjects").querySelector('[data-mod-open="edt"]'); if (c) c.onclick = () => go("edt"); }
+// Un cours est masqué si son UID ou son ancien identifiant (début + intitulé) a été retiré
+function edtHidden(e){ return EDT.off.has(edtId(e)) || EDT.off.has(e.s + "|" + e.t); }
+// Couleur d'un cours selon la matière
+function edtColor(t){
+  const m = [[/anat/i, "var(--anat)"], [/physio/i, "var(--physio)"], [/natation/i, "var(--natation)"], [/lutte/i, "var(--lutte)"],
+    [/cirque/i, "#e8590c"], [/histoire/i, "#868e96"], [/c3p|ppp|cmp|parcours/i, "#5c7cfa"], [/anglais/i, "#c2255c"]].find(x => x[0].test(t));
+  return m ? m[1] : "var(--edt)";
+}
+const EDT_UI = {week: 0, day: null, sel: null};
+function edtMonday(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 function edtRender(){
   const box = $("edtBody"); if (!box || view !== "edt") return;
   edtLoad();
   if (typeof SB_USER === "undefined" || !SB_USER) { box.innerHTML = `<p class="muted">Connecte-toi à ton profil pour voir tes cours.</p>`; return; }
-  const now = Date.now(), all = EDT.list.filter(e => e.e > now), list = all.filter(e => !EDT.off.has(edtId(e))), hid = all.filter(e => EDT.off.has(edtId(e))), days = new Map();
-  list.forEach(e => { const k = new Date(e.s).toDateString(); if (!days.has(k)) days.set(k, []); days.get(k).push(e); });
-  const head = `<div class="notes-head"><span class="small muted">${EDT.busy ? "Mise à jour…" : EDT.err ? esc(EDT.err) : ""}</span>
+  const now = Date.now(), mob = window.innerWidth <= 700;
+  const mon = edtMonday(now); mon.setDate(mon.getDate() + 7 * EDT_UI.week);
+  const days = [...Array(6)].map((_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; });
+  const inDay = (e, d) => new Date(e.s).toDateString() === d.toDateString();
+  const vis = EDT.list.filter(e => !edtHidden(e)), hid = EDT.list.filter(e => edtHidden(e) && e.e > now);
+  let cols = days.filter((d, i) => i < 5 || vis.some(e => inDay(e, d)));
+  if (mob) { // sur téléphone : un jour à la fois, aujourd'hui par défaut (ou lundi les autres semaines)
+    let k = EDT_UI.day; const ti = days.findIndex(d => d.toDateString() === new Date(now).toDateString());
+    if (k === null || k >= cols.length) k = EDT_UI.week === 0 && ti >= 0 && ti < cols.length ? ti : 0;
+    EDT_UI.day = k;
+  }
+  const shown = mob ? [cols[EDT_UI.day]] : cols;
+  const evs = vis.filter(e => shown.some(d => inDay(e, d)));
+  const H0 = Math.min(8, ...evs.map(e => new Date(e.s).getHours())), H1 = Math.max(18, ...evs.map(e => Math.ceil((new Date(e.e).getHours() * 60 + new Date(e.e).getMinutes()) / 60)));
+  const PX = 46, top = t => { const d = new Date(t); return ((d.getHours() - H0) * 60 + d.getMinutes()) / 60 * PX; };
+  const fin = new Date(mon); fin.setDate(fin.getDate() + 5);
+  const title = mob ? edtDay(shown[0].getTime()) : `Semaine du ${mon.getDate()} ${mon.toLocaleDateString("fr-FR", {month: "long"})}`;
+  const nav = `<div class="edt-nav"><button class="mail-ico" id="edtPrev" aria-label="Semaine précédente" ${EDT_UI.week <= 0 ? "disabled" : ""}>‹</button>
+    <b>${esc(title)}</b><button class="mail-ico" id="edtNext" aria-label="Semaine suivante" ${EDT_UI.week >= 3 ? "disabled" : ""}>›</button>
+    <span class="edt-st small muted">${EDT.busy ? "Mise à jour…" : EDT.err ? esc(EDT.err) : ""}</span>
     <button class="mail-ico${EDT.busy ? " spin" : ""}" id="edtRefresh" title="Actualiser" aria-label="Actualiser"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>`;
-  box.innerHTML = head + (!list.length ? `<p class="muted">${EDT.busy ? "Chargement…" : "Aucun cours dans les 15 prochains jours."}</p>`
-    : [...days.values()].map(d => `<div class="edt-day"><b class="edt-dh">${edtDay(d[0].s)}</b>${d.map(e => `<div class="edt-it${e.s <= now ? " now" : ""}"><span class="edt-t">${edtH(e.s)}<br><span class="small muted">${edtH(e.e)}</span></span><span><b>${esc(e.t)}</b><br><span class="small muted">${esc(edtRoom(e.l))}${e.p ? " · " + esc(e.p.toLowerCase().replace(/(^|[\s,-])\S/g, c => c.toUpperCase())) : ""}</span></span><button class="plan-x" data-eoff="${esc(edtId(e))}" title="Retirer ce cours (annulé…)">×</button></div>`).join("")}</div>`).join(""))
-    + (hid.length ? `<div class="plan-off small muted">Retiré${hid.length > 1 ? "s" : ""} : ${hid.map(e => `<button class="plan-back" data-eon="${esc(edtId(e))}" title="Remettre ce cours">${esc(e.t)}, ${edtDay(e.s).toLowerCase()} ${edtH(e.s)} ↺</button>`).join(" ")}</div>` : "");
+  const tabs = mob ? `<div class="edt-tabs">${cols.map((d, i) => `<button data-eday="${i}" class="${i === EDT_UI.day ? "on" : ""}${d.toDateString() === new Date(now).toDateString() ? " today" : ""}">${d.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "")}<br><b>${d.getDate()}</b></button>`).join("")}</div>` : "";
+  const hours = [...Array(H1 - H0 + 1)].map((_, i) => `<div class="edt-h" style="top:${i * PX}px">${H0 + i} h</div>`).join("");
+  const nowLine = d => d.toDateString() === new Date(now).toDateString() && new Date(now).getHours() >= H0 && new Date(now).getHours() < H1 ? `<div class="edt-now" style="top:${top(now)}px"></div>` : "";
+  const grid = `<div class="edt-grid" style="--cols:${shown.length}">
+    ${mob ? "" : `<div></div>${shown.map(d => `<div class="edt-ch${d.toDateString() === new Date(now).toDateString() ? " today" : ""}">${d.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "")} <b>${d.getDate()}</b></div>`).join("")}`}
+    <div class="edt-hours" style="height:${(H1 - H0) * PX}px">${hours}</div>
+    ${shown.map(d => `<div class="edt-col" style="height:${(H1 - H0) * PX}px">${[...Array(H1 - H0)].map((_, i) => `<i style="top:${i * PX}px"></i>`).join("")}${nowLine(d)}
+      ${vis.filter(e => inDay(e, d)).map(e => `<button class="edt-ev${e.e <= now ? " past" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${top(e.s)}px;height:${Math.max(20, top(e.e) - top(e.s) - 2)}px;--ec:${edtColor(e.t)}">
+        <b>${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}</b><span>${edtH(e.s)} · ${esc(edtRoom(e.l) || "salle à venir")}</span></button>`).join("")}</div>`).join("")}
+  </div>`;
+  const s = EDT_UI.sel && vis.find(e => edtId(e) === EDT_UI.sel);
+  const det = s ? `<div class="edt-det" style="--ec:${edtColor(s.t)}"><div><b>${esc(s.t)}</b><br><span class="small">${edtDay(s.s)}, ${edtH(s.s)} - ${edtH(s.e)}</span><br><span class="small muted">${esc(edtRoom(s.l) || "salle à venir")}${s.p ? " · " + esc(s.p.toLowerCase().replace(/(^|[\s,-])\S/g, c => c.toUpperCase())) : ""}</span></div>
+    <button class="btn small ghost" id="edtOff">Retirer ce cours</button></div>` : "";
+  const back = hid.length ? `<div class="plan-off small muted">Retiré${hid.length > 1 ? "s" : ""} : ${hid.map(e => `<button class="plan-back" data-eon="${esc(edtId(e))}" title="Remettre ce cours">${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}, ${edtDay(e.s).toLowerCase()} ${edtH(e.s)} ↺</button>`).join(" ")}</div>` : "";
+  box.innerHTML = nav + tabs + det + grid + back;
   $("edtRefresh").onclick = () => edtFetch(true);
-  // ×, en deux temps comme pour les contrôles : 1er clic « Retirer ? », 2e clic confirme
-  box.querySelectorAll("[data-eoff]").forEach(b => b.onclick = () => {
-    if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Retirer ?"; setTimeout(() => { if (b.isConnected) { b.classList.remove("sure"); b.textContent = "×"; } }, 4000); return; }
-    edtToggle(b.dataset.eoff, true);
-  });
-  box.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => edtToggle(b.dataset.eon, false));
+  $("edtPrev").onclick = () => { EDT_UI.week--; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
+  $("edtNext").onclick = () => { EDT_UI.week++; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
+  box.querySelectorAll("[data-eday]").forEach(b => b.onclick = () => { EDT_UI.day = +b.dataset.eday; EDT_UI.sel = null; edtRender(); });
+  box.querySelectorAll("[data-eid]").forEach(b => b.onclick = () => { EDT_UI.sel = EDT_UI.sel === b.dataset.eid ? null : b.dataset.eid; edtRender(); });
+  const off = $("edtOff");
+  if (off) off.onclick = () => {
+    if (!off.classList.contains("sure")) { off.classList.add("sure"); off.textContent = "Confirmer le retrait"; setTimeout(() => { if (off.isConnected) { off.classList.remove("sure"); off.textContent = "Retirer ce cours"; } }, 4000); return; }
+    const id = EDT_UI.sel; EDT_UI.sel = null; edtToggle(id, true);
+  };
+  box.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => { const e = EDT.list.find(x => edtId(x) === b.dataset.eon); if (e) EDT.off.delete(e.s + "|" + e.t); edtToggle(b.dataset.eon, false); });
 }
 function edtOnView(){ edtRender(); edtFetch(false); }

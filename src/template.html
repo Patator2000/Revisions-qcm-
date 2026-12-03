@@ -436,6 +436,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .notes-mean b{font-size:1.9em;color:var(--notes);font-variant-numeric:tabular-nums}.notes-mean p{margin:0}
 .notes-row{display:flex;gap:8px}.notes-row input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}
 .notes-set{margin-top:12px}
+.edt-nav{display:flex;align-items:center;gap:6px;margin:-4px 0 8px}.edt-nav b{min-width:0}.edt-st{margin-left:auto}
+.edt-nav .mail-ico:disabled{opacity:.3}
+.edt-tabs{display:flex;gap:4px;margin-bottom:8px}.edt-tabs button{flex:1;border:1px solid var(--line);background:none;color:inherit;border-radius:10px;padding:4px 0;font-size:.8em;line-height:1.2}
+.edt-tabs button.on{background:var(--edt);border-color:var(--edt);color:#fff}.edt-tabs button.today:not(.on){border-color:var(--edt)}
+.edt-grid{display:grid;grid-template-columns:34px repeat(var(--cols),minmax(0,1fr));column-gap:4px}
+.edt-ch{text-align:center;font-size:.82em;padding:4px 0 6px;color:var(--muted)}.edt-ch.today{color:var(--edt);font-weight:700}
+.edt-hours{position:relative}.edt-h{position:absolute;right:4px;transform:translateY(-50%);font-size:.7em;color:var(--muted)}
+.edt-col{position:relative;border-left:1px solid var(--line)}.edt-col>i{position:absolute;left:0;right:0;border-top:1px dashed var(--line);opacity:.6}
+.edt-now{position:absolute;left:0;right:0;border-top:2px solid #d6336c;z-index:2}
+.edt-ev{position:absolute;left:2px;right:2px;overflow:hidden;text-align:left;border:0;border-left:3px solid var(--ec);border-radius:6px;padding:3px 5px;background:color-mix(in srgb,var(--ec) 16%,var(--surface));color:inherit;font-size:.74em;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.edt-ev b{font-weight:600}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
+.edt-det{display:flex;gap:10px;justify-content:space-between;align-items:center;border-left:3px solid var(--ec);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.edt-det .btn.sure{background:#d6336c;color:#fff;border-color:#d6336c}
 .edt-day{padding:8px 0;border-top:1px solid var(--line)}.edt-dh{display:block;margin-bottom:4px}
 .edt-it{display:grid;grid-template-columns:52px 1fr auto;align-items:start;gap:10px;padding:6px 8px;border-radius:8px}.edt-it.now{background:var(--edt-soft)}
 .edt-t{font-variant-numeric:tabular-nums;font-weight:600;line-height:1.25}

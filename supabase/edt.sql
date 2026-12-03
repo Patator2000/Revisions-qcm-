@@ -9,8 +9,8 @@ begin
   if auth.uid() is null then raise exception 'non connecté'; end if;
   select edt_res into res from public.tomuss where user_id = auth.uid();
   if res is null then return null; end if;
-  d1 := to_char(now() at time zone 'Europe/Paris' - interval '1 day', 'YYYY-MM-DD');
-  d2 := to_char(now() at time zone 'Europe/Paris' + interval '15 days', 'YYYY-MM-DD');
+  d1 := to_char(date_trunc('week', now() at time zone 'Europe/Paris'), 'YYYY-MM-DD');
+  d2 := to_char(now() at time zone 'Europe/Paris' + interval '28 days', 'YYYY-MM-DD');
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '8000');
   r := extensions.http_get('https://edt.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=' || res
        || '&projectId=1&calType=ical&firstDate=' || d1 || '&lastDate=' || d2);
