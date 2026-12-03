@@ -451,7 +451,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .edt-col{position:relative;border-left:1px solid var(--line)}.edt-col>i{position:absolute;left:0;right:0;border-top:1px dashed var(--line);opacity:.6}
 .edt-now{position:absolute;left:0;right:0;border-top:2px solid #d6336c;z-index:2}
 .edt-ev{position:absolute;left:2px;right:2px;overflow:hidden;text-align:left;border:0;border-left:3px solid var(--ec);border-radius:6px;padding:3px 5px;background:color-mix(in srgb,var(--ec) 16%,var(--surface));color:inherit;font-size:.74em;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;gap:1px}
-.edt-ev b{font-weight:600}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
+.edt-ev b{font-weight:600}.edt-ev em{font-style:normal;font-weight:800;color:var(--ec);text-transform:uppercase;font-size:.92em;letter-spacing:.02em}
+.edt-ev.exam{background:color-mix(in srgb,var(--ec) 30%,var(--surface));border-left-width:5px;box-shadow:0 0 0 1.5px var(--ec) inset}
+.edt-bans{display:flex;flex-direction:column;gap:3px;padding-bottom:4px}.edt-bans.m{margin-bottom:6px}
+.edt-ban{font-size:.74em;font-weight:600;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--ec,#868e96) 22%,var(--surface));border-left:3px solid var(--ec,#868e96)}
+.edt-ban.rendu{--ec:#868e96}.edt-x{color:var(--ec)}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
 .edt-det{display:flex;gap:10px;justify-content:space-between;align-items:center;border-left:3px solid var(--ec);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .edt-det .btn.sure{background:#d6336c;color:#fff;border-color:#d6336c}
 .edt-day{padding:8px 0;border-top:1px solid var(--line)}.edt-dh{display:block;margin-bottom:4px}
@@ -4429,30 +4433,50 @@ function edtColor(t){
   return m ? m[1] : "var(--edt)";
 }
 const EDT_UI = {week: 0, day: null, sel: null};
+// Contrôles (toutes les matières) et dossiers à rendre, pour les placer dans l'emploi du temps
+const EDT_SUBJ = {anat: /anat/i, physio: /physio/i, natation: /natation/i, lutte: /lutte/i};
+function edtExams(){
+  const at = (date, txt) => { const d = new Date(date + "T00:00:00"), m = String(txt || "").match(/(\d{1,2})\s*h\s*(\d{2})?/);
+    return {day: d, s: m ? new Date(date + "T" + m[1].padStart(2, "0") + ":" + (m[2] || "00") + ":00").getTime() : null}; };
+  const out = [];
+  Object.values(SUBJECTS).forEach(x => (x.TARGETS || []).forEach(t => { if (!t.date) return;
+    out.push({...at(t.date, t.where), t: `${t.label} ${x.name.toLowerCase()}`, sub: x.id, week: !!t.week, where: (t.where || "").replace(/^[^,]*\d\s*h[^,]*,?\s*/, ""), kind: "exam"}); }));
+  (typeof RENDUS !== "undefined" ? RENDUS : []).forEach(r => out.push({...at(r.date), t: r.label, h: r.h, kind: "rendu"}));
+  return out;
+}
 function edtMonday(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 function edtRender(){
   const box = $("edtBody"); if (!box || view !== "edt") return;
   edtLoad();
   if (typeof SB_USER === "undefined" || !SB_USER) { box.innerHTML = `<p class="muted">Connecte-toi à ton profil pour voir tes cours.</p>`; return; }
   const now = Date.now(), mob = window.innerWidth <= 700;
-  const mon = edtMonday(now); mon.setDate(mon.getDate() + 7 * EDT_UI.week);
-  const days = [...Array(6)].map((_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; });
   const inDay = (e, d) => new Date(e.s).toDateString() === d.toDateString();
   const vis = EDT.list.filter(e => !edtHidden(e)), hid = EDT.list.filter(e => edtHidden(e) && e.e > now);
-  let cols = days.filter((d, i) => i < 5 || vis.some(e => inDay(e, d)));
+  // jours ouvrés à partir d'aujourd'hui (les jours passés de la semaine laissent la place à la suivante), samedi s'il y a cours
+  const work = []; for (let i = 0; work.length < 25 && i < 45; i++) { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
+    const wd = d.getDay(); if ((wd >= 1 && wd <= 5) || (wd === 6 && vis.some(e => inDay(e, d)))) work.push(d); }
+  let cols = work.slice(EDT_UI.week * 5, EDT_UI.week * 5 + 5);
   if (mob) { // sur téléphone : un jour à la fois, aujourd'hui par défaut (ou lundi les autres semaines)
-    let k = EDT_UI.day; const ti = days.findIndex(d => d.toDateString() === new Date(now).toDateString());
+    let k = EDT_UI.day; const ti = cols.findIndex(d => d.toDateString() === new Date(now).toDateString());
     if (k === null || k >= cols.length) k = EDT_UI.week === 0 && ti >= 0 && ti < cols.length ? ti : 0;
     EDT_UI.day = k;
   }
   const shown = mob ? [cols[EDT_UI.day]] : cols;
-  const evs = vis.filter(e => shown.some(d => inDay(e, d)));
+  // contrôles : posés sur le cours de la matière à la même heure, sinon ajoutés comme un bloc ; sans heure, en bandeau du jour
+  const EX = edtExams(), badge = new Map(), extra = [], banners = new Map();
+  shown.forEach(d => EX.filter(x => x.day.toDateString() === d.toDateString()).forEach(x => {
+    const ban = () => { const k = d.toDateString(); if (!banners.has(k)) banners.set(k, []); banners.get(k).push(x); };
+    if (x.s === null) return ban();
+    const c = vis.find(e => inDay(e, d) && e.s <= x.s && x.s < e.e && (!EDT_SUBJ[x.sub] || EDT_SUBJ[x.sub].test(e.t)));
+    if (c) badge.set(edtId(c), x); else extra.push({s: x.s, e: x.s + 90 * 60e3, t: x.t, l: x.where, exam: x, u: "exam|" + x.t});
+  }));
+  const evs = vis.filter(e => shown.some(d => inDay(e, d))).concat(extra);
   const H0 = Math.min(8, ...evs.map(e => new Date(e.s).getHours())), H1 = Math.max(18, ...evs.map(e => Math.ceil((new Date(e.e).getHours() * 60 + new Date(e.e).getMinutes()) / 60)));
   const PX = 46, top = t => { const d = new Date(t); return ((d.getHours() - H0) * 60 + d.getMinutes()) / 60 * PX; };
-  const fin = new Date(mon); fin.setDate(fin.getDate() + 5);
-  const title = mob ? edtDay(shown[0].getTime()) : `Semaine du ${mon.getDate()} ${mon.toLocaleDateString("fr-FR", {month: "long"})}`;
+  const sd = d => d.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric"}).replace(".", "");
+  const title = mob ? edtDay(shown[0].getTime()) : `${sd(cols[0])} → ${sd(cols[cols.length - 1])} ${cols[cols.length - 1].toLocaleDateString("fr-FR", {month: "short"})}`;
   const nav = `<div class="edt-nav"><button class="mail-ico" id="edtPrev" aria-label="Semaine précédente" ${EDT_UI.week <= 0 ? "disabled" : ""}>‹</button>
-    <b>${esc(title)}</b><button class="mail-ico" id="edtNext" aria-label="Semaine suivante" ${EDT_UI.week >= 3 ? "disabled" : ""}>›</button>
+    <b>${esc(title)}</b><button class="mail-ico" id="edtNext" aria-label="Semaine suivante" ${(EDT_UI.week + 1) * 5 >= work.length ? "disabled" : ""}>›</button>
     <span class="edt-st small muted">${EDT.busy ? "Mise à jour…" : EDT.err ? esc(EDT.err) : ""}</span>
     <button class="mail-ico${EDT.busy ? " spin" : ""}" id="edtRefresh" title="Actualiser" aria-label="Actualiser"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>`;
   const tabs = mob ? `<div class="edt-tabs">${cols.map((d, i) => `<button data-eday="${i}" class="${i === EDT_UI.day ? "on" : ""}${d.toDateString() === new Date(now).toDateString() ? " today" : ""}">${d.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "")}<br><b>${d.getDate()}</b></button>`).join("")}</div>` : "";
@@ -4460,16 +4484,19 @@ function edtRender(){
   const nowLine = d => d.toDateString() === new Date(now).toDateString() && new Date(now).getHours() >= H0 && new Date(now).getHours() < H1 ? `<div class="edt-now" style="top:${top(now)}px"></div>` : "";
   const grid = `<div class="edt-grid" style="--cols:${shown.length}">
     ${mob ? "" : `<div></div>${shown.map(d => `<div class="edt-ch${d.toDateString() === new Date(now).toDateString() ? " today" : ""}">${d.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "")} <b>${d.getDate()}</b></div>`).join("")}`}
+    ${banners.size ? `<div></div>${shown.map(d => `<div class="edt-bans">${(banners.get(d.toDateString()) || []).map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}</div>`).join("")}` : ""}
     <div class="edt-hours" style="height:${(H1 - H0) * PX}px">${hours}</div>
     ${shown.map(d => `<div class="edt-col" style="height:${(H1 - H0) * PX}px">${[...Array(H1 - H0)].map((_, i) => `<i style="top:${i * PX}px"></i>`).join("")}${nowLine(d)}
-      ${vis.filter(e => inDay(e, d)).map(e => `<button class="edt-ev${e.e <= now ? " past" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${top(e.s)}px;height:${Math.max(20, top(e.e) - top(e.s) - 2)}px;--ec:${edtColor(e.t)}">
-        <b>${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}</b><span>${edtH(e.s)} · ${esc(edtRoom(e.l) || "salle à venir")}</span></button>`).join("")}</div>`).join("")}
+      ${evs.filter(e => inDay(e, d)).map(e => { const x = e.exam || badge.get(edtId(e));
+        return `<button class="edt-ev${e.e <= now ? " past" : ""}${x ? " exam" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${top(e.s)}px;height:${Math.max(20, top(e.e) - top(e.s) - 2)}px;--ec:${e.exam ? `var(--${e.exam.sub})` : edtColor(e.t)}">
+        ${x ? `<em>${esc(x.t)}</em>` : ""}${e.exam ? "" : `<b>${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}</b>`}<span>${edtH(x && x.s ? x.s : e.s)} · ${esc(edtRoom(e.l) || "salle à venir")}</span></button>`; }).join("")}</div>`).join("")}
   </div>`;
-  const s = EDT_UI.sel && vis.find(e => edtId(e) === EDT_UI.sel);
-  const det = s ? `<div class="edt-det" style="--ec:${edtColor(s.t)}"><div><b>${esc(s.t)}</b><br><span class="small">${edtDay(s.s)}, ${edtH(s.s)} - ${edtH(s.e)}</span><br><span class="small muted">${esc(edtRoom(s.l) || "salle à venir")}${s.p ? " · " + esc(s.p.toLowerCase().replace(/(^|[\s,-])\S/g, c => c.toUpperCase())) : ""}</span></div>
-    <button class="btn small ghost" id="edtOff">Retirer ce cours</button></div>` : "";
+  const s = EDT_UI.sel && evs.find(e => edtId(e) === EDT_UI.sel), sx = s && (s.exam || badge.get(edtId(s)));
+  const det = s ? `<div class="edt-det" style="--ec:${edtColor(s.t)}"><div>${sx ? `<b class="edt-x">${esc(sx.t)}${sx.s ? " à " + edtH(sx.s) : ""}</b><br>` : ""}${s.exam ? "" : `<b>${esc(s.t)}</b><br>`}<span class="small">${edtDay(s.s)}, ${edtH(s.s)} - ${edtH(s.e)}</span><br><span class="small muted">${esc(edtRoom(s.l) || "salle à venir")}${s.p ? " · " + esc(s.p.toLowerCase().replace(/(^|[\s,-])\S/g, c => c.toUpperCase())) : ""}</span></div>
+    ${s.exam ? "" : `<button class="btn small ghost" id="edtOff">Retirer ce cours</button>`}</div>` : "";
   const back = hid.length ? `<div class="plan-off small muted">Retiré${hid.length > 1 ? "s" : ""} : ${hid.map(e => `<button class="plan-back" data-eon="${esc(edtId(e))}" title="Remettre ce cours">${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}, ${edtDay(e.s).toLowerCase()} ${edtH(e.s)} ↺</button>`).join(" ")}</div>` : "";
-  box.innerHTML = nav + tabs + det + grid + back;
+  const mban = mob && banners.size ? `<div class="edt-bans m">${(banners.get(shown[0].toDateString()) || []).map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}</div>` : "";
+  box.innerHTML = nav + tabs + det + mban + grid + back;
   $("edtRefresh").onclick = () => edtFetch(true);
   $("edtPrev").onclick = () => { EDT_UI.week--; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
   $("edtNext").onclick = () => { EDT_UI.week++; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
