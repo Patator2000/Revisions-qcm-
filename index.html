@@ -469,6 +469,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .edt-pd .edt-ban{margin:3px 0}
 .edt-pt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:4px 0 4px 10px;border-left:3px solid var(--ec);margin:4px 0}.edt-pt>span:first-child{font-weight:600}.edt-pt .small{grid-column:1}.edt-pt .edt-pbtn{grid-column:2;grid-row:1 / 3}
 .edt-pn{margin-top:10px}
+.edt-done{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.edt-done span{font-size:.78em;padding:2px 8px;border-radius:999px;border:1px solid var(--ec);color:var(--ec);font-variant-numeric:tabular-nums}.edt-done span.ok{background:var(--ec);color:#fff}
 .edt-dbtn,.edt-pbtn{display:flex;gap:6px;align-items:center;flex-shrink:0}
 .edt-why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border-radius:8px;background:var(--surface2)}.edt-why>.small{width:100%}.edt-why .btn{flex:1;line-height:1.25;text-align:left}.edt-x{color:var(--ec)}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
 .edt-det{display:flex;gap:10px;justify-content:space-between;align-items:center;border-left:3px solid var(--ec);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
@@ -2786,7 +2787,8 @@ function applyResult(prev, res, isLuck){
   const st = prev ? {...prev} : {l:1, s:0, g:0, p:0, k:0, n:0};
   st.s++; st.t = Date.now();
   if (res === "nsp") { st.n++; st.l = 0; }
-  else if (res === "ok") { if (isLuck) { st.p++; st.l = Math.min(st.l, 1); } else { st.g++; st.l = Math.min(5, st.l + 1); } }
+  // une question ne monte que d'un cran par jour : avoir bon trois fois le même soir ne prouve pas qu'on s'en souviendra
+  else if (res === "ok") { if (isLuck) { st.p++; st.l = Math.min(st.l, 1); } else { st.g++; const dk = dayKey(); if (st.up !== dk || !prev) { st.l = Math.min(5, st.l + 1); st.up = dk; } } }
   else if (res === "partial") { st.k++; st.l = Math.min(st.l, 1); }
   else { st.k++; st.l = 0; }
   // questions ouvertes : les 3 dernières auto-évaluations (1 = je savais, 0,5 = à moitié, 0 = pas su) pour la note estimée
@@ -3996,6 +3998,15 @@ function tOffSet(x, id, on){
   on ? ids.add(id) : ids.delete(id);
   x.mem._off = {t: Date.now(), ids: [...ids]}; scheduleSave(x);
 }
+// Objectif du jour figé au premier calcul de la journée (travail restant ce matin-là / jours restants) :
+// les réponses de la journée le font avancer sans le faire grossir ; le lendemain, il est recalculé sur ce qui reste.
+function planNeed0(sig, need){
+  const k = "kinesis-need0-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local");
+  let o = {}; try { o = JSON.parse(localStorage.getItem(k)) || {}; } catch(e) {}
+  const t = dayKey(); if (o.day !== t) o = {day: t};
+  if (o[sig] === undefined) { o[sig] = need; try { localStorage.setItem(k, JSON.stringify(o)); } catch(e) {} }
+  return o[sig];
+}
 function planData(){
   const goalSet = planGoal(), SEEN = goalSet === "vu", G = SEEN ? 1 : goalSet / 100;
   const today = dayKey(), out = [];
@@ -4021,7 +4032,8 @@ function planData(){
       }
       if (t.score) { // objectif en score de réussite estimé (anatomie) plutôt qu'en maîtrise
         const Sc = scoreData(x, t, th), h = (x.mem._h || {})[today] || {}, days = Math.max(1, d - 1), dn = h.a || 0;
-        const goal = Sc.need ? Math.ceil((Sc.need + dn) / days) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
+        const n0 = planNeed0("score:" + x.id + ":" + t.id, Sc.need);
+        const goal = n0 ? Math.max(Math.ceil(n0 / days), Sc.need ? 0 : dn) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
         out.push({x, t, d, Sc, total, m, left: Sc.need, goal, doneToday: dn, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: Sc.fmt});
         continue;
       }
@@ -4031,7 +4043,8 @@ function planData(){
       const need = SEEN ? unseen : costs.sort((a, b) => a - b).slice(0, toDo).reduce((a, b) => a + b, 0);
       const h = (x.mem._h || {})[today] || {}, doneToday = h.a || 0;
       const days = Math.max(1, d - 1); // la veille : simulation
-      const goal = need ? Math.ceil((need + doneToday) / days) : 0;
+      const n0 = planNeed0(sig + ":" + goalSet, need + doneToday);
+      const goal = n0 ? Math.ceil(n0 / days) : 0;
       out.push({x, t, d, total, m, left: toDo, aim, goal, doneToday, themes: [...th], R, seen: SEEN,
         sig, bestFmt: Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || t.fmt || fmtList(x)[0]});
     }
@@ -4703,13 +4716,19 @@ function edtProgHtml(vis, extra, now){
   return `<div class="edt-prog">${days.map(d => {
     const c = vis.filter(e => same(e.s, d)), ex = EX.filter(x => x.day.toDateString() === d.toDateString()), g = prog.get(d.toDateString()) || [];
     const tot = {}; g.forEach(b => { tot[b.t] = tot[b.t] || {m: 0, b}; tot[b.t].m += (b.e - b.s) / 6e4; });
-    if (!c.length && !ex.length && !g.length) return "";
+    // aujourd'hui : où tu en es de chaque objectif du jour (mis à jour à chaque réponse)
+    const done = same(now, d) ? edtTasks().filter(t => t.kind === "rev").map(t => ({t: t.t, a: t.p.doneToday, g: t.p.goal, sub: t.sub})) : [];
+    if (!c.length && !ex.length && !g.length && !done.length) return "";
     return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : "pas de cours"}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
+      ${done.length ? `<div class="edt-done">${done.map(x => `<span class="${x.a >= x.g ? "ok" : ""}" style="--ec:var(--${x.sub})">${esc(x.t.replace("Réviser ", ""))} ${x.a >= x.g ? "✓" : `${x.a}/${x.g}`}</span>`).join("")}</div>` : ""}
       ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${esc(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
     </div>`; }).join("")}</div>
     <p class="small muted edt-pn">Révisions : ton objectif du jour pour chaque contrôle. Dossiers : temps estimé réparti jusqu'à la date limite. Placé hors cours et hors entraînement (lun.-ven. 18 h-minuit), sans réveil avant 10 h, coucher à 3 h au plus tard, et 9 h 30 de sommeil quand c'est possible.</p>`;
 }
+// le programme suit tes réponses : recalcul toutes les minutes tant que la page est ouverte, et au retour sur l'onglet
+setInterval(() => { if (typeof view !== "undefined" && view === "edt" && !document.hidden && !document.querySelector(".edt-why:not(.hidden)")) edtRender(); }, 60e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && typeof view !== "undefined" && view === "edt") edtRender(); });
 function edtOnView(){ edtRender(); edtFetch(false); }
 
 // ================= Poser une question (Claude + liens Google) =================

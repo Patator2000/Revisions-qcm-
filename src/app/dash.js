@@ -311,6 +311,15 @@ function tOffSet(x, id, on){
   on ? ids.add(id) : ids.delete(id);
   x.mem._off = {t: Date.now(), ids: [...ids]}; scheduleSave(x);
 }
+// Objectif du jour figé au premier calcul de la journée (travail restant ce matin-là / jours restants) :
+// les réponses de la journée le font avancer sans le faire grossir ; le lendemain, il est recalculé sur ce qui reste.
+function planNeed0(sig, need){
+  const k = "kinesis-need0-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local");
+  let o = {}; try { o = JSON.parse(localStorage.getItem(k)) || {}; } catch(e) {}
+  const t = dayKey(); if (o.day !== t) o = {day: t};
+  if (o[sig] === undefined) { o[sig] = need; try { localStorage.setItem(k, JSON.stringify(o)); } catch(e) {} }
+  return o[sig];
+}
 function planData(){
   const goalSet = planGoal(), SEEN = goalSet === "vu", G = SEEN ? 1 : goalSet / 100;
   const today = dayKey(), out = [];
@@ -336,7 +345,8 @@ function planData(){
       }
       if (t.score) { // objectif en score de réussite estimé (anatomie) plutôt qu'en maîtrise
         const Sc = scoreData(x, t, th), h = (x.mem._h || {})[today] || {}, days = Math.max(1, d - 1), dn = h.a || 0;
-        const goal = Sc.need ? Math.ceil((Sc.need + dn) / days) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
+        const n0 = planNeed0("score:" + x.id + ":" + t.id, Sc.need);
+        const goal = n0 ? Math.max(Math.ceil(n0 / days), Sc.need ? 0 : dn) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
         out.push({x, t, d, Sc, total, m, left: Sc.need, goal, doneToday: dn, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: Sc.fmt});
         continue;
       }
@@ -346,7 +356,8 @@ function planData(){
       const need = SEEN ? unseen : costs.sort((a, b) => a - b).slice(0, toDo).reduce((a, b) => a + b, 0);
       const h = (x.mem._h || {})[today] || {}, doneToday = h.a || 0;
       const days = Math.max(1, d - 1); // la veille : simulation
-      const goal = need ? Math.ceil((need + doneToday) / days) : 0;
+      const n0 = planNeed0(sig + ":" + goalSet, need + doneToday);
+      const goal = n0 ? Math.ceil(n0 / days) : 0;
       out.push({x, t, d, total, m, left: toDo, aim, goal, doneToday, themes: [...th], R, seen: SEEN,
         sig, bestFmt: Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || t.fmt || fmtList(x)[0]});
     }
