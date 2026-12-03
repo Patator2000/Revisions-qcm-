@@ -321,6 +321,12 @@ function planNeed0(sig, need){
   if (o[sig] === undefined) { o[sig] = need; try { localStorage.setItem(k, JSON.stringify(o)); } catch(e) {} }
   return o[sig];
 }
+// Révision d'une matière retirée du programme pour aujourd'hui (« pas besoin aujourd'hui » dans Cours) :
+// l'objectif du jour passe à 0 et ce qui reste est réparti sur les jours suivants, recalculé tout de suite.
+function planSkipToday(x){
+  if (typeof edtProgOff !== "function") return false;
+  try { return edtProgOff().skip.has(new Date().toDateString() + "|Réviser " + x.name.toLowerCase()); } catch(e) { return false; }
+}
 function planData(){
   const goalSet = planGoal(), SEEN = goalSet === "vu", G = SEEN ? 1 : goalSet / 100;
   const today = dayKey(), out = [];
@@ -347,8 +353,10 @@ function planData(){
       if (t.score) { // objectif en score de réussite estimé (anatomie) plutôt qu'en maîtrise
         const Sc = scoreData(x, t, th), h = (x.mem._h || {})[today] || {}, days = Math.max(1, d - 1), dn = h.a || 0;
         const n0 = planNeed0("score:" + x.id + ":" + t.id, Sc.need);
-        const goal = n0 ? Math.max(Math.ceil(n0 / days), Sc.need ? 0 : dn) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
-        out.push({x, t, d, Sc, total, m, left: Sc.need, goal, doneToday: dn, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: Sc.fmt});
+        let goal = n0 ? Math.max(Math.ceil(n0 / days), Sc.need ? 0 : dn) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
+        const skip = planSkipToday(x), next = skip ? (Sc.need ? Math.ceil(Sc.need / Math.max(1, days - 1)) : 15) : goal;
+        if (skip) goal = 0;
+        out.push({x, t, d, Sc, total, m, left: Sc.need, goal, next, skip, doneToday: dn, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: Sc.fmt});
         continue;
       }
       const sig = x.id + ":" + [...th].sort().join();
@@ -358,8 +366,10 @@ function planData(){
       const h = (x.mem._h || {})[today] || {}, doneToday = h.a || 0;
       const days = Math.max(1, d - 1); // la veille : simulation
       const n0 = planNeed0(sig + ":" + goalSet, need + doneToday);
-      const goal = n0 ? Math.ceil(n0 / days) : 0;
-      out.push({x, t, d, total, m, left: toDo, aim, goal, doneToday, themes: [...th], R, seen: SEEN,
+      let goal = n0 ? Math.ceil(n0 / days) : 0;
+      const skip = planSkipToday(x), next = skip ? Math.ceil(need / Math.max(1, days - 1)) : goal;
+      if (skip) goal = 0;
+      out.push({x, t, d, total, m, left: toDo, aim, goal, next, skip, doneToday, themes: [...th], R, seen: SEEN,
         sig, bestFmt: Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || t.fmt || fmtList(x)[0]});
     }
   }
@@ -405,6 +415,7 @@ function planHtml(P){
 // Temps estimé pour finir l'objectif du jour (secondes par réponse selon le format) ; au-delà de 4 h, hors de portée
 const PLAN_SEC = {vf: 10, qcm: 25, open: 75};
 function planTime(p){
+  if (p.skip) return `pas aujourd'hui · ${p.next} réponses par jour ensuite`;
   const rest = Math.max(0, p.goal - p.doneToday), min = Math.round(rest * (PLAN_SEC[p.bestFmt] || 20) / 60);
   const t = min < 60 ? `${Math.max(1, min)} min` : `${Math.floor(min / 60)} h${min % 60 >= 5 ? String(min % 60).padStart(2, "0") : ""}`;
   if (!rest) return `${p.doneToday} / ${p.goal} réponses`;

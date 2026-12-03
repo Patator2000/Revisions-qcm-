@@ -114,7 +114,7 @@ function edtTasks(){
     const sec = (typeof PLAN_SEC !== "undefined" && PLAN_SEC[p.bestFmt]) || 20, m = String(p.t.where || "").match(/(\d{1,2})\s*h\s*(\d{2})?/);
     const end = new Date(p.t.date + "T" + (m ? m[1].padStart(2, "0") + ":" + (m[2] || "00") : "08:00") + ":00").getTime();
     const q = m => Math.min(180, Math.max(0, Math.round(m / 15) * 15)); // au quart d'heure, 3 h max par jour et par matière
-    const perDay = q(p.goal * sec / 60), today = q((p.goal - p.doneToday) * sec / 60);
+    const perDay = q((p.next || p.goal) * sec / 60), today = p.skip ? 0 : q((p.goal - p.doneToday) * sec / 60);
     if (perDay < 10) return;
     // deux contrôles de la même matière (CCI 2 et 2e chance) : un seul bloc, calé sur le plus proche
     const o = T.find(x => x.kind === "rev" && x.sub === p.x.id);
@@ -296,7 +296,7 @@ function edtProgHtml(vis, extra, now){
     const c = vis.filter(e => same(e.s, d)), ex = EX.filter(x => x.day.toDateString() === d.toDateString()), g = prog.get(d.toDateString()) || [];
     const tot = {}; g.forEach(b => { tot[b.t] = tot[b.t] || {m: 0, b}; tot[b.t].m += (b.e - b.s) / 6e4; });
     // aujourd'hui : où tu en es de chaque objectif du jour (mis à jour à chaque réponse)
-    const done = same(now, d) ? edtTasks().filter(t => t.kind === "rev").map(t => ({t: t.t, a: t.p.doneToday, g: t.p.goal, sub: t.sub})) : [];
+    const done = same(now, d) ? edtTasks().filter(t => t.kind === "rev" && !t.p.skip).map(t => ({t: t.t, a: t.p.doneToday, g: t.p.goal, sub: t.sub})) : [];
     if (!c.length && !ex.length && !g.length && !done.length) return "";
     return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : "pas de cours"}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
