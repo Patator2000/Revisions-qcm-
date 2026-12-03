@@ -450,7 +450,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .edt-ev.exam{background:color-mix(in srgb,var(--ec) 30%,var(--surface));border-left-width:5px;box-shadow:0 0 0 1.5px var(--ec) inset}
 .edt-bans{display:flex;flex-direction:column;gap:3px;padding-bottom:4px}.edt-bans.m{margin-bottom:6px}
 .edt-ban{font-size:.74em;font-weight:600;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--ec,#868e96) 22%,var(--surface));border-left:3px solid var(--ec,#868e96)}
-.edt-ban.rendu{--ec:#868e96}.edt-x{color:var(--ec)}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
+.edt-ban.rendu{--ec:#868e96}
+.edt-ev.sug{background:none;border:1.5px dashed var(--ec);border-left:4px solid var(--ec);opacity:.9}.edt-ev.sug b{color:var(--ec)}
+.edt-modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;margin:-6px 0 10px}.edt-modes button{border:0;background:none;color:inherit;padding:4px 12px;border-radius:999px;font-size:.85em}.edt-modes button.on{background:var(--edt);color:#fff}
+.edt-pd{padding:10px 0;border-top:1px solid var(--line)}.edt-pd.today .edt-pdh b{color:var(--edt)}
+.edt-pdh{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.edt-pd .edt-ban{margin:3px 0}
+.edt-pt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:4px 0 4px 10px;border-left:3px solid var(--ec);margin:4px 0}.edt-pt>span:first-child{font-weight:600}.edt-pt .small{grid-column:1}.edt-pt .btn{grid-column:2;grid-row:1 / 3}
+.edt-pn{margin-top:10px}.edt-x{color:var(--ec)}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
 .edt-det{display:flex;gap:10px;justify-content:space-between;align-items:center;border-left:3px solid var(--ec);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .edt-det .btn.sure{background:#d6336c;color:#fff;border-color:#d6336c}
 .edt-day{padding:8px 0;border-top:1px solid var(--line)}.edt-dh{display:block;margin-bottom:4px}

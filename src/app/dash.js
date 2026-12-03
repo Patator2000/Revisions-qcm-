@@ -349,8 +349,8 @@ function planData(){
 }
 // Dossiers à rendre (pas de questions de révision) : affichés avec leur compte à rebours sous les examens
 const RENDUS = [
-  {label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", note: "un PDF sur Moodle, avant 12 h"},
-  {label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc."}
+  {label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 8, sub: "histoire", note: "un PDF sur Moodle, avant 12 h"},
+  {label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 12, sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc."}
 ];
 function rendusData(){
   if (!Object.values(SUBJECTS).some(x => fmtList(x).length && modOn(x.id))) return [];
@@ -426,8 +426,11 @@ function renderPlan(){
   box.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { try { localStorage.setItem(planGoalKey(), b.dataset.goal); } catch(e) {} renderPlan(); });
   // « Réviser » lance tout de suite une série : entraînement, le nombre de réponses qu'il reste pour l'objectif du jour,
   // tirage au hasard, sans priorité, réponse à l'oral (sauf questions ouvertes)
-  box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => {
-    const p = P[+b.dataset.plan]; S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
+  box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planLaunch(P[+b.dataset.plan]));
+}
+// Lance la série du jour d'un objectif (bouton Réviser, et blocs du programme dans « Cours »)
+function planLaunch(p){ {
+    S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
     fmt = S.fmt = p.bestFmt;
     const rest = p.N ? (p.N.seen ? Math.max(p.N.left, 5) : p.x.F.open.filter(q => p.themes.includes(q[1])).length) : p.goal - p.doneToday;
     Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: !!(p.N && p.N.seen), shuffle: true, voice: true});
@@ -437,7 +440,7 @@ function renderPlan(){
     $("swWeighted").classList.toggle("on", opts.weighted); $("swShuffle").classList.add("on"); $("swVoice").classList.add("on");
     if (typeof updCount === "function") updCount();
     if (!S.sess && !$("start").disabled) $("start").click(); // une série en pause : on ne l'écrase pas, la page propose de la reprendre
-  });
+  }
 }
 
 // Intervalle de Wilson à 95 % : fourchette probable d'un taux de réussite, d'autant plus étroite qu'il y a de questions
