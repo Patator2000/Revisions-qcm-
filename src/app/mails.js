@@ -268,10 +268,35 @@ async function gmFetch(interactive){
         out.forEach(m => { if (hit.has(m.id)) (m.texts = m.texts || []).push(w); });
       }
       GMAIL.msgs = out; GMAIL.at = Date.now(); GMAIL.err = "";
+      examMailScan(out);
     }
   } catch(e) { GMAIL.err = gmErrText(e); }
   GMAIL.loading = false; mailRender();
 }
+// ---------- Mails qui touchent un contrôle ----------
+// À chaque lecture de la boîte, les mails qui parlent d'un contrôle ou d'un dossier ET d'une date, d'une heure,
+// d'une salle ou d'un report sont gardés sur l'appareil (le jeton Gmail ne dure qu'une heure) et affichés
+// dans « Objectif du jour », jusqu'à ce que Thomas clique sur « Vu ».
+function examKey(){ return "kinesis-mail-exam-" + mailUserKey(); }
+function examLoad(){ try { return JSON.parse(localStorage.getItem(examKey())) || {list: [], vus: []}; } catch(e) { return {list: [], vus: []}; } }
+function examSave(o){ try { localStorage.setItem(examKey(), JSON.stringify({list: o.list.slice(0, 30), vus: o.vus.slice(-300)})); } catch(e) {} }
+const EXAM_RE = /\b(CCI|CP|CT|contr[ôo]le|examen|partiel|2(e|nde|ème) chance|seconde chance|rattrapage|dossier|d[ée]p[ôo]t|rendu|à rendre)\b/i;
+const WHEN_RE = /\b(report|d[ée]plac|annul|modifi|chang|nouvelle date|salle|amphi|lundi|mardi|mercredi|jeudi|vendredi|samedi|\d{1,2}\s*(d[ée]c|janv|f[ée]v)|\d{1,2}\s*h\s*\d{0,2}|\d{1,2}\/\d{1,2})/i;
+function examMailScan(msgs){
+  const o = examLoad(), vus = new Set(o.vus), have = new Set(o.list.map(x => x.id));
+  (msgs || []).forEach(m => {
+    const txt = (m.subject || "") + " " + (m.bodyPreview || ""), who = ((m.from || {}).emailAddress || {});
+    if (vus.has(m.id) || have.has(m.id) || m.cat === "promotions" || m.cat === "social") return;
+    if (!EXAM_RE.test(txt) || !WHEN_RE.test(txt)) return;
+    if (/banque|wero|posthog|google|newsletter/i.test((who.name || "") + " " + (who.address || ""))) return;
+    o.list.unshift({id: m.id, s: m.subject || "(sans objet)", f: who.name || who.address || "", d: m.receivedDateTime, p: (m.bodyPreview || "").slice(0, 160), u: m.webLink});
+  });
+  o.list.sort((a, b) => new Date(b.d) - new Date(a.d)); examSave(o);
+  if (typeof renderPlan === "function" && typeof view !== "undefined" && view === "home") renderPlan();
+}
+function examMails(){ const o = examLoad(), vus = new Set(o.vus); return o.list.filter(x => !vus.has(x.id)); }
+function examMailVu(id){ const o = examLoad(); o.vus.push(id); o.list = o.list.filter(x => x.id !== id); examSave(o); }
+
 // ---------- Affichage ----------
 function mailWhen(d){
   const t = new Date(d), now = new Date();

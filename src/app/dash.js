@@ -415,6 +415,13 @@ function renderPlan(){
   const box = $("plan"); if (!box) return;
   let P = []; try { P = planData(); } catch(e) { console.warn("plan", e); }
   box.innerHTML = planHtml(P);
+  // mails qui annoncent peut-être un changement de date ou de salle : à vérifier
+  const EM = typeof examMails === "function" ? examMails() : [];
+  if (EM.length) {
+    const html = `<div class="exam-mails"><div class="plan-top"><span class="plan-t">À vérifier dans tes mails</span></div>${EM.slice(0, 4).map(x => `<div class="exam-mail"><div><b>${esc(x.s)}</b><br><span class="small muted">${esc(x.f)} · ${new Date(x.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})} · ${esc(x.p)}</span></div><span class="exam-act">${x.u ? `<a class="btn small ghost" href="${esc(x.u)}" target="_blank" rel="noopener">Ouvrir</a>` : ""}<button class="btn small" data-emvu="${esc(x.id)}">Vu</button></span></div>`).join("")}</div>`;
+    if (box.firstElementChild) box.firstElementChild.insertAdjacentHTML("afterbegin", html); else box.innerHTML = `<div class="card plan">${html}</div>`;
+    box.querySelectorAll("[data-emvu]").forEach(b => b.onclick = () => { examMailVu(b.dataset.emvu); renderPlan(); });
+  }
   // ×, en deux temps pour éviter un retrait par erreur : 1er clic « Retirer ? », 2e clic confirme
   box.querySelectorAll("[data-off]").forEach(b => b.onclick = e => {
     e.stopPropagation();
