@@ -467,8 +467,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .edt-pd{padding:10px 0;border-top:1px solid var(--line)}.edt-pd.today .edt-pdh b{color:var(--edt)}
 .edt-pdh{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
 .edt-pd .edt-ban{margin:3px 0}
-.edt-pt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:4px 0 4px 10px;border-left:3px solid var(--ec);margin:4px 0}.edt-pt>span:first-child{font-weight:600}.edt-pt .small{grid-column:1}.edt-pt .btn{grid-column:2;grid-row:1 / 3}
-.edt-pn{margin-top:10px}.edt-x{color:var(--ec)}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
+.edt-pt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:4px 0 4px 10px;border-left:3px solid var(--ec);margin:4px 0}.edt-pt>span:first-child{font-weight:600}.edt-pt .small{grid-column:1}.edt-pt .edt-pbtn{grid-column:2;grid-row:1 / 3}
+.edt-pn{margin-top:10px}
+.edt-dbtn,.edt-pbtn{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.edt-why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border-radius:8px;background:var(--surface2)}.edt-why>.small{width:100%}.edt-why .btn{flex:1;line-height:1.25;text-align:left}.edt-x{color:var(--ec)}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
 .edt-det{display:flex;gap:10px;justify-content:space-between;align-items:center;border-left:3px solid var(--ec);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .edt-det .btn.sure{background:#d6336c;color:#fff;border-color:#d6336c}
 .edt-day{padding:8px 0;border-top:1px solid var(--line)}.edt-dh{display:block;margin-bottom:4px}
@@ -2695,8 +2697,8 @@ const SUBJECTS = {
     SCOPE: ["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"],
     TARGETS: [
       {id:"cci1", label:"CCI 1", date:"2026-10-05", desc:"CM et TD 1 à 3", themes:["Q1","Q2","Q3","T1","T2","T3","C1","C2","C3"], sim:{n:40, sec:1500}},
-      {id:"cci2r", label:"CCI 2", date:"2026-12-08", where:"15 h 45, créneau du CM d'anatomie", desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:40, sec:1500}},
-      {id:"second", label:"CCI 2e chance", date:"2026-12-14", week:true, desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
+      {id:"cci2r", label:"CCI 2", date:"2026-12-08", score: 85, where:"15 h 45, créneau du CM d'anatomie", desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:40, sec:1500}},
+      {id:"second", label:"CCI 2e chance", date:"2026-12-14", week:true, score: 85, desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
     ]
   },
   physio: {
@@ -4017,6 +4019,12 @@ function planData(){
           out.push({x, t, d, N, total: N.n, m: 0, left: N.left, goal: N.left, doneToday: h.a || 0, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: "open"});
           continue; }
       }
+      if (t.score) { // objectif en score de réussite estimé (anatomie) plutôt qu'en maîtrise
+        const Sc = scoreData(x, t, th), h = (x.mem._h || {})[today] || {}, days = Math.max(1, d - 1), dn = h.a || 0;
+        const goal = Sc.need ? Math.ceil((Sc.need + dn) / days) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
+        out.push({x, t, d, Sc, total, m, left: Sc.need, goal, doneToday: dn, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: Sc.fmt});
+        continue;
+      }
       const sig = x.id + ":" + [...th].sort().join();
       // on vise les questions les plus proches de la maîtrise en premier : c'est le chemin le plus court vers l'objectif
       const aim = Math.ceil(total * G), toDo = SEEN ? unseen : Math.max(0, aim - m);
@@ -4045,6 +4053,7 @@ function planHtml(P){
   const day = d => new Date(d + "T08:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
   const rows = P.map((p, n) => {
     if (p.N) return noteRow(p, n, day);
+    if (p.Sc) return scoreRow(p, n, day);
     const pct = Math.round(p.m / p.total * 100), todayPct = p.goal ? Math.min(100, Math.round(p.doneToday / p.goal * 100)) : 100;
     const msg = !p.left ? (p.seen ? "Tu as tout vu : passe à un objectif de maîtrise." : "Objectif atteint : garde le rythme avec une simulation.")
       : p.d === 0 ? "C'est aujourd'hui."
@@ -4073,6 +4082,30 @@ function planTime(p){
   const t = min < 60 ? `${Math.max(1, min)} min` : `${Math.floor(min / 60)} h${min % 60 >= 5 ? String(min % 60).padStart(2, "0") : ""}`;
   if (!rest) return `${p.doneToday} / ${p.goal} réponses`;
   return min > 240 ? `${p.doneToday} / ${p.goal} réponses · <span class="plan-ko">≈ ${t}, hors de portée</span>` : `${p.doneToday} / ${p.goal} réponses · ≈ ${t}`;
+}
+// Score estimé à un CCI (QCM et vrai/faux) : chance de réussir chaque question d'après son niveau
+// (jamais vue 40 %, ratée la dernière fois 35 %, puis 60, 80, 90, 95 % selon les bonnes réponses d'affilée), moyenne sur les thèmes.
+// Pour atteindre l'objectif, on reprend d'abord les questions les plus faibles : une question revue monte à 85 % en 1,5 réponse en moyenne.
+function scoreData(x, t, th){
+  const P = l => l === null ? 0.4 : [0.35, 0.6, 0.8, 0.9, 0.95, 0.95][Math.min(5, l)], ps = [], perF = {};
+  ["qcm", "vf"].filter(f => (x.F[f] || []).length).forEach(f => x.F[f].forEach((q, i) => {
+    if (!th.has(q[1]) || qLocked(q)) return; const v = P(levelK(x, x.K[f][i])); ps.push(v); if (v < 0.85) perF[f] = (perF[f] || 0) + 1; }));
+  const n = ps.length || 1, est = ps.reduce((a, b) => a + b, 0) / n * 100, goal = t.score;
+  let gap = (goal - est) / 100 * n, k = 0;
+  for (const v of ps.sort((a, b) => a - b)) { if (gap <= 0) break; gap -= Math.max(0, 0.85 - v); k++; }
+  const fmt = Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || "qcm";
+  return {est, goal, need: est >= goal ? 0 : Math.ceil(k * 1.5), fmt};
+}
+function scoreRow(p, n, day){
+  const S = p.Sc, ok = S.est >= S.goal, sec = PLAN_SEC[p.bestFmt] || 20, mins = Math.round(S.need * sec / 60);
+  const dur = m => m < 60 ? `${Math.max(1, m)} min` : `${Math.floor(m / 60)} h${m % 60 >= 5 ? String(m % 60).padStart(2, "0") : ""}`;
+  const msg = ok ? `Objectif atteint : ${p.doneToday} / ${p.goal} réponses pour l'entretenir` : `≈ ${dur(mins)} au total pour l'atteindre · ${p.doneToday} / ${p.goal} réponses aujourd'hui`;
+  return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + day(p.t.date).replace(/^\S+\s/, "") : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-bar plan-note" title="Score estimé"><i style="width:${Math.min(100, S.est)}%"></i><s style="left:${S.goal}%"></s></div>
+      <div class="plan-f"><span>${msg}</span><span>score estimé <b>${Math.round(S.est)} %</b> · objectif ${S.goal} %</span></div>
+      <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${ok ? "Continuer" : "Réviser"}</button>
+    </div>`;
 }
 function noteRow(p, n, day){
   const N = p.N, fr2 = v => String(v).replace(".", ","), ok = N.est >= N.goal;
@@ -4123,7 +4156,7 @@ function planLaunch(p){ {
     S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
     fmt = S.fmt = p.bestFmt;
     const rest = p.N ? (p.N.seen ? Math.max(p.N.left, 5) : p.x.F.open.filter(q => p.themes.includes(q[1])).length) : p.goal - p.doneToday;
-    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: !!(p.N && p.N.seen), shuffle: true, voice: true});
+    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: !!(p.N && p.N.seen) || !!p.Sc, shuffle: true, voice: true});
     go("subject");
     $("segMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "train"));
     $("segCount").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === opts.count));
@@ -4504,8 +4537,19 @@ function edtTasks(){
   });
   return T.sort((a, b) => a.end - b.end);
 }
+// Blocs du programme retirés par Thomas (gardés avec les cours retirés, dans EDT.off) :
+//  « skip|jour|tâche » : pas besoin de cette révision ce jour-là, le reste de la journée se décale pour combler ;
+//  « away|début|fin|tâche » : pas disponible à cette heure, le bloc disparaît et rien d'autre ne bouge.
+function edtProgOff(){
+  edtLoad(); const skip = new Set(), away = [];
+  [...EDT.off].forEach(id => { const a = id.split("|");
+    if (a[0] === "skip") skip.add(a[1] + "|" + a.slice(2).join("|"));
+    else if (a[0] === "away") away.push({s: +a[1], e: +a[2], t: a.slice(3).join("|"), id}); });
+  return {skip, away};
+}
 function edtProgram(days, busy){
   const now = Date.now(), T = edtTasks(), out = new Map(), t0 = new Date(now); t0.setHours(0, 0, 0, 0);
+  const OFF = edtProgOff();
   const at = (d, h, mi) => { const x = new Date(d); x.setHours(h, mi, 0, 0); return x.getTime(); };
   let lastBed = null; // heure du coucher la veille (fin du dernier bloc du soir), pour garder 9 h 30 de sommeil
   days.forEach(d => {
@@ -4521,13 +4565,15 @@ function edtProgram(days, busy){
                    : [[up, at(d, 12, 0)], [at(d, 13, 30), at(d, 17, 45)], [at(d, 24, 15), bed]]);
     const start = di === 0 ? Math.ceil(now / 9e5) * 9e5 : 0;
     free = free.map(([a, b]) => [Math.max(a, start), b]).filter(([a, b]) => b - a >= 30 * 6e4);
-    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).forEach(e => {
+    const awayD = OFF.away.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0));
+    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e}))).forEach(e => {
       const a0 = e.s - 15 * 6e4, b0 = e.e + 15 * 6e4;
       free = free.flatMap(([a, b]) => b <= a0 || a >= b0 ? [[a, b]] : [[a, a0], [b0, b]].filter(([x, y]) => y - x >= 30 * 6e4));
     });
     const blocks = [];
     T.forEach(task => {
-      let left = Math.round(task.min(di) / 15) * 15; const dayEnd = at(d, 27, 0);
+      if (OFF.skip.has(d.toDateString() + "|" + task.t)) return;
+      let left = Math.round(task.min(di) / 15) * 15 - awayD.filter(x => x.t === task.t).reduce((m, x) => m + (x.e - x.s) / 6e4, 0); const dayEnd = at(d, 27, 0);
       for (let k = 0; k < free.length && left >= 20; k++) {
         let [a, b] = free[k]; b = Math.min(b, task.end - 15 * 6e4);
         while (left >= 20 && b - a >= 30 * 6e4) {
@@ -4606,8 +4652,13 @@ function edtRender(){
   const det = s ? `<div class="edt-det" style="--ec:${edtColor(s.t)}"><div>${sx ? `<b class="edt-x">${esc(sx.t)}${sx.s ? " à " + edtH(sx.s) : ""}</b><br>` : ""}${s.exam ? "" : `<b>${esc(s.t)}</b><br>`}<span class="small">${edtDay(s.s)}, ${edtH(s.s)} - ${edtH(s.e)}</span><br><span class="small muted">${esc(edtRoom(s.l) || "salle à venir")}${s.p ? " · " + esc(s.p.toLowerCase().replace(/(^|[\s,-])\S/g, c => c.toUpperCase())) : ""}</span></div>
     ${s.exam ? "" : `<button class="btn small ghost" id="edtOff">Retirer ce cours</button>`}</div>` : "";
   const gdet = g ? `<div class="edt-det" style="--ec:${edtSugColor(g)}"><div><b>${esc(g.t)}</b><br><span class="small">${edtDay(g.s)}, ${edtH(g.s)} - ${edtH(g.e)} (${edtDur((g.e - g.s) / 6e4)})</span><br><span class="small muted">pour ${esc(g.sug.why)}</span></div>
-    ${g.sug.kind === "rev" ? `<button class="btn small primary" id="edtGo">Réviser</button>` : ""}</div>` : "";
-  const back = hid.length ? `<div class="plan-off small muted">Retiré${hid.length > 1 ? "s" : ""} : ${hid.map(e => `<button class="plan-back" data-eon="${esc(edtId(e))}" title="Remettre ce cours">${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}, ${edtDay(e.s).toLowerCase()} ${edtH(e.s)} ↺</button>`).join(" ")}</div>` : "";
+    <span class="edt-dbtn">${g.sug.kind === "rev" ? `<button class="btn small primary" id="edtGo">Réviser</button>` : ""}<button class="btn small ghost" id="edtSugOff">Retirer</button></span></div>
+    <div class="edt-why hidden" id="edtWhy"><span class="small">Pourquoi tu le retires ?</span><button class="btn small" id="edtSkip">Pas besoin de le faire aujourd'hui<br><span class="small muted">le reste de la journée se décale</span></button><button class="btn small" id="edtAway">Pas dispo à cette heure<br><span class="small muted">rien d'autre ne bouge</span></button></div>` : "";
+  const pOff = [...EDT.off].filter(id => /^(skip|away)\|/.test(id)).map(id => { const a = id.split("|");
+    return a[0] === "skip" ? {id, when: new Date(a[1]).getTime() + 864e5 - 1, txt: `${a.slice(2).join("|")}, ${edtDay(new Date(a[1]).getTime()).toLowerCase()}`}
+      : {id, when: +a[2], txt: `${a.slice(3).join("|")}, ${edtDay(+a[1]).toLowerCase()} ${edtH(+a[1])}`}; }).filter(x => x.when > now);
+  const pback = pOff.length ? `<div class="plan-off small muted">Retiré du programme : ${pOff.map(x => `<button class="plan-back" data-pon="${esc(x.id)}">${esc(x.txt)} ↺</button>`).join(" ")}</div>` : "";
+  const back = pback + (hid.length ? `<div class="plan-off small muted">Retiré${hid.length > 1 ? "s" : ""} : ${hid.map(e => `<button class="plan-back" data-eon="${esc(edtId(e))}" title="Remettre ce cours">${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}, ${edtDay(e.s).toLowerCase()} ${edtH(e.s)} ↺</button>`).join(" ")}</div>` : "");
   const mban = mob && banners.size ? `<div class="edt-bans m">${(banners.get(shown[0].toDateString()) || []).map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}</div>` : "";
   // vue « Programme » : les 14 prochains jours d'un coup d'œil (par défaut quand il n'y a plus cours aujourd'hui)
   const restToday = vis.some(e => inDay(e, new Date(now)) && e.e > now);
@@ -4617,9 +4668,22 @@ function edtRender(){
     box.innerHTML = modes + edtProgHtml(vis, extra, now) + back;
   } else box.innerHTML = modes + nav + tabs + det + gdet + mban + grid + back;
   box.querySelectorAll("[data-emode]").forEach(b => b.onclick = () => { EDT_UI.mode = b.dataset.emode; EDT_UI.sel = null; edtRender(); });
+  box.querySelectorAll("[data-pon]").forEach(b => b.onclick = () => edtToggle(b.dataset.pon, false));
   box.querySelectorAll("[data-pgo]").forEach(b => b.onclick = () => { const t = edtTasks().find(x => x.kind === "rev" && x.p.x.id === b.dataset.pgo); if (t) planLaunch(t.p); });
+  box.querySelectorAll("[data-pskip]").forEach(b => b.onclick = () => {
+    const row = b.closest(".edt-pt"); if (row.nextElementSibling && row.nextElementSibling.classList.contains("edt-why")) { row.nextElementSibling.remove(); return; }
+    row.insertAdjacentHTML("afterend", `<div class="edt-why"><span class="small">Pourquoi tu le retires ?</span><button class="btn small" data-w="skip">Pas besoin de le faire ce jour-là<br><span class="small muted">le reste se décale</span></button><button class="btn small" data-w="away">Pas dispo à ces heures<br><span class="small muted">rien d'autre ne bouge</span></button></div>`);
+    const w = row.nextElementSibling;
+    w.querySelector('[data-w="skip"]').onclick = () => edtToggle("skip|" + b.dataset.pskip, true);
+    w.querySelector('[data-w="away"]').onclick = () => { JSON.parse(b.dataset.paway).forEach(id => EDT.off.add(id)); edtToggle(JSON.parse(b.dataset.paway)[0], true); };
+  });
   if (EDT_UI.mode === "prog") { box.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => { const e = EDT.list.find(x => edtId(x) === b.dataset.eon); if (e) EDT.off.delete(e.s + "|" + e.t); edtToggle(b.dataset.eon, false); }); return; }
   const go2 = $("edtGo"); if (go2) go2.onclick = () => planLaunch(g.sug.p);
+  if ($("edtSugOff")) {
+    $("edtSugOff").onclick = () => $("edtWhy").classList.toggle("hidden");
+    $("edtSkip").onclick = () => { EDT_UI.sel = null; edtToggle("skip|" + g.day.toDateString() + "|" + g.t, true); };
+    $("edtAway").onclick = () => { EDT_UI.sel = null; edtToggle("away|" + g.s + "|" + g.e + "|" + g.t, true); };
+  }
   $("edtRefresh").onclick = () => edtFetch(true);
   $("edtPrev").onclick = () => { EDT_UI.week--; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
   $("edtNext").onclick = () => { EDT_UI.week++; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
@@ -4642,7 +4706,7 @@ function edtProgHtml(vis, extra, now){
     if (!c.length && !ex.length && !g.length) return "";
     return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : "pas de cours"}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
-      ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span>${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}">Réviser</button>` : ""}</div>`).join("")}
+      ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${esc(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
     </div>`; }).join("")}</div>
     <p class="small muted edt-pn">Révisions : ton objectif du jour pour chaque contrôle. Dossiers : temps estimé réparti jusqu'à la date limite. Placé hors cours et hors entraînement (lun.-ven. 18 h-minuit), sans réveil avant 10 h, coucher à 3 h au plus tard, et 9 h 30 de sommeil quand c'est possible.</p>`;
 }

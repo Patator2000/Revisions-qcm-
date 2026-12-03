@@ -129,8 +129,19 @@ function edtTasks(){
   });
   return T.sort((a, b) => a.end - b.end);
 }
+// Blocs du programme retirés par Thomas (gardés avec les cours retirés, dans EDT.off) :
+//  « skip|jour|tâche » : pas besoin de cette révision ce jour-là, le reste de la journée se décale pour combler ;
+//  « away|début|fin|tâche » : pas disponible à cette heure, le bloc disparaît et rien d'autre ne bouge.
+function edtProgOff(){
+  edtLoad(); const skip = new Set(), away = [];
+  [...EDT.off].forEach(id => { const a = id.split("|");
+    if (a[0] === "skip") skip.add(a[1] + "|" + a.slice(2).join("|"));
+    else if (a[0] === "away") away.push({s: +a[1], e: +a[2], t: a.slice(3).join("|"), id}); });
+  return {skip, away};
+}
 function edtProgram(days, busy){
   const now = Date.now(), T = edtTasks(), out = new Map(), t0 = new Date(now); t0.setHours(0, 0, 0, 0);
+  const OFF = edtProgOff();
   const at = (d, h, mi) => { const x = new Date(d); x.setHours(h, mi, 0, 0); return x.getTime(); };
   let lastBed = null; // heure du coucher la veille (fin du dernier bloc du soir), pour garder 9 h 30 de sommeil
   days.forEach(d => {
@@ -146,13 +157,15 @@ function edtProgram(days, busy){
                    : [[up, at(d, 12, 0)], [at(d, 13, 30), at(d, 17, 45)], [at(d, 24, 15), bed]]);
     const start = di === 0 ? Math.ceil(now / 9e5) * 9e5 : 0;
     free = free.map(([a, b]) => [Math.max(a, start), b]).filter(([a, b]) => b - a >= 30 * 6e4);
-    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).forEach(e => {
+    const awayD = OFF.away.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0));
+    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e}))).forEach(e => {
       const a0 = e.s - 15 * 6e4, b0 = e.e + 15 * 6e4;
       free = free.flatMap(([a, b]) => b <= a0 || a >= b0 ? [[a, b]] : [[a, a0], [b0, b]].filter(([x, y]) => y - x >= 30 * 6e4));
     });
     const blocks = [];
     T.forEach(task => {
-      let left = Math.round(task.min(di) / 15) * 15; const dayEnd = at(d, 27, 0);
+      if (OFF.skip.has(d.toDateString() + "|" + task.t)) return;
+      let left = Math.round(task.min(di) / 15) * 15 - awayD.filter(x => x.t === task.t).reduce((m, x) => m + (x.e - x.s) / 6e4, 0); const dayEnd = at(d, 27, 0);
       for (let k = 0; k < free.length && left >= 20; k++) {
         let [a, b] = free[k]; b = Math.min(b, task.end - 15 * 6e4);
         while (left >= 20 && b - a >= 30 * 6e4) {
@@ -231,8 +244,13 @@ function edtRender(){
   const det = s ? `<div class="edt-det" style="--ec:${edtColor(s.t)}"><div>${sx ? `<b class="edt-x">${esc(sx.t)}${sx.s ? " à " + edtH(sx.s) : ""}</b><br>` : ""}${s.exam ? "" : `<b>${esc(s.t)}</b><br>`}<span class="small">${edtDay(s.s)}, ${edtH(s.s)} - ${edtH(s.e)}</span><br><span class="small muted">${esc(edtRoom(s.l) || "salle à venir")}${s.p ? " · " + esc(s.p.toLowerCase().replace(/(^|[\s,-])\S/g, c => c.toUpperCase())) : ""}</span></div>
     ${s.exam ? "" : `<button class="btn small ghost" id="edtOff">Retirer ce cours</button>`}</div>` : "";
   const gdet = g ? `<div class="edt-det" style="--ec:${edtSugColor(g)}"><div><b>${esc(g.t)}</b><br><span class="small">${edtDay(g.s)}, ${edtH(g.s)} - ${edtH(g.e)} (${edtDur((g.e - g.s) / 6e4)})</span><br><span class="small muted">pour ${esc(g.sug.why)}</span></div>
-    ${g.sug.kind === "rev" ? `<button class="btn small primary" id="edtGo">Réviser</button>` : ""}</div>` : "";
-  const back = hid.length ? `<div class="plan-off small muted">Retiré${hid.length > 1 ? "s" : ""} : ${hid.map(e => `<button class="plan-back" data-eon="${esc(edtId(e))}" title="Remettre ce cours">${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}, ${edtDay(e.s).toLowerCase()} ${edtH(e.s)} ↺</button>`).join(" ")}</div>` : "";
+    <span class="edt-dbtn">${g.sug.kind === "rev" ? `<button class="btn small primary" id="edtGo">Réviser</button>` : ""}<button class="btn small ghost" id="edtSugOff">Retirer</button></span></div>
+    <div class="edt-why hidden" id="edtWhy"><span class="small">Pourquoi tu le retires ?</span><button class="btn small" id="edtSkip">Pas besoin de le faire aujourd'hui<br><span class="small muted">le reste de la journée se décale</span></button><button class="btn small" id="edtAway">Pas dispo à cette heure<br><span class="small muted">rien d'autre ne bouge</span></button></div>` : "";
+  const pOff = [...EDT.off].filter(id => /^(skip|away)\|/.test(id)).map(id => { const a = id.split("|");
+    return a[0] === "skip" ? {id, when: new Date(a[1]).getTime() + 864e5 - 1, txt: `${a.slice(2).join("|")}, ${edtDay(new Date(a[1]).getTime()).toLowerCase()}`}
+      : {id, when: +a[2], txt: `${a.slice(3).join("|")}, ${edtDay(+a[1]).toLowerCase()} ${edtH(+a[1])}`}; }).filter(x => x.when > now);
+  const pback = pOff.length ? `<div class="plan-off small muted">Retiré du programme : ${pOff.map(x => `<button class="plan-back" data-pon="${esc(x.id)}">${esc(x.txt)} ↺</button>`).join(" ")}</div>` : "";
+  const back = pback + (hid.length ? `<div class="plan-off small muted">Retiré${hid.length > 1 ? "s" : ""} : ${hid.map(e => `<button class="plan-back" data-eon="${esc(edtId(e))}" title="Remettre ce cours">${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}, ${edtDay(e.s).toLowerCase()} ${edtH(e.s)} ↺</button>`).join(" ")}</div>` : "");
   const mban = mob && banners.size ? `<div class="edt-bans m">${(banners.get(shown[0].toDateString()) || []).map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}</div>` : "";
   // vue « Programme » : les 14 prochains jours d'un coup d'œil (par défaut quand il n'y a plus cours aujourd'hui)
   const restToday = vis.some(e => inDay(e, new Date(now)) && e.e > now);
@@ -242,9 +260,22 @@ function edtRender(){
     box.innerHTML = modes + edtProgHtml(vis, extra, now) + back;
   } else box.innerHTML = modes + nav + tabs + det + gdet + mban + grid + back;
   box.querySelectorAll("[data-emode]").forEach(b => b.onclick = () => { EDT_UI.mode = b.dataset.emode; EDT_UI.sel = null; edtRender(); });
+  box.querySelectorAll("[data-pon]").forEach(b => b.onclick = () => edtToggle(b.dataset.pon, false));
   box.querySelectorAll("[data-pgo]").forEach(b => b.onclick = () => { const t = edtTasks().find(x => x.kind === "rev" && x.p.x.id === b.dataset.pgo); if (t) planLaunch(t.p); });
+  box.querySelectorAll("[data-pskip]").forEach(b => b.onclick = () => {
+    const row = b.closest(".edt-pt"); if (row.nextElementSibling && row.nextElementSibling.classList.contains("edt-why")) { row.nextElementSibling.remove(); return; }
+    row.insertAdjacentHTML("afterend", `<div class="edt-why"><span class="small">Pourquoi tu le retires ?</span><button class="btn small" data-w="skip">Pas besoin de le faire ce jour-là<br><span class="small muted">le reste se décale</span></button><button class="btn small" data-w="away">Pas dispo à ces heures<br><span class="small muted">rien d'autre ne bouge</span></button></div>`);
+    const w = row.nextElementSibling;
+    w.querySelector('[data-w="skip"]').onclick = () => edtToggle("skip|" + b.dataset.pskip, true);
+    w.querySelector('[data-w="away"]').onclick = () => { JSON.parse(b.dataset.paway).forEach(id => EDT.off.add(id)); edtToggle(JSON.parse(b.dataset.paway)[0], true); };
+  });
   if (EDT_UI.mode === "prog") { box.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => { const e = EDT.list.find(x => edtId(x) === b.dataset.eon); if (e) EDT.off.delete(e.s + "|" + e.t); edtToggle(b.dataset.eon, false); }); return; }
   const go2 = $("edtGo"); if (go2) go2.onclick = () => planLaunch(g.sug.p);
+  if ($("edtSugOff")) {
+    $("edtSugOff").onclick = () => $("edtWhy").classList.toggle("hidden");
+    $("edtSkip").onclick = () => { EDT_UI.sel = null; edtToggle("skip|" + g.day.toDateString() + "|" + g.t, true); };
+    $("edtAway").onclick = () => { EDT_UI.sel = null; edtToggle("away|" + g.s + "|" + g.e + "|" + g.t, true); };
+  }
   $("edtRefresh").onclick = () => edtFetch(true);
   $("edtPrev").onclick = () => { EDT_UI.week--; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
   $("edtNext").onclick = () => { EDT_UI.week++; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
@@ -267,7 +298,7 @@ function edtProgHtml(vis, extra, now){
     if (!c.length && !ex.length && !g.length) return "";
     return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : "pas de cours"}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
-      ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span>${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}">Réviser</button>` : ""}</div>`).join("")}
+      ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${esc(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
     </div>`; }).join("")}</div>
     <p class="small muted edt-pn">Révisions : ton objectif du jour pour chaque contrôle. Dossiers : temps estimé réparti jusqu'à la date limite. Placé hors cours et hors entraînement (lun.-ven. 18 h-minuit), sans réveil avant 10 h, coucher à 3 h au plus tard, et 9 h 30 de sommeil quand c'est possible.</p>`;
 }

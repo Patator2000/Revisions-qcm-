@@ -334,6 +334,12 @@ function planData(){
           out.push({x, t, d, N, total: N.n, m: 0, left: N.left, goal: N.left, doneToday: h.a || 0, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: "open"});
           continue; }
       }
+      if (t.score) { // objectif en score de réussite estimé (anatomie) plutôt qu'en maîtrise
+        const Sc = scoreData(x, t, th), h = (x.mem._h || {})[today] || {}, days = Math.max(1, d - 1), dn = h.a || 0;
+        const goal = Sc.need ? Math.ceil((Sc.need + dn) / days) : 15; // objectif atteint : 15 réponses par jour pour l'entretenir
+        out.push({x, t, d, Sc, total, m, left: Sc.need, goal, doneToday: dn, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: Sc.fmt});
+        continue;
+      }
       const sig = x.id + ":" + [...th].sort().join();
       // on vise les questions les plus proches de la maîtrise en premier : c'est le chemin le plus court vers l'objectif
       const aim = Math.ceil(total * G), toDo = SEEN ? unseen : Math.max(0, aim - m);
@@ -362,6 +368,7 @@ function planHtml(P){
   const day = d => new Date(d + "T08:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
   const rows = P.map((p, n) => {
     if (p.N) return noteRow(p, n, day);
+    if (p.Sc) return scoreRow(p, n, day);
     const pct = Math.round(p.m / p.total * 100), todayPct = p.goal ? Math.min(100, Math.round(p.doneToday / p.goal * 100)) : 100;
     const msg = !p.left ? (p.seen ? "Tu as tout vu : passe à un objectif de maîtrise." : "Objectif atteint : garde le rythme avec une simulation.")
       : p.d === 0 ? "C'est aujourd'hui."
@@ -390,6 +397,30 @@ function planTime(p){
   const t = min < 60 ? `${Math.max(1, min)} min` : `${Math.floor(min / 60)} h${min % 60 >= 5 ? String(min % 60).padStart(2, "0") : ""}`;
   if (!rest) return `${p.doneToday} / ${p.goal} réponses`;
   return min > 240 ? `${p.doneToday} / ${p.goal} réponses · <span class="plan-ko">≈ ${t}, hors de portée</span>` : `${p.doneToday} / ${p.goal} réponses · ≈ ${t}`;
+}
+// Score estimé à un CCI (QCM et vrai/faux) : chance de réussir chaque question d'après son niveau
+// (jamais vue 40 %, ratée la dernière fois 35 %, puis 60, 80, 90, 95 % selon les bonnes réponses d'affilée), moyenne sur les thèmes.
+// Pour atteindre l'objectif, on reprend d'abord les questions les plus faibles : une question revue monte à 85 % en 1,5 réponse en moyenne.
+function scoreData(x, t, th){
+  const P = l => l === null ? 0.4 : [0.35, 0.6, 0.8, 0.9, 0.95, 0.95][Math.min(5, l)], ps = [], perF = {};
+  ["qcm", "vf"].filter(f => (x.F[f] || []).length).forEach(f => x.F[f].forEach((q, i) => {
+    if (!th.has(q[1]) || qLocked(q)) return; const v = P(levelK(x, x.K[f][i])); ps.push(v); if (v < 0.85) perF[f] = (perF[f] || 0) + 1; }));
+  const n = ps.length || 1, est = ps.reduce((a, b) => a + b, 0) / n * 100, goal = t.score;
+  let gap = (goal - est) / 100 * n, k = 0;
+  for (const v of ps.sort((a, b) => a - b)) { if (gap <= 0) break; gap -= Math.max(0, 0.85 - v); k++; }
+  const fmt = Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || "qcm";
+  return {est, goal, need: est >= goal ? 0 : Math.ceil(k * 1.5), fmt};
+}
+function scoreRow(p, n, day){
+  const S = p.Sc, ok = S.est >= S.goal, sec = PLAN_SEC[p.bestFmt] || 20, mins = Math.round(S.need * sec / 60);
+  const dur = m => m < 60 ? `${Math.max(1, m)} min` : `${Math.floor(m / 60)} h${m % 60 >= 5 ? String(m % 60).padStart(2, "0") : ""}`;
+  const msg = ok ? `Objectif atteint : ${p.doneToday} / ${p.goal} réponses pour l'entretenir` : `≈ ${dur(mins)} au total pour l'atteindre · ${p.doneToday} / ${p.goal} réponses aujourd'hui`;
+  return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + day(p.t.date).replace(/^\S+\s/, "") : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-bar plan-note" title="Score estimé"><i style="width:${Math.min(100, S.est)}%"></i><s style="left:${S.goal}%"></s></div>
+      <div class="plan-f"><span>${msg}</span><span>score estimé <b>${Math.round(S.est)} %</b> · objectif ${S.goal} %</span></div>
+      <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${ok ? "Continuer" : "Réviser"}</button>
+    </div>`;
 }
 function noteRow(p, n, day){
   const N = p.N, fr2 = v => String(v).replace(".", ","), ok = N.est >= N.goal;
@@ -440,7 +471,7 @@ function planLaunch(p){ {
     S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
     fmt = S.fmt = p.bestFmt;
     const rest = p.N ? (p.N.seen ? Math.max(p.N.left, 5) : p.x.F.open.filter(q => p.themes.includes(q[1])).length) : p.goal - p.doneToday;
-    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: !!(p.N && p.N.seen), shuffle: true, voice: true});
+    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: !!(p.N && p.N.seen) || !!p.Sc, shuffle: true, voice: true});
     go("subject");
     $("segMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "train"));
     $("segCount").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === opts.count));
