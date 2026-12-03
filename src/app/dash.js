@@ -314,7 +314,8 @@ function tOffSet(x, id, on){
 // Objectif du jour figé au premier calcul de la journée (travail restant ce matin-là / jours restants) :
 // les réponses de la journée le font avancer sans le faire grossir ; le lendemain, il est recalculé sur ce qui reste.
 function planNeed0(sig, need){
-  const k = "kinesis-need0-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local");
+  if (typeof storeReady !== "undefined" && !storeReady) return need; // progression pas encore chargée : on ne fige rien
+  const k = "kinesis-need1-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local");
   let o = {}; try { o = JSON.parse(localStorage.getItem(k)) || {}; } catch(e) {}
   const t = dayKey(); if (o.day !== t) o = {day: t};
   if (o[sig] === undefined) { o[sig] = need; try { localStorage.setItem(k, JSON.stringify(o)); } catch(e) {} }
