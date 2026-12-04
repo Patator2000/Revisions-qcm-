@@ -177,7 +177,10 @@ function edtProgram(days, busy){
     if (st0) { const w = free.find(([a, b]) => a > st0); if (w && !free.some(([a, b]) => a <= st0 && st0 < b)) w[0] = st0; }
     free = free.map(([a, b]) => [Math.max(a, start), b]).filter(([a, b]) => b - a >= 30 * 6e4);
     const awayD = OFF.away.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0));
-    const pinD = OFF.pins.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0) && T.some(t => t.t === x.t) && !OFF.skip.has(d.toDateString() + "|" + x.t));
+    // blocs déplacés à la main : on oublie ceux déjà passés (le travail fait compte déjà dans tes réponses du jour)
+    // et ceux d'une matière dont l'objectif du jour est atteint
+    const pinD = OFF.pins.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0) && x.e > now && !OFF.skip.has(d.toDateString() + "|" + x.t)
+      && T.some(t => t.t === x.t && t.min(di) > 0));
     busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e})), pinD).forEach(e => {
       const a0 = e.s - 15 * 6e4, b0 = e.e + 15 * 6e4;
       free = free.flatMap(([a, b]) => b <= a0 || a >= b0 ? [[a, b]] : [[a, a0], [b0, b]].filter(([x, y]) => y - x >= 30 * 6e4));
