@@ -444,7 +444,7 @@ const ANAT_Q = [
 ["P3","C4","Les ligaments croisés se situent dans la fosse intercondylaire.",1,"CM4."],
 ["P3","C4","La joue latérale de la trochlée fémorale est plus proéminente, ce qui empêche la patella de glisser latéralement.",1,"La limite supérieure du cartilage est en M."],
 ["P3","C4","Le tibia est situé en dehors de la fibula.",0,"Le tibia est EN DEDANS ; la fibula est en dehors et en arrière."],
-["P3","C4","L'extrémité supérieure du tibia est une pyramide déjetée en arrière du corps.",1,"CM4."],
+["P3","C4","L'extrémité supérieure du tibia est une grosse pyramide à sommet inférieur, déjetée en arrière par rapport au corps (la diaphyse) du tibia.",1,"CM4 : « C'est une grosse pyramide, à sommet inférieur, avec une face antérieure. Cette pyramide est déjetée en arrière du corps. » Sa face supérieure est le plateau tibial."],
 ["P3","C4","Le corps du tibia subit une torsion d'environ 25° vers le dehors.",1,"D'où le pied oblique en avant et en dehors."],
 ["P3","C4","La face antérieure et le bord antérieur du corps du tibia sont sous-cutanés.",1,"CM4."],
 ["P3","C4","La fibula s'articule avec le tibia au niveau de ses deux extrémités.",1,"Tibio-fibulaires supérieure et inférieure."],
