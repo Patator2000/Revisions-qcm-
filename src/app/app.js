@@ -92,7 +92,12 @@ const keys = () => S.K[fmt];
 const WEIGHT = [100, 40, 8, 2, 0.5, 0.15], W_UNSEEN = 4;
 function levelK(Sx, k){ const m = Sx.mem[k]; return m ? m.l : null; }
 function level(Sx, qi, f){ return levelK(Sx, Sx.K[f || fmt][qi]); }
-function weight(qi){ const l = level(S, qi); return l === null ? W_UNSEEN : WEIGHT[l]; }
+// une question réussie il y a moins de 4 h ne peut pas encore monter de niveau : on la tire beaucoup moins souvent
+function weight(qi){
+  const l = level(S, qi); if (l === null) return W_UNSEEN;
+  const st = S.mem[S.K[fmt][qi]];
+  return WEIGHT[l] * (l >= 1 && st && st.t && Date.now() - st.t < 4 * 36e5 ? 0.05 : 1);
+}
 // résultat d'une réponse : "ok" | "partial" | "ko" | "nsp" | null
 function resultOf(i){
   const q = items()[deck[i]], a = answers[i];
@@ -422,7 +427,9 @@ $("start").onclick = () => {
   const lim = opts.count ? Math.min(list.length, opts.count) : list.length;
   if (opts.shuffle) {
     // vraiment aléatoire : tirage dans toute la sélection, ordre mélangé
-    list = (opts.weighted ? weightedOrder(list) : shuffle(list)).slice(0, lim); shuffle(list);
+    // en mode priorité, l'ordre du tirage est gardé : les questions jamais vues et les plus faibles passent en premier,
+    // celles réussies il y a moins de 4 h en dernier (utile quand on arrête la série à la fin du bloc)
+    list = opts.weighted ? weightedOrder(list).slice(0, lim) : shuffle(list).slice(0, lim);
   } else {
     // QCM, puis TD, puis CM : la série se remplit d'abord avec les QCM d'entraînement et s'affiche dans cet ordre
     const its = items(), byPart = {};
