@@ -133,11 +133,12 @@ function edtTasks(){
 //  « skip|jour|tâche » : pas besoin de cette révision ce jour-là, le reste de la journée se décale pour combler ;
 //  « away|début|fin|tâche » : pas disponible à cette heure, le bloc disparaît et rien d'autre ne bouge.
 function edtProgOff(){
-  edtLoad(); const skip = new Set(), away = [];
+  edtLoad(); const skip = new Set(), away = [], pins = []; // « pin|début|fin|tâche » : bloc déplacé à la main
   [...EDT.off].forEach(id => { const a = id.split("|");
     if (a[0] === "skip") skip.add(a[1] + "|" + a.slice(2).join("|"));
-    else if (a[0] === "away") away.push({s: +a[1], e: +a[2], t: a.slice(3).join("|"), id}); });
-  return {skip, away};
+    else if (a[0] === "away") away.push({s: +a[1], e: +a[2], t: a.slice(3).join("|"), id});
+    else if (a[0] === "pin") pins.push({s: +a[1], e: +a[2], t: a.slice(3).join("|"), id}); });
+  return {skip, away, pins};
 }
 // Heure à laquelle Thomas commence à travailler aujourd'hui (« Je commence à »), gardée avec les retraits : « start|jour|heure »
 function edtStart(){
@@ -176,14 +177,15 @@ function edtProgram(days, busy){
     if (st0) { const w = free.find(([a, b]) => a > st0); if (w && !free.some(([a, b]) => a <= st0 && st0 < b)) w[0] = st0; }
     free = free.map(([a, b]) => [Math.max(a, start), b]).filter(([a, b]) => b - a >= 30 * 6e4);
     const awayD = OFF.away.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0));
-    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e}))).forEach(e => {
+    const pinD = OFF.pins.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0) && T.some(t => t.t === x.t) && !OFF.skip.has(d.toDateString() + "|" + x.t));
+    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e})), pinD).forEach(e => {
       const a0 = e.s - 15 * 6e4, b0 = e.e + 15 * 6e4;
       free = free.flatMap(([a, b]) => b <= a0 || a >= b0 ? [[a, b]] : [[a, a0], [b0, b]].filter(([x, y]) => y - x >= 30 * 6e4));
     });
-    const blocks = [];
+    const blocks = pinD.map(x => ({s: x.s, e: x.e, t: x.t, sug: T.find(t => t.t === x.t), day: d, u: "sug|" + x.t + "|" + x.s, pin: x.id}));
     T.forEach(task => {
       if (OFF.skip.has(d.toDateString() + "|" + task.t)) return;
-      let left = Math.round(task.min(di) / 15) * 15 - awayD.filter(x => x.t === task.t).reduce((m, x) => m + (x.e - x.s) / 6e4, 0); const dayEnd = at(d, 27, 0);
+      let left = Math.round(task.min(di) / 15) * 15 - awayD.concat(pinD).filter(x => x.t === task.t).reduce((m, x) => m + (x.e - x.s) / 6e4, 0); const dayEnd = at(d, 27, 0);
       for (let k = 0; k < free.length && left >= 20; k++) {
         let [a, b] = free[k]; b = Math.min(b, task.end - 15 * 6e4);
         while (left >= 20 && b - a >= 30 * 6e4) {
@@ -255,7 +257,7 @@ function edtRender(){
       ${evs.filter(e => inDay(e, d)).map(e => { const x = e.exam || badge.get(edtId(e));
         return `<button class="edt-ev${e.e <= now ? " past" : ""}${x ? " exam" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${topD(e.s, d)}px;height:${Math.max(20, topD(e.e, d) - topD(e.s, d) - 2)}px;--ec:${e.exam ? `var(--${e.exam.sub})` : edtColor(e.t)}">
         ${x ? `<em>${esc(x.t)}</em>` : ""}${e.exam ? "" : `<b>${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}</b>`}<span>${edtH(x && x.s ? x.s : e.s)} · ${esc(edtRoom(e.l) || "salle à venir")}</span></button>`; }).join("")}
-      ${(prog.get(d.toDateString()) || []).map(g => `<button class="edt-ev sug${g.e - g.s < 60 * 6e4 ? " sm" : ""}${g.e <= now ? " past" : ""}${EDT_UI.sel === g.u ? " sel" : ""}" data-eid="${esc(g.u)}" style="top:${topD(g.s, d)}px;height:${Math.max(20, topD(g.e, d) - topD(g.s, d) - 2)}px;--ec:${edtSugColor(g)}"><b>${esc(g.t)}</b><span>${edtH(g.s)} · ${edtDur((g.e - g.s) / 6e4)}</span></button>`).join("")}</div>`).join("")}
+      ${(prog.get(d.toDateString()) || []).map(g => `<button class="edt-ev sug drag${g.pin ? " pinned" : ""}${g.e - g.s < 60 * 6e4 ? " sm" : ""}${g.e <= now ? " past" : ""}${EDT_UI.sel === g.u ? " sel" : ""}" data-eid="${esc(g.u)}" style="top:${topD(g.s, d)}px;height:${Math.max(20, topD(g.e, d) - topD(g.s, d) - 2)}px;--ec:${edtSugColor(g)}"><b>${esc(g.t)}</b><span>${edtH(g.s)} · ${edtDur((g.e - g.s) / 6e4)}</span></button>`).join("")}</div>`).join("")}
   </div>`;
   const g = EDT_UI.sel && sugs.find(x => x.u === EDT_UI.sel);
   const s = !g && EDT_UI.sel && evs.find(e => edtId(e) === EDT_UI.sel), sx = s && (s.exam || badge.get(edtId(s)));
@@ -295,6 +297,10 @@ function edtRender(){
   });
   if (EDT_UI.mode === "prog") { box.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => { const e = EDT.list.find(x => edtId(x) === b.dataset.eon); if (e) EDT.off.delete(e.s + "|" + e.t); edtToggle(b.dataset.eon, false); }); return; }
   const go2 = $("edtGo"); if (go2) go2.onclick = () => planLaunch(g.sug.p);
+  edtDrag(box, {shown, d0, H0, PX, busyOf: d => evs.filter(e => inDay(e, d)).concat(train.filter(t => t.day === d)), sugs});
+  const pinsHere = sugs.filter(x => x.pin);
+  if (pinsHere.length) { box.querySelector(".edt-nav").insertAdjacentHTML("beforeend", `<button class="btn small ghost" id="edtUnpin" title="Annuler les déplacements faits à la main">Réinitialiser</button>`);
+    $("edtUnpin").onclick = () => { pinsHere.forEach(x => EDT.off.delete(x.pin)); edtToggle(pinsHere[0].pin, false); }; }
   if ($("edtSugOff")) {
     $("edtSugOff").onclick = () => $("edtWhy").classList.toggle("hidden");
     $("edtSkip").onclick = () => { EDT_UI.sel = null; edtToggle("skip|" + g.day.toDateString() + "|" + g.t, true); };
@@ -304,7 +310,7 @@ function edtRender(){
   $("edtPrev").onclick = () => { EDT_UI.week--; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
   $("edtNext").onclick = () => { EDT_UI.week++; EDT_UI.day = null; EDT_UI.sel = null; edtRender(); };
   box.querySelectorAll("[data-eday]").forEach(b => b.onclick = () => { EDT_UI.day = +b.dataset.eday; EDT_UI.sel = null; edtRender(); });
-  box.querySelectorAll("[data-eid]").forEach(b => b.onclick = () => { EDT_UI.sel = EDT_UI.sel === b.dataset.eid ? null : b.dataset.eid; edtRender(); });
+  box.querySelectorAll("[data-eid]").forEach(b => b.onclick = () => { if (b.dataset.noclick) return; EDT_UI.sel = EDT_UI.sel === b.dataset.eid ? null : b.dataset.eid; edtRender(); });
   const off = $("edtOff");
   if (off) off.onclick = () => {
     if (!off.classList.contains("sure")) { off.classList.add("sure"); off.textContent = "Confirmer le retrait"; setTimeout(() => { if (off.isConnected) { off.classList.remove("sure"); off.textContent = "Retirer ce cours"; } }, 4000); return; }
@@ -332,4 +338,48 @@ function edtProgHtml(vis, extra, now){
 // le programme suit tes réponses : recalcul toutes les minutes tant que la page est ouverte, et au retour sur l'onglet
 setInterval(() => { if (typeof view !== "undefined" && view === "edt" && !document.hidden && !document.querySelector(".edt-why:not(.hidden)")) edtRender(); }, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && typeof view !== "undefined" && view === "edt") edtRender(); });
+// Glisser-déposer des blocs proposés : au quart d'heure, dans les trous seulement (15 min d'écart avec le reste),
+// et lâché sur un autre bloc, les deux échangent leur place. Le bloc déplacé est épinglé (« pin »), le reste se recale autour.
+function edtDrag(box, G){
+  const SNAP = 15, slot = G.PX / 60 * SNAP;
+  box.querySelectorAll(".edt-ev.drag").forEach(el => {
+    el.onpointerdown = ev => {
+      if (ev.button > 0) return;
+      const col0 = el.parentElement, cols = [...box.querySelectorAll(".edt-col")], top0 = el.offsetTop, y0 = ev.clientY, x0 = ev.clientX;
+      let moved = false, target = null, ci = cols.indexOf(col0), dy = 0;
+      el.setPointerCapture(ev.pointerId);
+      el.onpointermove = e => {
+        if (!moved && Math.abs(e.clientY - y0) + Math.abs(e.clientX - x0) < 6) return;
+        moved = true; el.classList.add("dragging");
+        dy = Math.round((e.clientY - y0) / slot) * slot;
+        const hit = cols.findIndex(c => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+        if (hit >= 0) ci = hit;
+        el.style.transform = `translate(${cols[ci].getBoundingClientRect().left - col0.getBoundingClientRect().left}px, ${dy}px)`;
+        el.style.pointerEvents = "none"; const under = document.elementFromPoint(e.clientX, e.clientY); el.style.pointerEvents = "";
+        const o = under && under.closest(".edt-ev.drag"); target = o && o !== el ? o : null;
+        box.querySelectorAll(".edt-ev.swap").forEach(x => x.classList.remove("swap")); if (target) target.classList.add("swap");
+        const st = G.d0(G.shown[ci]) + ((top0 + dy) / G.PX + G.H0) * 36e5; el.querySelector("span") && (el.querySelector("span").textContent = edtH(st));
+      };
+      el.onpointerup = () => {
+        el.onpointermove = el.onpointerup = null;
+        if (!moved) return; // simple clic : la fiche s'ouvre comme avant
+        el.dataset.noclick = "1"; setTimeout(() => delete el.dataset.noclick, 50);
+        const A = G.sugs.find(x => x.u === el.dataset.eid), len = A.e - A.s, day = G.shown[ci];
+        let moves;
+        if (target) { const B = G.sugs.find(x => x.u === target.dataset.eid); moves = [[A, B.s, B.s + len, B.day], [B, A.s, A.s + (B.e - B.s), A.day]]; }
+        else { const s = Math.round((G.d0(day) + ((top0 + dy) / G.PX + G.H0) * 36e5) / 9e5) * 9e5; moves = [[A, s, s + len, day]]; }
+        // seuls les cours, l'entraînement et les autres blocs déjà épinglés bloquent : les blocs automatiques se recalent autour
+        const others = G.sugs.filter(x => x.pin && !moves.some(m => m[0] === x));
+        const ok = moves.every(([b, s, e, d], i) => s >= G.d0(d) + 7 * 36e5 && e <= G.d0(d) + 27 * 36e5
+          && G.busyOf(d).concat(others.filter(x => x.day === d), moves.filter((m, j) => j !== i).map(m => ({s: m[1], e: m[2]})))
+               .every(x => e + 15 * 6e4 <= x.s || s >= x.e + 15 * 6e4));
+        if (!ok) { el.style.transform = ""; el.classList.remove("dragging"); box.querySelectorAll(".swap").forEach(x => x.classList.remove("swap"));
+          const st = box.querySelector(".edt-st"); if (st) { st.textContent = "Pas de place ici"; setTimeout(() => { if (st.isConnected) st.textContent = ""; }, 2500); } return; }
+        moves.forEach(([b]) => { if (b.pin) EDT.off.delete(b.pin); });
+        const ids = moves.map(([b, s, e]) => "pin|" + s + "|" + e + "|" + b.t);
+        ids.slice(1).forEach(id => EDT.off.add(id)); EDT_UI.sel = null; edtToggle(ids[0], true);
+      };
+    };
+  });
+}
 function edtOnView(){ edtRender(); edtFetch(false); }

@@ -463,6 +463,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .edt-ban.rendu{--ec:#868e96}
 .edt-train{position:absolute;left:2px;right:2px;border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface2) 0 6px,transparent 6px 12px);border:1px solid var(--line);font-size:.72em;color:var(--muted);padding:3px 6px}
 .edt-ev.sm span{display:none}
+.edt-ev.drag{touch-action:none;cursor:grab}.edt-ev.dragging{cursor:grabbing;z-index:5;opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.edt-ev.swap{outline:2px dashed var(--ec)}.edt-ev.pinned{border-style:solid}
 .edt-ev.sug{background:none;border:1.5px dashed var(--ec);border-left:4px solid var(--ec);opacity:.9}.edt-ev.sug b{color:var(--ec)}
 .edt-modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;margin:-6px 0 10px}.edt-modes button{border:0;background:none;color:inherit;padding:4px 12px;border-radius:999px;font-size:.85em}.edt-modes button.on{background:var(--edt);color:#fff}
 .edt-pd{padding:10px 0;border-top:1px solid var(--line)}.edt-pd.today .edt-pdh b{color:var(--edt)}
