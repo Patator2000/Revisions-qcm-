@@ -110,8 +110,10 @@ function applyResult(prev, res, isLuck){
   const st = prev ? {...prev} : {l:1, s:0, g:0, p:0, k:0, n:0};
   st.s++; st.t = Date.now();
   if (res === "nsp") { st.n++; st.l = 0; }
-  // une question ne monte que d'un cran par jour : avoir bon trois fois le même soir ne prouve pas qu'on s'en souviendra
-  else if (res === "ok") { if (isLuck) { st.p++; st.l = Math.min(st.l, 1); } else { st.g++; const dk = dayKey(); if (st.up !== dk || !prev) { st.l = Math.min(5, st.l + 1); st.up = dk; } } }
+  // une question ne monte d'un cran que si 4 h au moins sont passées depuis sa dernière montée :
+  // la revoir le matin puis le soir compte, l'avoir bon trois fois de suite dans la même heure ne compte qu'une fois
+  else if (res === "ok") { if (isLuck) { st.p++; st.l = Math.min(st.l, 1); } else { st.g++; const now = Date.now();
+    if (!prev || typeof st.up !== "number" || now - st.up >= 4 * 36e5) { st.l = Math.min(5, st.l + 1); st.up = now; } } }
   else if (res === "partial") { st.k++; st.l = Math.min(st.l, 1); }
   else { st.k++; st.l = 0; }
   // questions ouvertes : les 3 dernières auto-évaluations (1 = je savais, 0,5 = à moitié, 0 = pas su) pour la note estimée
