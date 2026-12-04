@@ -481,7 +481,7 @@ function renderPlan(){
   box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planLaunch(P[+b.dataset.plan]));
 }
 // Lance la série du jour d'un objectif (bouton Réviser, et blocs du programme dans « Cours »)
-function planLaunch(p){ {
+function planLaunch(p, mins){ {
     S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
     fmt = S.fmt = p.bestFmt;
     const rest = p.N ? (p.N.seen ? Math.max(p.N.left, 5) : p.x.F.open.filter(q => p.themes.includes(q[1])).length) : p.goal - p.doneToday;
@@ -492,8 +492,44 @@ function planLaunch(p){ {
     $("swWeighted").classList.toggle("on", opts.weighted); $("swShuffle").classList.add("on"); $("swVoice").classList.add("on");
     if (typeof updCount === "function") updCount();
     if (!S.sess && !$("start").disabled) $("start").click(); // une série en pause : on ne l'écrase pas, la page propose de la reprendre
+    blocStart(p, mins);
   }
 }
+// ===== Bloc de révision lancé depuis le programme ou l'objectif du jour =====
+// Un minuteur de la durée du bloc (ou du temps estimé pour finir l'objectif du jour) s'affiche pendant la série ;
+// il ne tourne que quand la série est à l'écran et pas en pause. Il s'arrête au premier des deux : temps écoulé ou objectif atteint.
+let BLOC = null;
+function blocDone(){ const h = (S && S.mem._h || {})[dayKey()] || {}; return h.a || 0; }
+function blocStart(p, mins){
+  const sec = PLAN_SEC[p.bestFmt] || 20, rest = Math.max(0, p.goal - p.doneToday);
+  if (!mins) mins = Math.max(10, Math.round(rest * sec / 60));
+  BLOC = {sub: p.x.id, name: p.x.name, ms: mins * 6e4, left: mins * 6e4, goal: p.goal, last: Date.now(), at: Date.now(), end: null};
+  blocRender();
+}
+function blocRender(){
+  const el = $("bloc"); if (!el) return;
+  if (!BLOC || !S || S.id !== BLOC.sub) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  const n = blocDone(), t = Math.max(0, Math.ceil(BLOC.left / 1000)), mm = Math.floor(t / 60), ss = String(t % 60).padStart(2, "0");
+  if (BLOC.end) {
+    el.innerHTML = `<div class="bloc-end"><b>${BLOC.end === "goal" ? "Objectif du jour atteint" : "Temps du bloc écoulé"}</b><span class="small muted">${n} / ${BLOC.goal} réponses</span>
+      <span class="row" style="gap:6px"><button class="btn small" id="blocMore">Continuer</button><button class="btn small primary" id="blocStop">Terminer la série</button></span></div>`;
+    $("blocMore").onclick = () => { BLOC = null; blocRender(); };
+    $("blocStop").onclick = () => { BLOC = null; blocRender(); finish(false); };
+    return;
+  }
+  el.innerHTML = `<div class="bloc-run"><span>${esc(BLOC.name)}</span><b>${mm}:${ss}</b><span class="small muted">${n} / ${BLOC.goal}</span></div><div class="bloc-bar"><i style="width:${Math.min(100, (1 - BLOC.left / BLOC.ms) * 100)}%"></i></div>`;
+}
+setInterval(() => {
+  if (!BLOC) return;
+  if (Date.now() - BLOC.at > 6 * 36e5) { BLOC = null; return; } // bloc oublié : on l'abandonne
+  const now = Date.now(), live = typeof view !== "undefined" && view === "quiz" && S && S.id === BLOC.sub && !(typeof paused !== "undefined" && paused) && !document.hidden;
+  if (live && !BLOC.end) BLOC.left -= now - BLOC.last;
+  BLOC.last = now;
+  if (!BLOC.end && BLOC.goal > 0 && blocDone() >= BLOC.goal) BLOC.end = "goal";
+  else if (!BLOC.end && BLOC.left <= 0) BLOC.end = "time";
+  if (typeof view !== "undefined" && view === "quiz") blocRender();
+}, 1000);
 
 // Intervalle de Wilson à 95 % : fourchette probable d'un taux de réussite, d'autant plus étroite qu'il y a de questions
 function wilson(c, n){

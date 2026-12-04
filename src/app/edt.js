@@ -287,7 +287,7 @@ function edtRender(){
     if ($("edtStartX")) $("edtStartX").onclick = () => edtSetStart(null);
   }
   box.querySelectorAll("[data-pon]").forEach(b => b.onclick = () => edtToggle(b.dataset.pon, false));
-  box.querySelectorAll("[data-pgo]").forEach(b => b.onclick = () => { const t = edtTasks().find(x => x.kind === "rev" && x.p.x.id === b.dataset.pgo); if (t) planLaunch(t.p); });
+  box.querySelectorAll("[data-pgo]").forEach(b => b.onclick = () => { const t = edtTasks().find(x => x.kind === "rev" && x.p.x.id === b.dataset.pgo); if (t) planLaunch(t.p, +b.dataset.pmin || 0); });
   box.querySelectorAll("[data-pskip]").forEach(b => b.onclick = () => {
     const row = b.closest(".edt-pt"); if (row.nextElementSibling && row.nextElementSibling.classList.contains("edt-why")) { row.nextElementSibling.remove(); return; }
     row.insertAdjacentHTML("afterend", `<div class="edt-why"><span class="small">Pourquoi tu le retires ?</span><button class="btn small" data-w="skip">Pas besoin de le faire ce jour-là<br><span class="small muted">le reste se décale</span></button><button class="btn small" data-w="away">Pas dispo à ces heures<br><span class="small muted">rien d'autre ne bouge</span></button></div>`);
@@ -296,7 +296,7 @@ function edtRender(){
     w.querySelector('[data-w="away"]').onclick = () => { JSON.parse(b.dataset.paway).forEach(id => EDT.off.add(id)); edtToggle(JSON.parse(b.dataset.paway)[0], true); };
   });
   if (EDT_UI.mode === "prog") { box.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => { const e = EDT.list.find(x => edtId(x) === b.dataset.eon); if (e) EDT.off.delete(e.s + "|" + e.t); edtToggle(b.dataset.eon, false); }); return; }
-  const go2 = $("edtGo"); if (go2) go2.onclick = () => planLaunch(g.sug.p);
+  const go2 = $("edtGo"); if (go2) go2.onclick = () => planLaunch(g.sug.p, (g.e - g.s) / 6e4);
   edtDrag(box, {shown, d0, H0, PX, busyOf: d => evs.filter(e => inDay(e, d)).concat(train.filter(t => t.day === d)), sugs});
   const pinsHere = sugs.filter(x => x.pin);
   if (pinsHere.length) { box.querySelector(".edt-nav").insertAdjacentHTML("beforeend", `<button class="btn small ghost" id="edtUnpin" title="Annuler les déplacements faits à la main">Réinitialiser</button>`);
@@ -331,7 +331,7 @@ function edtProgHtml(vis, extra, now){
     return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : "pas de cours"}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
       ${done.length ? `<div class="edt-done">${done.map(x => `<span class="${x.a >= x.g ? "ok" : ""}" style="--ec:var(--${x.sub})">${esc(x.t.replace("Réviser ", ""))} ${x.a >= x.g ? "✓" : `${x.a}/${x.g}`}</span>`).join("")}</div>` : ""}
-      ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${esc(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
+      ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}" data-pmin="${Math.round(o.m)}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${esc(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
     </div>`; }).join("")}</div>
     <p class="small muted edt-pn">Révisions : ton objectif du jour pour chaque contrôle. Dossiers : temps estimé réparti jusqu'à la date limite. Placé hors cours et hors entraînement (lun.-ven. 18 h-minuit), sans réveil avant 10 h, coucher à 3 h au plus tard, et 9 h 30 de sommeil quand c'est possible.</p>`;
 }

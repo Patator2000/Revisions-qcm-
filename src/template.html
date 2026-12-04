@@ -280,6 +280,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .plan-f{grid-column:1;display:flex;justify-content:space-between;gap:10px;font-size:.82em;color:var(--muted);flex-wrap:wrap}
 .plan-row .btn{grid-column:2;grid-row:1 / span 3}
 .plan-ko{color:#d6336c}
+.bloc{margin:-4px 0 12px;padding:8px 12px;border-radius:12px;background:var(--surface2)}
+.bloc-run{display:flex;align-items:baseline;gap:10px}.bloc-run b{font-size:1.25em;font-variant-numeric:tabular-nums;margin-left:auto}
+.bloc-bar{height:3px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}.bloc-bar i{display:block;height:100%;background:var(--accent)}
+.bloc-end{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.bloc-end .row{margin-left:auto}
 /* accueil épuré */
 .save>span{display:none}
 #v-home>h1{font-weight:600;letter-spacing:-.01em}
@@ -640,6 +644,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
     <div class="pause-ov hidden" id="pauseOverlay"><b>Série en pause</b><p class="small muted" id="pauseTime"></p>
       <div class="row" style="justify-content:center"><button class="btn primary" id="pauseResume">Reprendre</button><button class="btn" id="pauseQuit">Enregistrer et quitter</button></div>
 </div>
+    <div class="bloc hidden" id="bloc"></div>
     <div class="qhead"><span id="qnum"></span><span class="row" style="gap:8px"><button class="btn ghost small" id="pauseBtn" type="button">Pause</button><span class="clock hidden" id="clock"></span><span class="qtag" id="qtheme"></span></span></div>
     <div class="bar"><i id="prog"></i></div>
     <div class="qtext" id="qtext"></div>
