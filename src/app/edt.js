@@ -189,15 +189,15 @@ function edtProgram(days, busy){
     T.forEach(task => {
       if (OFF.skip.has(d.toDateString() + "|" + task.t)) return;
       let left = Math.round(task.min(di) / 15) * 15 - awayD.concat(pinD).filter(x => x.t === task.t).reduce((m, x) => m + (x.e - x.s) / 6e4, 0); const dayEnd = at(d, 27, 0);
-      for (let k = 0; k < free.length && left >= 20; k++) {
+      for (let k = 0; k < free.length && left >= 15; k++) {
         let [a, b] = free[k]; b = Math.min(b, task.end - 15 * 6e4);
-        while (left >= 20 && b - a >= 30 * 6e4) {
-          const len = Math.min(left, 90, Math.floor((b - a) / 9e5) * 15); if (len < 30 && left > len) break;
+        while (left >= 15 && b - a >= Math.min(30, left) * 6e4) {
+          const len = Math.min(left, 90, Math.floor((b - a) / 9e5) * 15); if (len < 15 || (len < 30 && left > len)) break;
           blocks.push({s: a, e: a + len * 6e4, t: task.t, sug: task, day: d, u: "sug|" + task.t + "|" + a});
           left -= len; a += (len + 15) * 6e4; free[k][0] = a;
         }
       }
-      if (dayEnd < task.end && left >= 20) blocks.miss = (blocks.miss || 0) + left;
+      if (dayEnd < task.end && left >= 15) blocks.miss = (blocks.miss || 0) + left;
     });
     out.set(d.toDateString(), blocks);
     const late = blocks.filter(b => b.e > at(d, 22, 0)).reduce((m, b) => Math.max(m, b.e), 0);
