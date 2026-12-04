@@ -111,7 +111,7 @@ function edtMonday(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(
 function edtTasks(){
   const T = [], now = Date.now();
   (typeof planData === "function" ? planData() : []).forEach((p, i) => {
-    const sec = (typeof PLAN_SEC !== "undefined" && PLAN_SEC[p.bestFmt]) || 20, m = String(p.t.where || "").match(/(\d{1,2})\s*h\s*(\d{2})?/);
+    const sec = typeof planSec === "function" ? planSec(p.x.id, p.bestFmt) : 20, m = String(p.t.where || "").match(/(\d{1,2})\s*h\s*(\d{2})?/);
     const end = new Date(p.t.date + "T" + (m ? m[1].padStart(2, "0") + ":" + (m[2] || "00") : "08:00") + ":00").getTime();
     const q = m => Math.min(180, Math.max(0, Math.round(m / 15) * 15)); // au quart d'heure, 3 h max par jour et par matière
     const perDay = q((p.next || p.goal) * sec / 60), today = p.skip ? 0 : q((p.goal - p.doneToday) * sec / 60);

@@ -761,6 +761,7 @@ function updGrid(){
 
 // ================= Bilan =================
 function finish(timeUp){
+  if (typeof blocRecord === "function") blocRecord(); // série arrêtée avant la fin du bloc : on mesure quand même le rythme
   stopTimer(); voiceStop(); setPaused(false); clearSession();
   const per = {}, review = []; let g=0,k=0,n=0,p=0,part=0,blank=0, pts=0, ptsPos=0, mxAll=0, mxAns=0;
   deck.forEach((qi,i) => {

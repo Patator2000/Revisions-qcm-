@@ -407,7 +407,7 @@ function planHtml(P){
 const PLAN_SEC = {vf: 10, qcm: 25, open: 75};
 function planTime(p){
   if (p.skip) return `pas aujourd'hui · ${p.next} réponses par jour ensuite`;
-  const rest = Math.max(0, p.goal - p.doneToday), min = Math.round(rest * (PLAN_SEC[p.bestFmt] || 20) / 60);
+  const rest = Math.max(0, p.goal - p.doneToday), min = Math.round(rest * planSec(p.x.id, p.bestFmt) / 60);
   const t = min < 60 ? `${Math.max(1, min)} min` : `${Math.floor(min / 60)} h${min % 60 >= 5 ? String(min % 60).padStart(2, "0") : ""}`;
   if (!rest) return `${p.doneToday} / ${p.goal} réponses`;
   return min > 240 ? `${p.doneToday} / ${p.goal} réponses · <span class="plan-ko">≈ ${t}, hors de portée</span>` : `${p.doneToday} / ${p.goal} réponses · ≈ ${t}`;
@@ -426,7 +426,7 @@ function scoreData(x, t, th){
   return {est, goal, need: est >= goal ? 0 : Math.ceil(k * 1.5), fmt};
 }
 function scoreRow(p, n, day){
-  const S = p.Sc, ok = S.est >= S.goal, sec = PLAN_SEC[p.bestFmt] || 20, mins = Math.round(S.need * sec / 60);
+  const S = p.Sc, ok = S.est >= S.goal, sec = planSec(p.x.id, p.bestFmt), mins = Math.round(S.need * sec / 60);
   const dur = m => m < 60 ? `${Math.max(1, m)} min` : `${Math.floor(m / 60)} h${m % 60 >= 5 ? String(m % 60).padStart(2, "0") : ""}`;
   const msg = `${p.doneToday} / ${p.goal} réponses${ok ? "" : ` · ≈ ${dur(mins)} au total`}`;
   return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
@@ -499,11 +499,30 @@ function planLaunch(p, mins){ {
 // Un minuteur de la durée du bloc (ou du temps estimé pour finir l'objectif du jour) s'affiche pendant la série ;
 // il ne tourne que quand la série est à l'écran et pas en pause. Il s'arrête au premier des deux : temps écoulé ou objectif atteint.
 let BLOC = null;
+// Rythme réel : à la fin de chaque bloc lancé depuis le programme, on mesure le temps passé par réponse
+// (temps du minuteur écoulé / réponses données pendant le bloc), par matière et par format.
+// Cette mesure remplace les durées par défaut (10 s un vrai/faux, 25 s un QCM, 75 s une question ouverte)
+// pour le temps des objectifs, la taille des blocs du programme et la durée des prochains blocs.
+// Gardé dans la progression de la matière (mem._pace), donc synchronisé avec ton compte.
+function planSec(sub, f){
+  const x = SUBJECTS[sub], d = PLAN_SEC[f] || 20, m = x && x.mem && x.mem._pace && x.mem._pace[f] || null;
+  return m && m.n >= 15 ? Math.max(4, Math.min(240, m.sec)) : d;
+}
+function blocRecord(){
+  if (!BLOC || BLOC.rec) return; BLOC.rec = true;
+  const n = blocDone() - BLOC.n0, used = (BLOC.ms - Math.max(0, BLOC.left)) / 1000;
+  if (n < 10 || used < 180) return; // trop court pour mesurer quelque chose de fiable
+  const x = SUBJECTS[BLOC.sub]; if (!x || !x.mem) return;
+  const P = x.mem._pace && typeof x.mem._pace === "object" ? x.mem._pace : {}, m = P[BLOC.fmt] || {sec: 0, n: 0};
+  const w = Math.min(m.n, 300); // les anciennes mesures pèsent au plus 300 réponses : le rythme suit tes progrès
+  x.mem._pace = {...P, [BLOC.fmt]: {sec: (m.sec * w + used) / (w + n), n: w + n}, t: Date.now()};
+  if (typeof scheduleSave === "function") scheduleSave(x);
+}
 function blocDone(){ const h = (S && S.mem._h || {})[dayKey()] || {}; return h.a || 0; }
 function blocStart(p, mins){
-  const sec = PLAN_SEC[p.bestFmt] || 20, rest = Math.max(0, p.goal - p.doneToday);
+  const sec = planSec(p.x.id, p.bestFmt), rest = Math.max(0, p.goal - p.doneToday);
   if (!mins) mins = Math.max(10, Math.round(rest * sec / 60));
-  BLOC = {sub: p.x.id, name: p.x.name, ms: mins * 6e4, left: mins * 6e4, goal: p.goal, last: Date.now(), at: Date.now(), end: null};
+  BLOC = {sub: p.x.id, name: p.x.name, ms: mins * 6e4, left: mins * 6e4, goal: p.goal, last: Date.now(), at: Date.now(), end: null, n0: (((p.x.mem._h || {})[dayKey()] || {}).a || 0), fmt: p.bestFmt};
   blocRender();
 }
 function blocRender(){
@@ -518,7 +537,7 @@ function blocRender(){
       nx = (edtProgram([d], L).get(d.toDateString()) || []).filter(b => b.sug && b.sug.kind === "rev" && b.sug.sub !== BLOC.sub).sort((a, b) => a.s - b.s)[0] || null; } catch(e) {}
     el.innerHTML = `<div class="bloc-end"><b>${BLOC.end === "goal" ? "Objectif du jour atteint" : "Temps du bloc écoulé"}</b><span class="small muted">${n} / ${BLOC.goal} réponses</span>
       <span class="row" style="gap:6px"><button class="btn small" id="blocMore">Continuer</button>${nx ? `<button class="btn small primary" id="blocNext">Suivant : ${esc(nx.sug.p.x.name.toLowerCase())}</button>` : `<button class="btn small primary" id="blocStop">Terminer la série</button>`}</span></div>`;
-    $("blocMore").onclick = () => { BLOC = null; blocRender(); };
+    $("blocMore").onclick = () => { blocRecord(); BLOC = null; blocRender(); };
     if (nx) $("blocNext").onclick = () => { const p = nx.sug.p, m = (nx.e - nx.s) / 6e4; BLOC = null; finish(false); setTimeout(() => planLaunch(p, m), 50); };
     if ($("blocStop")) $("blocStop").onclick = () => { BLOC = null; blocRender(); finish(false); };
     return;
@@ -531,8 +550,8 @@ setInterval(() => {
   const now = Date.now(), live = typeof view !== "undefined" && view === "quiz" && S && S.id === BLOC.sub && !(typeof paused !== "undefined" && paused) && !document.hidden;
   if (live && !BLOC.end) BLOC.left -= now - BLOC.last;
   BLOC.last = now;
-  if (!BLOC.end && BLOC.goal > 0 && blocDone() >= BLOC.goal) BLOC.end = "goal";
-  else if (!BLOC.end && BLOC.left <= 0) BLOC.end = "time";
+  if (!BLOC.end && BLOC.goal > 0 && blocDone() >= BLOC.goal) { BLOC.end = "goal"; blocRecord(); }
+  else if (!BLOC.end && BLOC.left <= 0) { BLOC.end = "time"; blocRecord(); }
   if (typeof view !== "undefined" && view === "quiz") blocRender();
 }, 1000);
 
