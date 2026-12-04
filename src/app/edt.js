@@ -70,7 +70,7 @@ function edtCard(){
   const L = EDT.list.filter(e => !edtHidden(e)), now = Date.now(), cur = L.find(e => e.s <= now && e.e > now), next = L.find(e => e.s > now);
   const ev = cur || next;
   const foot = EDT.has === false ? `<span>à connecter</span><span></span>`
-    : !cur && (!next || new Date(next.s).toDateString() !== new Date(now).toDateString()) && edtTodayWork() ? `<span>pas de cours · ${edtTodayWork()} de travail prévu</span><span></span>`
+    : !cur && (!next || new Date(next.s).toDateString() !== new Date(now).toDateString()) && edtTodayWork() ? `<span>${edtTodayWork()} prévues</span><span></span>`
     : ev ? `<span>${cur ? "en cours" : edtDay(ev.s).toLowerCase() + " " + edtH(ev.s)} · ${esc(ev.t)}</span><span></span>`
     : `<span>${EDT.busy ? "..." : "aucun cours à venir"}</span><span></span>`;
   return `<button class="subj" data-mod-open="edt" style="--c:var(--edt);--cs:var(--edt-soft)">

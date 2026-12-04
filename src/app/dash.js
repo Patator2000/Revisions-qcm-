@@ -176,7 +176,7 @@ function renderDash(){
   const h1 = document.querySelector("#v-home h1");
   const name = window.PROFILE_NAME && storeMode === "account" ? window.PROFILE_NAME : "";
   const hr = new Date().getHours();
-  h1.innerHTML = `${hr < 5 || hr >= 18 ? "Bonsoir" : "Salut"}${name ? " " + name.replace(/</g, "&lt;") : ""} <span class="dash-date">${new Date().toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})}</span>`;
+  h1.textContent = new Date().toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}).replace(/^./, c => c.toUpperCase());
   if (!storeReady) { el.innerHTML = `<div class="dash-card span12 dash-wait">Chargement de ta progression...</div>`; return; }
   const D = dashData();
   const pct = D.total ? D.m / D.total * 100 : 0;
@@ -192,28 +192,20 @@ function renderDash(){
   const none = `<p class="small muted" style="margin:6px 0 0">Rien pour l'instant.</p>`;
   const weak = D.weak.length ? D.weak.map(wRow).join("") : none, strong = D.strong.length ? D.strong.map(wRow).join("").replace(/class="dash-weak"/g, 'class="dash-weak dash-strong"') : none;
   el.innerHTML = `
-  <div class="dash-card span8 dash-hero">
+  <div class="dash-card span4 dash-hero">
     <div class="dash-k">Maîtrise globale</div>
     <div class="dash-big">${fmtP(pct)}<small> %</small> ${dashDelta(d7, " pt" + (Math.abs(d7) >= 2 ? "s" : "") + " sur 7 j")}</div>
     <div class="dash-sub">${D.m} questions maîtrisées sur ${D.total}</div>
-    ${dashGoal(D)}
     ${D.pts.length >= 3 ? dashArea(D.pts) : ""}
-    ${dashWeek(D)}
-  </div>
-  <div class="dash-card span4">
-    <div class="dash-k">Répartition</div>
-    ${dashDonut(D)}
   </div>
   <div class="dash-card span8">
     <div class="dash-k">Activité par jour <span class="dash-legend"><i class="ok"></i>justes <i class="ko"></i>fausses</span></div>
     <div class="dash-act"><span><b>${D.today.a}</b> réponse${D.today.a > 1 ? "s" : ""} aujourd'hui${rateT === null ? "" : ` · ${Math.round(rateT)} % justes`}</span>${rate === null ? "" : `<span>${fmtP(rate)} % de réussite au total</span>`}</div>
     <div class="${Object.values(D.act).some(v => v.a) ? "" : "dash-empty"}" data-empty="Tes réponses de chaque jour s'afficheront ici">${dashBars(D)}</div>
   </div>
-  <div class="dash-card span4">
-    <div class="dash-k">Points forts</div>
-    ${strong}
-    <div class="dash-k dash-k2">Points faibles</div>
-    ${weak}
+  <div class="dash-card span12 dash-pts">
+    <div><div class="dash-k">Points forts</div>${strong}</div>
+    <div><div class="dash-k">Points faibles</div>${weak}</div>
   </div>`;
   dashPlotHover(el); dashTips(el);
   el.querySelectorAll(".dash-weak").forEach(b => b.onclick = () => {
@@ -397,9 +389,9 @@ function planHtml(P){
       : p.d === 1 && p.goal - p.doneToday <= 0 ? "Demain : relis tes erreurs, c'est tout."
       : planTime(p);
     return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
-      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar" title="Réponses du jour"><i style="width:${todayPct}%"></i></div>
-      <div class="plan-f"><span>${msg}</span><span>${p.seen ? `encore ${p.left} jamais vues sur ${p.total}` : `encore ${p.left} à maîtriser · ${pct} %`}${p.R.real ? ` · ${Math.round(p.R.raw * 100)} % de réussite` : ""}</span></div>
+      <div class="plan-f"><span>${msg}</span><span>${pct} %</span></div>
       <button class="btn small${todayPct >= 100 ? " ghost" : " primary"}" data-plan="${n}">${todayPct >= 100 && p.left ? "Continuer" : "Réviser"}</button>
     </div>`;
   }).join("");
@@ -407,10 +399,9 @@ function planHtml(P){
   const offs = planOffs(), back = offs.length ? `<div class="plan-off small muted">Retiré${offs.length > 1 ? "s" : ""} : ${offs.map((o, i) => `<button class="plan-back" data-back="${i}" title="Remettre dans les objectifs">${esc(o.t.label)} ${esc(o.x.name.toLowerCase())} ↺</button>`).join(" ")}</div>` : "";
   const rendus = RD.map(o => `<div class="plan-row rendu">
       <div class="plan-h"><b>${esc(o.r.label)}</b><span class="plan-d">${day(o.r.date)}, ${o.r.h} · ${o.d === 0 ? "aujourd'hui" : "J-" + o.d}</span></div>
-      <div class="plan-f"><span>${esc(o.r.note)}</span></div>
     </div>`).join("");
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
-    <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button><span class="plan-sep">maîtriser</span>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${back}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
+    <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${back}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
 }
 // Temps estimé pour finir l'objectif du jour (secondes par réponse selon le format) ; au-delà de 4 h, hors de portée
 const PLAN_SEC = {vf: 10, qcm: 25, open: 75};
@@ -437,11 +428,11 @@ function scoreData(x, t, th){
 function scoreRow(p, n, day){
   const S = p.Sc, ok = S.est >= S.goal, sec = PLAN_SEC[p.bestFmt] || 20, mins = Math.round(S.need * sec / 60);
   const dur = m => m < 60 ? `${Math.max(1, m)} min` : `${Math.floor(m / 60)} h${m % 60 >= 5 ? String(m % 60).padStart(2, "0") : ""}`;
-  const msg = ok ? `Objectif atteint : ${p.doneToday} / ${p.goal} réponses pour l'entretenir` : `≈ ${dur(mins)} au total pour l'atteindre · ${p.doneToday} / ${p.goal} réponses aujourd'hui`;
+  const msg = `${p.doneToday} / ${p.goal} réponses${ok ? "" : ` · ≈ ${dur(mins)} au total`}`;
   return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
-      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + day(p.t.date).replace(/^\S+\s/, "") : day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + day(p.t.date).replace(/^\S+\s/, "") : day(p.t.date)} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar plan-note" title="Score estimé"><i style="width:${Math.min(100, S.est)}%"></i><s style="left:${S.goal}%"></s></div>
-      <div class="plan-f"><span>${msg}</span><span>score estimé <b>${Math.round(S.est)} %</b> · objectif ${S.goal} %</span></div>
+      <div class="plan-f"><span>${msg}</span><span>${Math.round(S.est)} % → ${S.goal} %</span></div>
       <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${ok ? "Continuer" : "Réviser"}</button>
     </div>`;
 }
@@ -451,7 +442,7 @@ function noteRow(p, n, day){
     : !N.seen ? "Fais un CCI blanc : les 20 questions, rédigées comme à l'écrit."
     : `Encore ${N.left} question${N.left > 1 ? "s" : ""} à remonter pour viser ${N.goal}`;
   return `<div class="plan-row" style="--c:var(--${p.x.id});--cs:var(--${p.x.id}-soft)">
-      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${day(p.t.date)}${p.t.where ? ", " + esc(p.t.where) : ""} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
+      <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${day(p.t.date)} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar plan-note" title="Note estimée"><i style="width:${Math.min(100, N.est / 20 * 100)}%"></i><s style="left:${N.goal / 20 * 100}%"></s></div>
       <div class="plan-f"><span>${msg}</span><span>note estimée <b>${fr2(N.est)}/20</b> · objectif ${N.goal}</span></div>
       <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${!N.seen ? "CCI blanc" : ok ? "Continuer" : "Réviser"}</button>

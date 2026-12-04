@@ -154,6 +154,7 @@ function lsLoadSess(Sx){ try { const r = localStorage.getItem(Sx.ls + "-sess"); 
 function setSave(){
   const el = $("save"), txt = el.querySelector("span");
   el.className = "save " + (storeMode === "account" ? "ok" : storeMode === "local" ? "local" : "");
+  el.title = storeMode === "account" ? "Sauvegardé sur ton compte" : storeMode === "local" ? "Sauvegardé dans ce navigateur" : storeMode === "none" ? "Non sauvegardé" : "Chargement...";
   txt.textContent = storeMode === "account" ? "Sauvegardé sur ton compte" : storeMode === "local" ? "Sauvegardé dans ce navigateur" : storeMode === "none" ? "Non sauvegardé" : "Chargement...";
   $("saveLong").textContent = storeMode === "account" ? "Ta progression te suit sur tous tes appareils."
     : storeMode === "local" ? "Sauvegarde du compte indisponible : progression gardée dans ce navigateur uniquement."
@@ -219,7 +220,7 @@ function renderView(){
   else if (view !== "home" && S) parts.push(`<span class="sep">/</span>`, view === "subject" ? `<span class="here">${S.name}</span>` : `<button data-go="subject">${S.name}</button>`);
   if (view === "quiz") parts.push(`<span class="sep">/</span><span class="here">${sim ? sim.label : fmtName(fmt)}</span>`);
   if (view === "result") parts.push(`<span class="sep">/</span><span class="here">Bilan</span>`);
-  c.innerHTML = parts.join("");
+  c.innerHTML = view === "home" ? "" : parts.join(""); // accueil : rien à côté du logo
   c.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
     if (view === "quiz") { pauseTimer(); saveSession(); voiceStop(); }
     if (S) flush(S); go(b.dataset.go);
@@ -237,7 +238,7 @@ function renderHome(){
   if (typeof renderPlan === "function") renderPlan();
   const mine = Object.values(SUBJECTS).filter(x => fmtList(x).length && modOn(x.id));
   $("homeEmpty").classList.toggle("hidden", mine.length > 0 || modOn("mails") || modOn("notes") || modOn("edt"));
-  $("dash").classList.toggle("hidden", !mine.length); $("dashH2").classList.toggle("hidden", !mine.length);
+  $("dash").classList.toggle("hidden", !mine.length); $("dashH2").classList.add("hidden");
   $("modPanelBox").innerHTML = modPanelOpen ? modulesPanel() : ""; bindModulesPanel($("modPanelBox"));
   $("subjects").innerHTML = mine.map(x => {
     const on = fmtList(x).length > 0, col = x.id;
