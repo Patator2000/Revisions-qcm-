@@ -512,10 +512,15 @@ function blocRender(){
   el.classList.remove("hidden");
   const n = blocDone(), t = Math.max(0, Math.ceil(BLOC.left / 1000)), mm = Math.floor(t / 60), ss = String(t % 60).padStart(2, "0");
   if (BLOC.end) {
+    // révision suivante du programme d'aujourd'hui (autre matière dont l'objectif n'est pas atteint)
+    let nx = null;
+    try { const d = new Date(); d.setHours(0, 0, 0, 0); const L = EDT.list ? EDT.list.filter(e => !edtHidden(e)) : [];
+      nx = (edtProgram([d], L).get(d.toDateString()) || []).filter(b => b.sug && b.sug.kind === "rev" && b.sug.sub !== BLOC.sub).sort((a, b) => a.s - b.s)[0] || null; } catch(e) {}
     el.innerHTML = `<div class="bloc-end"><b>${BLOC.end === "goal" ? "Objectif du jour atteint" : "Temps du bloc écoulé"}</b><span class="small muted">${n} / ${BLOC.goal} réponses</span>
-      <span class="row" style="gap:6px"><button class="btn small" id="blocMore">Continuer</button><button class="btn small primary" id="blocStop">Terminer la série</button></span></div>`;
+      <span class="row" style="gap:6px"><button class="btn small" id="blocMore">Continuer</button>${nx ? `<button class="btn small primary" id="blocNext">Suivant : ${esc(nx.sug.p.x.name.toLowerCase())}</button>` : `<button class="btn small primary" id="blocStop">Terminer la série</button>`}</span></div>`;
     $("blocMore").onclick = () => { BLOC = null; blocRender(); };
-    $("blocStop").onclick = () => { BLOC = null; blocRender(); finish(false); };
+    if (nx) $("blocNext").onclick = () => { const p = nx.sug.p, m = (nx.e - nx.s) / 6e4; BLOC = null; finish(false); setTimeout(() => planLaunch(p, m), 50); };
+    if ($("blocStop")) $("blocStop").onclick = () => { BLOC = null; blocRender(); finish(false); };
     return;
   }
   el.innerHTML = `<div class="bloc-run"><span>${esc(BLOC.name)}</span><b>${mm}:${ss}</b><span class="small muted">${n} / ${BLOC.goal}</span></div><div class="bloc-bar"><i style="width:${Math.min(100, (1 - BLOC.left / BLOC.ms) * 100)}%"></i></div>`;
