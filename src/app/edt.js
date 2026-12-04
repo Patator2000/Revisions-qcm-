@@ -139,6 +139,21 @@ function edtProgOff(){
     else if (a[0] === "away") away.push({s: +a[1], e: +a[2], t: a.slice(3).join("|"), id}); });
   return {skip, away};
 }
+// Heure à laquelle Thomas commence à travailler aujourd'hui (« Je commence à »), gardée avec les retraits : « start|jour|heure »
+function edtStart(){
+  edtLoad(); const k = "start|" + new Date().toDateString() + "|";
+  const id = [...EDT.off].find(x => x.startsWith(k)); return id ? +id.slice(k.length) : null;
+}
+function edtSetStart(t){
+  const k = "start|" + new Date().toDateString() + "|";
+  [...EDT.off].filter(x => x.startsWith("start|")).forEach(x => EDT.off.delete(x));
+  if (t) edtToggle(k + t, true); else edtToggle(k, false);
+}
+function edtStartHtml(){
+  const st = edtStart(), v = st ? new Date(st).toTimeString().slice(0, 5) : "";
+  return `<div class="edt-start"><label for="edtStartIn">Je commence à</label><input type="time" id="edtStartIn" value="${v}" step="900">
+    <button class="btn small" id="edtStartOk">OK</button>${st ? `<button class="plan-x" id="edtStartX" title="Revenir à l'heure normale">×</button>` : ""}</div>`;
+}
 function edtProgram(days, busy){
   const now = Date.now(), T = edtTasks(), out = new Map(), t0 = new Date(now); t0.setHours(0, 0, 0, 0);
   const OFF = edtProgOff();
@@ -155,7 +170,10 @@ function edtProgram(days, busy){
     const up = Math.min(Math.max(at(d, 10, 0), lastBed ? lastBed + SLEEP : 0), first - 15 * 6e4); // pas avant 10 h ni avant 9 h 30 de sommeil, sauf cours plus tôt
     let free = (wk ? [[up, at(d, 12, 30)], [at(d, 14, 0), at(d, 19, 0)], [at(d, 20, 30), bed]]
                    : [[up, at(d, 12, 0)], [at(d, 13, 30), at(d, 17, 45)], [at(d, 24, 15), bed]]);
-    const start = di === 0 ? Math.ceil(now / 9e5) * 9e5 : 0;
+    const start = di === 0 ? Math.max(Math.ceil(now / 9e5) * 9e5, edtStart() || 0) : 0; // aujourd'hui : pas avant maintenant ni avant l'heure choisie
+    // heure de début choisie dans un trou (pendant la pause de midi par exemple) : on commence vraiment à cette heure-là
+    const st0 = di === 0 ? edtStart() : null;
+    if (st0) { const w = free.find(([a, b]) => a > st0); if (w && !free.some(([a, b]) => a <= st0 && st0 < b)) w[0] = st0; }
     free = free.map(([a, b]) => [Math.max(a, start), b]).filter(([a, b]) => b - a >= 30 * 6e4);
     const awayD = OFF.away.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0));
     busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e}))).forEach(e => {
@@ -257,9 +275,15 @@ function edtRender(){
   if (EDT_UI.mode === null) EDT_UI.mode = restToday ? "grid" : "prog";
   const modes = `<div class="edt-modes"><button class="${EDT_UI.mode === "grid" ? "on" : ""}" data-emode="grid">Emploi du temps</button><button class="${EDT_UI.mode === "prog" ? "on" : ""}" data-emode="prog">Programme</button></div>`;
   if (EDT_UI.mode === "prog") {
-    box.innerHTML = modes + edtProgHtml(vis, extra, now) + back;
+    box.innerHTML = modes + edtStartHtml() + edtProgHtml(vis, extra, now) + back;
   } else box.innerHTML = modes + nav + tabs + det + gdet + mban + grid + back;
   box.querySelectorAll("[data-emode]").forEach(b => b.onclick = () => { EDT_UI.mode = b.dataset.emode; EDT_UI.sel = null; edtRender(); });
+  if ($("edtStartOk")) {
+    const set = () => { const v = $("edtStartIn").value; if (!v) return edtSetStart(null);
+      const [h, m] = v.split(":").map(Number), d = new Date(); d.setHours(h < 5 ? h + 24 : h, m, 0, 0); edtSetStart(d.getTime()); };
+    $("edtStartOk").onclick = set; $("edtStartIn").onkeydown = e => { if (e.key === "Enter") set(); };
+    if ($("edtStartX")) $("edtStartX").onclick = () => edtSetStart(null);
+  }
   box.querySelectorAll("[data-pon]").forEach(b => b.onclick = () => edtToggle(b.dataset.pon, false));
   box.querySelectorAll("[data-pgo]").forEach(b => b.onclick = () => { const t = edtTasks().find(x => x.kind === "rev" && x.p.x.id === b.dataset.pgo); if (t) planLaunch(t.p); });
   box.querySelectorAll("[data-pskip]").forEach(b => b.onclick = () => {
