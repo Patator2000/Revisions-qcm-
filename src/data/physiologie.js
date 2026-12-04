@@ -97,7 +97,7 @@ const PHYSIO_Q = [
 ["P3","C2","Le cholestérol est un phospholipide.",0,"C'est un STÉROÏDE (4 anneaux carbonés), précurseur des autres stéroïdes."],
 ["P3","C2","Les hormones sexuelles, le cortisol, l'aldostérone, les sels biliaires et la vitamine D dérivent du cholestérol.",1,"Ce sont des stéroïdes."],
 ["P3","C2","La vitamine K sert surtout de pigment photorécepteur de la rétine.",0,"C'est la vitamine A. La vitamine K sert à la coagulation, la E est antioxydante."],
-["P3","C2","Les prostaglandines et les leucotriènes sont des éicosanoïdes impliqués dans l'inflammation.",1,"Vrai. Le cours les classe parmi les lipides « autres » : éicosanoïdes (prostaglandines, leucotriènes). Ils dérivent de l'acide arachidonique (oméga-6) et servent de médiateurs de l'inflammation."],
+["P3","C2","Les prostaglandines et les leucotriènes sont des lipides de la famille des éicosanoïdes.",1,"Vrai. Dans le cours, parmi les autres lipides : « éicosanoïdes (prostaglandines, leucotriènes) », à côté des vitamines liposolubles A, E, K."],
 ["P3","C2","Il existe environ 200 types d'acides aminés dans les protéines humaines.",0,"Il en existe 20 types, chacun avec un groupement amine, un carboxyle et une chaîne latérale R."],
 ["P3","C2","La liaison entre deux acides aminés s'appelle la liaison peptidique.",1,"Dipeptide, tripeptide, polypeptide."],
 ["P3","C2","L'hémoglobine est formée d'une seule chaîne polypeptidique.",0,"Elle en possède QUATRE."],
