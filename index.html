@@ -2783,11 +2783,9 @@ const keys = () => S.K[fmt];
 const WEIGHT = [100, 40, 8, 2, 0.5, 0.15], W_UNSEEN = 4;
 function levelK(Sx, k){ const m = Sx.mem[k]; return m ? m.l : null; }
 function level(Sx, qi, f){ return levelK(Sx, Sx.K[f || fmt][qi]); }
-// une question réussie il y a moins de 4 h ne peut pas encore monter de niveau : on la tire beaucoup moins souvent
 function weight(qi){
   const l = level(S, qi); if (l === null) return W_UNSEEN;
-  const st = S.mem[S.K[fmt][qi]];
-  return WEIGHT[l] * (l >= 1 && st && st.t && Date.now() - st.t < 4 * 36e5 ? 0.05 : 1);
+  return WEIGHT[l];
 }
 // résultat d'une réponse : "ok" | "partial" | "ko" | "nsp" | null
 function resultOf(i){
@@ -3111,15 +3109,20 @@ sw("swWeighted","weighted"); sw("swShuffle","shuffle"); sw("swVoice","voice");
 $("focusBtn").onclick = () => { S.sel = new Set(S.FOCUS); renderSubject(); };
 
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function weightedOrder(list){ return list.map(i => ({i, k: -Math.log(1 - Math.random()) / weight(i)})).sort((a,b) => a.k-b.k).map(o => o.i); }
+// Priorité stricte sur 24 h : d'abord les questions pas vues depuis 24 h (jamais vues comprises), dans l'ordre pondéré ;
+// celles déjà vues dans les dernières 24 h ne passent qu'une fois toutes les autres tirées.
+function seen24(qi){ const st = S.mem[S.K[fmt][qi]]; return !!(st && st.t && Date.now() - st.t < 24 * 36e5); }
+function weightedOrder(list){
+  return list.map(i => ({i, r: seen24(i) ? 1 : 0, k: -Math.log(1 - Math.random()) / weight(i)}))
+    .sort((a,b) => a.r - b.r || a.k - b.k).map(o => o.i);
+}
 
 $("start").onclick = () => {
   let list = selected();
   const lim = opts.count ? Math.min(list.length, opts.count) : list.length;
   if (opts.shuffle) {
     // vraiment aléatoire : tirage dans toute la sélection, ordre mélangé
-    // en mode priorité, l'ordre du tirage est gardé : les questions jamais vues et les plus faibles passent en premier,
-    // celles réussies il y a moins de 4 h en dernier (utile quand on arrête la série à la fin du bloc)
+    // en mode priorité, l'ordre du tirage est gardé : les questions pas vues depuis 24 h d'abord (utile quand on arrête la série à la fin du bloc)
     list = opts.weighted ? weightedOrder(list).slice(0, lim) : shuffle(list).slice(0, lim);
   } else {
     // QCM, puis TD, puis CM : la série se remplit d'abord avec les QCM d'entraînement et s'affiche dans cet ordre
