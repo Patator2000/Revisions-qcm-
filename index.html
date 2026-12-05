@@ -4442,13 +4442,14 @@ const NOTES = {list: null, seen: 0, has: null, busy: false, err: "", at: 0};
 // Même épreuve écrite « CC4_théo2 » dans le flux et « CC4 théo2 » sur la page TOMUSS, « INTRO_/3 » et « INTRO »
 // nom de colonne comparable : sans « /20 », sans accents, ponctuation ni espaces (« CCI_Lutte », « CCI - lutte » et « cci lutte » sont la même note)
 function notesNorm(c){ return String(c || "").replace(/\s*\/\s*\d+\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
-// doublons restants : même UE, même note, et un nom de colonne qui prolonge l'autre (« cci » et « ccilutte ») : on garde la plus récente
+// doublons restants : même UE, même note, et soit un nom de colonne qui prolonge l'autre (« cci » et « ccilutte »),
+// soit une note importée à la main sans date (« CCI théorique ») qui double une note datée du flux (« CCI 1 THEORIE ») : on garde la datée
 function notesDedup(list){
   const out = [];
   for (const n of [...list].sort((a, b) => (b.date || 0) - (a.date || 0))) {
     const c = notesNorm(n.col), v = String(n.val).replace(",", ".").replace(/\s+/g, "");
     if (out.some(o => o.sem === n.sem && (o.ue === n.ue || !/^UE-/.test(o.ue) || !/^UE-/.test(n.ue)) && String(o.val).replace(",", ".").replace(/\s+/g, "") === v
-      && (notesNorm(o.col) === c || (c && notesNorm(o.col).startsWith(c)) || (notesNorm(o.col) && c.startsWith(notesNorm(o.col)))))) continue;
+      && ((!n.date && o.date) || notesNorm(o.col) === c || (c && notesNorm(o.col).startsWith(c)) || (notesNorm(o.col) && c.startsWith(notesNorm(o.col)))))) continue;
     out.push(n);
   }
   return out;
