@@ -4440,12 +4440,24 @@ MODULE_EXTRA.notes = {id: "notes", name: "Notes", desc: "Tes notes TOMUSS dès q
   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="M10 13h6M10 16.5h4"/></svg>'};
 const NOTES = {list: null, seen: 0, has: null, busy: false, err: "", at: 0};
 // Même épreuve écrite « CC4_théo2 » dans le flux et « CC4 théo2 » sur la page TOMUSS, « INTRO_/3 » et « INTRO »
-function notesNorm(c){ return String(c || "").replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase(); }
+// nom de colonne comparable : sans « /20 », sans accents, ponctuation ni espaces (« CCI_Lutte », « CCI - lutte » et « cci lutte » sont la même note)
+function notesNorm(c){ return String(c || "").replace(/\s*\/\s*\d+\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+// doublons restants : même UE, même note, et un nom de colonne qui prolonge l'autre (« cci » et « ccilutte ») : on garde la plus récente
+function notesDedup(list){
+  const out = [];
+  for (const n of [...list].sort((a, b) => (b.date || 0) - (a.date || 0))) {
+    const c = notesNorm(n.col), v = String(n.val).replace(",", ".").replace(/\s+/g, "");
+    if (out.some(o => o.sem === n.sem && (o.ue === n.ue || !/^UE-/.test(o.ue) || !/^UE-/.test(n.ue)) && String(o.val).replace(",", ".").replace(/\s+/g, "") === v
+      && (notesNorm(o.col) === c || (c && notesNorm(o.col).startsWith(c)) || (notesNorm(o.col) && c.startsWith(notesNorm(o.col)))))) continue;
+    out.push(n);
+  }
+  return out;
+}
 function notesK(n){ return n.sem + "|" + n.ue + "|" + notesNorm(n.col); }
 function notesKey(){ return "kinesis-notes-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"); }
 function notesLoad(){
   if (NOTES.list) return;
-  try { const r = JSON.parse(localStorage.getItem(notesKey()) || "null"); NOTES.list = ((r && r.list) || []).map(n => ({...n, k: notesK(n)})); NOTES.seen = (r && r.seen) || 0; }
+  try { const r = JSON.parse(localStorage.getItem(notesKey()) || "null"); NOTES.list = notesDedup(((r && r.list) || []).map(n => ({...n, k: notesK(n)}))); NOTES.seen = (r && r.seen) || 0; }
   catch(e) { NOTES.list = []; }
 }
 function notesSave(){ try { localStorage.setItem(notesKey(), JSON.stringify({list: NOTES.list.slice(0, 300), seen: NOTES.seen})); } catch(e) {} }
@@ -4487,7 +4499,7 @@ async function notesFetch(force){
       // historique : base (toutes les notes déjà reçues, sur tous les appareils) + appareil + flux du jour
       const by = new Map(), put = n => { const o = by.get(n.k); if (!o || (n.date || 0) > (o.date || 0) || (n.date === o.date && o.val !== n.val)) by.set(n.k, {...o, ...n, nom: n.nom && n.nom !== n.ue ? n.nom : (o && o.nom) || n.nom, prof: n.prof || (o && o.prof) || ""}); };
       srv.forEach(put); NOTES.list.forEach(put); got.forEach(put);
-      NOTES.list = [...by.values()].sort((a, b) => (b.date || 0) - (a.date || 0));
+      NOTES.list = notesDedup([...by.values()]);
       const strip = l => JSON.stringify(l.map(({k, ...n}) => n).sort((a, b) => notesK(a) < notesK(b) ? -1 : 1));
       if (strip(NOTES.list) !== strip(srv)) SB.from("tomuss").update({notes: NOTES.list.map(({k, ...n}) => n)}).eq("user_id", SB_USER.id).then(x => { if (x.error) console.warn("notes", x.error.message); });
       if (!NOTES.seen) NOTES.seen = NOTES.list.length ? NOTES.list[0].date : 1; // première fois : rien n'est « nouveau »
