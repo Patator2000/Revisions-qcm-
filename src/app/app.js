@@ -21,8 +21,8 @@ const SUBJECTS = {
     SCOPE: ["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"],
     TARGETS: [
       {id:"cci1", label:"CCI 1", date:"2026-10-05", desc:"CM et TD 1 à 3", themes:["Q1","Q2","Q3","T1","T2","T3","C1","C2","C3"], sim:{n:40, sec:1500}},
-      {id:"cci2r", label:"CCI 2", date:"2026-12-08", score: 85, where:"15 h 45, créneau du CM d'anatomie", desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:40, sec:1500}},
-      {id:"second", label:"CCI 2e chance", date:"2026-12-14", week:true, score: 85, desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
+      {id:"cci2r", label:"CCI 2", date:"2026-12-08", score: 85, where:"15 h 45, créneau du CM d'anatomie", desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","Q8","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:40, sec:1500}},
+      {id:"second", label:"CCI 2e chance", date:"2026-12-14", week:true, score: 85, desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","Q8","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
     ]
   },
   physio: {
