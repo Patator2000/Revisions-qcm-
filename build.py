@@ -18,7 +18,7 @@ OUTLOOK_CLIENT_ID = ""
 # Appli Kinésis inscrite chez Google (identifiant public, pas un secret) : module Mails / Gmail
 GOOGLE_CLIENT_ID = "97280931687-rim9s6jb7888s275hel37jqpnli96lr6.apps.googleusercontent.com"
 
-DATA = ["anatomie.js", "anatomie_slido.js", "physiologie.js", "physiologie_examen.js", "physiologie_examen_2.js", "physiologie_complements.js", "physiologie_slido.js", "physiologie_cours.js"]
+DATA = ["anatomie.js", "anatomie_slido.js", "physiologie.js", "physiologie_examen.js", "physiologie_examen_2.js", "physiologie_complements.js", "physiologie_slido.js", "physiologie_qcm_ct.js", "physiologie_cours.js"]
 DATA_LIBRE = ["natation.js", "lutte.js"]
 
 

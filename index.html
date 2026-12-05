@@ -1370,49 +1370,29 @@ const ANAT_Q = [
 ["P2","T6","Schéma : les muscles n°7, 11 et 12 sont extenseurs du genou.",0,"Les ischio-jambiers sont fléchisseurs du genou (et extenseurs de la hanche). C'est le quadriceps qui étend le genou.","img/anat/t6_cuisse.webp"]
 ];
 
-// Vrai/faux posés par le prof sur Slido (myologie de la cuisse), avec son corrigé.
-ANAT_THEMES.Q7 = "QCM Slido du prof - Myologie de la cuisse";
+// Vrai/faux posés par le prof sur Slido, rangés dans les thèmes des CM (CM 3 bassin, CM 4 os du membre inférieur, CM 7 cuisse).
+// Les questions déjà présentes dans la banque n'ont pas été reprises.
 ANAT_Q.push(
-["P1","Q7","Le sartorius est rotateur médial de la hanche.",0,"Corrigé du prof. Le sartorius est rotateur LATÉRAL de la hanche (fléchisseur, abducteur et rotateur latéral : la position du tailleur)."],
-["P1","Q7","Le sartorius est monoarticulaire.",0,"Corrigé du prof. Il est BI-articulaire : de l'EIAS à la face médiale du tibia, il franchit la hanche et le genou."],
-["P1","Q7","Le sartorius est extenseur de la hanche.",0,"Corrigé du prof. Il passe en avant de la hanche : il est FLÉCHISSEUR de la hanche."],
-["P1","Q7","Le sartorius est rotateur latéral du genou.",0,"Corrigé du prof. Au genou, le sartorius est fléchisseur et rotateur MÉDIAL (comme les autres muscles de la patte d'oie)."],
-["P1","Q7","Le sartorius se termine sur la face latérale de l'épiphyse supérieure du tibia.",0,"Corrigé du prof. Il se termine sur la face MÉDIALE de l'extrémité supérieure du tibia, dans la patte d'oie (avec le gracile et le semi-tendineux)."],
-["P1","Q7","Le gracile est un des muscles de la patte d'oie.",1,"Corrigé du prof. Patte d'oie : sartorius, gracile, semi-tendineux."],
-["P1","Q7","Durant une adduction de la hanche en position debout avec une résistance qui retient la cheville, les adducteurs se contractent excentriquement.",0,"Corrigé du prof. Ils produisent le mouvement contre la résistance : contraction CONCENTRIQUE."],
-["P1","Q7","Durant une extension de la hanche en position debout avec une résistance qui retient la cheville, les adducteurs se contractent concentriquement en synergie avec le grand fessier et les ischio-jambiers.",0,"Corrigé du prof : faux. Les extenseurs de la hanche sont le grand fessier et les ischio-jambiers ; pour le prof, les adducteurs ne sont pas les moteurs de l'extension."],
-["P1","Q7","Durant une flexion de la hanche en position debout avec une résistance qui retient la cheville, les adducteurs n'interviennent pas.",0,"Corrigé du prof. Les adducteurs situés en avant (pectiné, long et court adducteurs) participent à la flexion de la hanche."],
-["P1","Q7","Durant une adduction lente et freinée de la hanche en position debout et sans résistance, les adducteurs se contractent concentriquement.",0,"Corrigé du prof. Sans résistance, c'est la pesanteur qui ramène la cuisse : le mouvement freiné est contrôlé par les ABDUCTEURS en excentrique, pas par les adducteurs."],
-["P1","Q7","Le court adducteur est le plus profond des adducteurs.",0,"Corrigé du prof. Le plus profond est le GRAND adducteur ; le court adducteur est entre le long (en avant) et le grand (en arrière)."],
-["P1","Q7","L'insertion proximale du chef court du biceps fémoral est fibulaire.",0,"Corrigé du prof. Le chef court naît de la ligne âpre du fémur ; c'est sa TERMINAISON qui est fibulaire (tête de la fibula)."],
-["P1","Q7","Le grand fessier et tous les muscles et chefs des ischio-jambiers se contractent concentriquement pour contrôler la flexion de la hanche durant le passage d'une position debout à une position assise.",0,"Corrigé du prof. Pour s'asseoir, ils freinent la descente : contraction EXCENTRIQUE. Et le chef court du biceps ne franchit pas la hanche."],
-["P1","Q7","En position anatomique de référence, la flexion de la cuisse sur le bassin nécessite la contraction excentrique du grand fessier et des ischio-jambiers.",1,"Corrigé du prof : vrai (65 % de l'amphi a répondu faux). Les fléchisseurs (ilio-psoas) font le mouvement en concentrique ; le grand fessier et les ischio-jambiers, en arrière de la hanche, s'allongent en contrôlant le mouvement."],
-["P1","Q7","Les 4 chefs du quadriceps sont extenseurs du genou en concentrique.",1,"Corrigé du prof. Droit de la cuisse et les trois vastes se terminent tous par le tendon quadricipital puis le ligament patellaire sur la tubérosité tibiale."],
-["P1","Q7","Le quadriceps se contracte concentriquement durant le passage d'une position assise sur une chaise à la position debout.",1,"Corrigé du prof. Il étend le genou pour se relever : concentrique."],
-["P1","Q7","Le quadriceps permet la flexion de la cuisse sur le bassin en concentrique.",0,"Corrigé du prof : faux. Le quadriceps est extenseur du genou ; seul son chef droit de la cuisse franchit la hanche, les trois vastes sont mono-articulaires."],
-["P1","Q7","Le droit de la cuisse s'insère sur l'épine iliaque antéro-supérieure.",0,"Corrigé du prof. Sur l'épine iliaque antéro-INFÉRIEURE ; l'EIAS est l'origine du sartorius et du TFL."],
-["P1","Q7","Le droit de la cuisse est bi-articulaire.",1,"Corrigé du prof. Il franchit la hanche (fléchisseur) et le genou (extenseur)."],
-["P1","Q7","Les vastes médial et latéral s'insèrent respectivement sur la lèvre médiale et la lèvre latérale de la ligne âpre.",1,"Corrigé du prof."],
-["P1","Q7","Les vastes qui composent le quadriceps forment un ensemble musculaire mono-articulaire.",1,"Corrigé du prof. Les trois vastes ne franchissent que le genou."]
-);
-
-// Vrai/faux Slido du CM 3-4 (bassin, fémur, tibia, fibula, pied). Corrigé noté par Thomas quand il l'avait,
-// sinon réponse majoritaire de l'amphi, vérifiée avec le cours.
-ANAT_THEMES.Q8 = "QCM Slido du prof - Bassin et os du membre inférieur (CM 3-4)";
-ANAT_Q.push(
-["P1","Q8","Le bassin constitue la ceinture pelvienne et fait partie du squelette appendiculaire.",0,"Corrigé noté pendant le CM : faux. Le bassin ne se limite pas à la ceinture pelvienne (les deux os coxaux) : il comprend aussi le sacrum et le coccyx, qui appartiennent au squelette axial. Le CM1 range d'ailleurs le bassin dans le tronc."],
-["P1","Q8","En position anatomique de référence, le bassin est naturellement en antéversion.",1,"Réponse de l'amphi (96 %), conforme au cours : légère antéversion, associée à la lordose lombaire."],
-["P1","Q8","Le bassin est constitué de 3 articulations : 2 sacro-iliaques et une sacro-coccygienne.",0,"Corrigé noté pendant le CM : il y en a 4, les 2 sacro-iliaques, la sacro-coccygienne et la symphyse pubienne."],
-["P1","Q8","L'os coxal est divisé en 3 parties : une partie supérieure appelée ischion, une partie antéro-inférieure appelée pubis et une partie postéro-inférieure appelée ilion.",0,"Corrigé noté pendant le CM : ilion et ischion sont inversés. L'ILION est la partie supérieure, l'ISCHION la partie postéro-inférieure, le pubis la partie antéro-inférieure."],
-["P1","Q8","Le ligament sacro-iliaque est constitué de deux ligaments : le ligament sacro-tubéral et le ligament sacro-spinal.",0,"Corrigé noté pendant le CM : ce sont les deux ligaments SACRO-SCIATIQUES (sacro-tubéral et sacro-spinal), pas le sacro-iliaque."],
-["P1","Q8","Le ligament axile maintient les articulations sacro-iliaques et constitue un axe de bascule antéro-postérieur du sacrum.",1,"Réponse de l'amphi (93 %), conforme au cours : le ligament axile est l'axe de rotation du sacrum."],
-["P1","Q8","La trochlée est présente sur l'extrémité inférieure et postérieure du fémur.",0,"Réponse de l'amphi (82 %) : la trochlée fémorale est sur la face ANTÉRIEURE de l'extrémité inférieure (elle reçoit la patella) ; en arrière se trouvent les condyles et la fosse intercondylaire."],
-["P1","Q8","L'éminence intercondylaire est une partie osseuse présente sur la face antérieure de l'épiphyse supérieure du tibia.",0,"Réponse de l'amphi (58 %), conforme au cours : elle est au CENTRE du plateau tibial (face supérieure), entre les deux glènes."],
-["P1","Q8","Le plateau tibial, entièrement recouvert de cartilage, permet l'insertion des ménisques.",0,"Réponse de l'amphi (69 %) : seules les glènes sont recouvertes de cartilage ; les ménisques s'insèrent sur les surfaces non articulaires, autour de l'éminence intercondylaire."],
-["P1","Q8","La malléole du tibia se situe sur la partie médiale de l'épiphyse inférieure du tibia.",1,"Réponse de l'amphi (85 %) : malléole médiale (tibia), malléole latérale (fibula)."],
-["P1","Q8","La tubérosité tibiale antérieure permet l'articulation avec la fibula.",0,"Réponse de l'amphi (75 %) : la tubérosité tibiale antérieure reçoit le ligament patellaire ; la fibula s'articule sur la face postéro-latérale du condyle latéral du tibia."],
-["P1","Q8","Le tarse postérieur est composé de 3 os.",0,"Réponse de l'amphi (79 %), conforme au cours : 2 os, le talus et le calcanéus."],
-["P1","Q8","La fibula présente deux facettes articulaires avec le tibia : une supérieure et une inférieure.",0,"Réponse de l'amphi (66 %) : seule l'articulation tibio-fibulaire supérieure est une vraie articulation avec facette ; l'inférieure est une syndesmose, sans surface cartilagineuse. À vérifier avec ton cours."]
+["P3","C7","Le sartorius est rotateur médial de la hanche.",0,"Corrigé du prof. Le sartorius est rotateur LATÉRAL de la hanche (fléchisseur, abducteur et rotateur latéral : la position du tailleur)."],
+["P3","C7","Le sartorius est extenseur de la hanche.",0,"Corrigé du prof. Il passe en avant de la hanche : il est FLÉCHISSEUR de la hanche."],
+["P3","C7","Le sartorius est rotateur latéral du genou.",0,"Corrigé du prof. Au genou, le sartorius est fléchisseur et rotateur MÉDIAL (comme les autres muscles de la patte d'oie)."],
+["P3","C7","Durant une adduction de la hanche en position debout avec une résistance qui retient la cheville, les adducteurs se contractent excentriquement.",0,"Corrigé du prof. Ils produisent le mouvement contre la résistance : contraction CONCENTRIQUE."],
+["P3","C7","Durant une extension de la hanche en position debout avec une résistance qui retient la cheville, les adducteurs se contractent concentriquement en synergie avec le grand fessier et les ischio-jambiers.",0,"Corrigé du prof : faux. Les extenseurs de la hanche sont le grand fessier et les ischio-jambiers ; pour le prof, les adducteurs ne sont pas les moteurs de l'extension."],
+["P3","C7","Durant une flexion de la hanche en position debout avec une résistance qui retient la cheville, les adducteurs n'interviennent pas.",0,"Corrigé du prof. Les adducteurs situés en avant (pectiné, long et court adducteurs) participent à la flexion de la hanche."],
+["P3","C7","Durant une adduction lente et freinée de la hanche en position debout et sans résistance, les adducteurs se contractent concentriquement.",0,"Corrigé du prof. Sans résistance, c'est la pesanteur qui ramène la cuisse : le mouvement freiné est contrôlé par les ABDUCTEURS en excentrique, pas par les adducteurs."],
+["P3","C7","Le court adducteur est le plus profond des adducteurs.",0,"Corrigé du prof. Le plus profond est le GRAND adducteur ; le court adducteur est entre le long (en avant) et le grand (en arrière)."],
+["P3","C7","Le grand fessier et tous les muscles et chefs des ischio-jambiers se contractent concentriquement pour contrôler la flexion de la hanche durant le passage d'une position debout à une position assise.",0,"Corrigé du prof. Pour s'asseoir, ils freinent la descente : contraction EXCENTRIQUE. Et le chef court du biceps ne franchit pas la hanche."],
+["P3","C7","En position anatomique de référence, la flexion de la cuisse sur le bassin nécessite la contraction excentrique du grand fessier et des ischio-jambiers.",1,"Corrigé du prof : vrai (65 % de l'amphi a répondu faux). Les fléchisseurs (ilio-psoas) font le mouvement en concentrique ; le grand fessier et les ischio-jambiers, en arrière de la hanche, s'allongent en contrôlant le mouvement."],
+["P3","C7","Les 4 chefs du quadriceps sont extenseurs du genou en concentrique.",1,"Corrigé du prof. Droit de la cuisse et les trois vastes se terminent tous par le tendon quadricipital puis le ligament patellaire sur la tubérosité tibiale."],
+["P3","C7","Le quadriceps se contracte concentriquement durant le passage d'une position assise sur une chaise à la position debout.",1,"Corrigé du prof. Il étend le genou pour se relever : concentrique."],
+["P3","C7","Le quadriceps permet la flexion de la cuisse sur le bassin en concentrique.",0,"Corrigé du prof : faux. Le quadriceps est extenseur du genou ; seul son chef droit de la cuisse franchit la hanche, les trois vastes sont mono-articulaires."],
+["P3","C7","Le droit de la cuisse est bi-articulaire.",1,"Corrigé du prof. Il franchit la hanche (fléchisseur) et le genou (extenseur)."],
+["P3","C7","Les vastes médial et latéral s'insèrent respectivement sur la lèvre médiale et la lèvre latérale de la ligne âpre.",1,"Corrigé du prof."],
+["P3","C3","Le bassin constitue la ceinture pelvienne et fait partie du squelette appendiculaire.",0,"Corrigé noté pendant le CM : faux. Le bassin ne se limite pas à la ceinture pelvienne (les deux os coxaux) : il comprend aussi le sacrum et le coccyx, qui appartiennent au squelette axial. Le CM1 range d'ailleurs le bassin dans le tronc."],
+["P3","C3","L'os coxal est divisé en 3 parties : une partie supérieure appelée ischion, une partie antéro-inférieure appelée pubis et une partie postéro-inférieure appelée ilion.",0,"Corrigé noté pendant le CM : ilion et ischion sont inversés. L'ILION est la partie supérieure, l'ISCHION la partie postéro-inférieure, le pubis la partie antéro-inférieure."],
+["P3","C4","Le plateau tibial, entièrement recouvert de cartilage, permet l'insertion des ménisques.",0,"Réponse de l'amphi (69 %) : seules les glènes sont recouvertes de cartilage ; les ménisques s'insèrent sur les surfaces non articulaires, autour de l'éminence intercondylaire."],
+["P3","C4","La tubérosité tibiale antérieure permet l'articulation avec la fibula.",0,"Réponse de l'amphi (75 %) : la tubérosité tibiale antérieure reçoit le ligament patellaire ; la fibula s'articule sur la face postéro-latérale du condyle latéral du tibia."],
+["P3","C4","La fibula présente deux facettes articulaires avec le tibia : une supérieure et une inférieure.",0,"Réponse de l'amphi (66 %) : seule l'articulation tibio-fibulaire supérieure est une vraie articulation avec facette ; l'inférieure est une syndesmose, sans surface cartilagineuse. À vérifier avec ton cours."]
 );
 
 const PHYSIO_THEMES = {
@@ -1965,10 +1945,10 @@ PHYSIO_MCQ.push(
 ["P3","C7","Le métabolisme de base (QCM du prof, CM 9) :",["Correspond à la dépense énergétique permettant d'assurer l'essentiel des fonctions vitales","Varie de 1200 à 2400 kcal/jour","Est plus important chez les femmes","Diminue en vieillissant","Ne varie pas en fonction de la température centrale"],[0,1,3],"Corrigé du prof. C : il est plus élevé chez les hommes (plus de masse maigre). E : il augmente avec la température."],
 ["P3","C7","La consommation d'oxygène au cours d'un exercice de longue durée est (QCM du prof, CM 9) :",["Une mesure de la dépense énergétique","Maximale si l'athlète a dépassé 40 % FCmax","Similaire chez toutes les personnes de même taille, âge et poids","Un indicateur de l'intensité de l'exercice","S'exprime en km/h ou en W"],[0,3],"Corrigé du prof. B : à 40 % de FCmax on est loin de VO2max. C : elle dépend aussi de l'entraînement et du rendement. E : VO2 s'exprime en L/min ou mL/min/kg ; km/h et W sont des unités de vitesse et de puissance."],
 ["P3","C7","La consommation d'oxygène au cours d'un exercice de longue durée est (QCM du prof, CM 9, 2e série) :",["Égale au volume d'air inspiré pendant l'exercice","Un indicateur du métabolisme anaérobie lactique","Proportionnelle au % de VMA","Un indicateur de l'intensité du métabolisme anaérobie alactique","Proportionnelle à la fréquence cardiaque"],[2,4],"Corrigé du prof. A : on n'utilise qu'une petite partie de l'O2 inspiré. B et D : VO2 renseigne sur le métabolisme AÉROBIE."],
-["P3","C7","Sont des propositions exactes (QCM du prof, CM 10) :",["La dette d'oxygène est toujours plus grande que l'EPOC","Le déficit en O2 est aussi appelé EPOC","L'entraînement diminue le déficit en O2 pour une même intensité","L'EPOC est le même quelle que soit l'intensité de l'exercice","L'EPOC sert notamment à fournir l'énergie permettant de rétablir la température corporelle"],[2,4],"Corrigé du prof. B : le déficit se produit au début de l'exercice ; l'EPOC (ancienne « dette ») est la surconsommation APRÈS l'exercice. D : l'EPOC augmente avec l'intensité."],
+["P3","C7","Déficit en O2 et EPOC, sont des propositions exactes (QCM du prof, CM 10) :",["La dette d'oxygène est toujours plus grande que l'EPOC","Le déficit en O2 est aussi appelé EPOC","L'entraînement diminue le déficit en O2 pour une même intensité","L'EPOC est le même quelle que soit l'intensité de l'exercice","L'EPOC sert notamment à fournir l'énergie permettant de rétablir la température corporelle"],[2,4],"Corrigé du prof. B : le déficit se produit au début de l'exercice ; l'EPOC (ancienne « dette ») est la surconsommation APRÈS l'exercice. D : l'EPOC augmente avec l'intensité."],
 ["P3","C7","Le métabolisme anaérobie alactique (QCM du prof, CM 10) :",["Consomme du glycogène musculaire","Permet de fournir de l'ATP pendant 1 à 3 minutes pendant un exercice à 70 % de VO2max","Est le principal fournisseur d'ATP dans les deux premières minutes d'exercice","Ses réserves sont épuisées à l'issue d'un sprint de 10 secondes","Sa puissance est moins importante que celle du métabolisme anaérobie lactique"],[3],"Corrigé du prof : seule D est juste. A : il utilise l'ATP-PCr, pas le glycogène. B et C : il ne tient que quelques secondes. E : c'est la filière la plus PUISSANTE."],
 ["P3","C7","Le métabolisme anaérobie lactique (QCM du prof, CM 10) :",["A un délai d'intervention immédiat","Atteint sa puissance maximale en 3 secondes","Peut générer une acidose musculaire","Fonctionne grâce à l'activité de la phosphofructokinase","Est moins endurant que le métabolisme anaérobie alactique"],[2,3],"Corrigé du prof. A et B : c'est l'alactique qui est immédiat et maximal en quelques secondes. D : la PFK est l'enzyme clé de la glycolyse. E : le lactique tient plus longtemps que l'alactique."],
-["P3","C7","Sont des propositions exactes (QCM du prof, CM 10) :",["Le métabolisme aérobie permet de développer des puissances plus élevées que le métabolisme anaérobie","L'endurance du métabolisme aérobie dépend des réserves énergétiques","Le métabolisme anaérobie est caractérisé par une grande capacité","Il faut 30 minutes à forte intensité pour obtenir une dégradation préférentielle des lipides","Il est possible de produire de l'acide lactique 30 minutes après le début d'un exercice d'intensité légère"],[1,4],"Corrigé du prof. A : l'anaérobie est plus puissant. C : l'anaérobie a une grande PUISSANCE mais une faible capacité. D : les lipides sont surtout utilisés à intensité faible ou modérée, pas forte."],
+["P3","C7","Métabolismes aérobie et anaérobie, sont des propositions exactes (QCM du prof, CM 10) :",["Le métabolisme aérobie permet de développer des puissances plus élevées que le métabolisme anaérobie","L'endurance du métabolisme aérobie dépend des réserves énergétiques","Le métabolisme anaérobie est caractérisé par une grande capacité","Il faut 30 minutes à forte intensité pour obtenir une dégradation préférentielle des lipides","Il est possible de produire de l'acide lactique 30 minutes après le début d'un exercice d'intensité légère"],[1,4],"Corrigé du prof. A : l'anaérobie est plus puissant. C : l'anaérobie a une grande PUISSANCE mais une faible capacité. D : les lipides sont surtout utilisés à intensité faible ou modérée, pas forte."],
 ["P3","C7","Les seuils lactiques (QCM du prof, CM 10) :",["Peuvent se mesurer en % VMA ou en % VO2max","Peuvent se mesurer en mmol/L","L'OBLA est un seuil fixé à 2 mM","Sont plus élevés chez les athlètes entraînés en endurance","Sont des indicateurs de l'endurance aérobie"],[0,3,4],"Corrigé du prof. B : le seuil est une INTENSITÉ (en % VMA ou % VO2max) ; les mmol/L sont la lactatémie qui sert à le repérer. C : l'OBLA est fixé à 4 mmol/L."],
 ["P3","C7","Sont des définitions exactes (QCM du prof, CM 10) :",["La vitesse maximale aérobie est la plus petite vitesse permettant l'atteinte de VO2max","La VMA peut être déterminée lorsque la lactatémie dépasse 4 mmol par litre de sang","L'endurance est l'aptitude à maintenir le plus longtemps possible une intensité donnée","L'endurance est l'aptitude à produire la plus haute intensité pendant un temps donné","Une épreuve triangulaire est un exercice à intensité constante reliant trois plots formant un triangle"],[0,2,3],"Corrigé du prof : les deux définitions de l'endurance (C et D) sont acceptées. B : 4 mmol/L, c'est l'OBLA, pas la VMA. E : une épreuve triangulaire est à intensité CROISSANTE par paliers jusqu'à l'épuisement."]
 );
@@ -1991,6 +1971,39 @@ PHYSIO_MCQ.push(
 ["P3","C5","La fibre musculaire (QCM du prof, CM 4) :",["Son diamètre peut atteindre 0,01 mm","Est un tissu","Peut dépasser plusieurs cm de longueur","Peut contenir de l'ADP","Est composée de faisceaux appelés myofilaments"],[0,2,3],"Corrigé du prof. B : la fibre est une CELLULE. E : elle contient des MYOFIBRILLES, elles-mêmes faites de myofilaments (actine, myosine)."],
 ["P3","C5","Sont des propositions exactes (QCM du prof, CM 4) :",["Les tubules T sont des réservoirs à calcium","Les tubules T sont fonctionnellement liés au motoneurone","Le réticulum sarcoplasmique entoure les myofibrilles","Le sarcoplasme contient du glucose","Le sarcoplasme contient de l'ADN"],[1,2,3],"Corrigé du prof. A : le réservoir de calcium est le RÉTICULUM SARCOPLASMIQUE ; les tubules T conduisent en profondeur le potentiel d'action venu du motoneurone. E : l'ADN est dans les noyaux, pas dans le sarcoplasme."]
 );
+
+// Physio : on ne révise plus en vrai/faux mais en QCM type CT (5 propositions, 1 point par question, -0,33 par proposition fausse cochée).
+// Les vrais/faux de la banque sont regroupés ici, par thème (et par schéma), en QCM « Sont des propositions exactes ».
+// Les justes sont répartis entre les questions pour qu'il y en ait au moins un par question.
+(function(){
+  const groups = new Map();
+  PHYSIO_Q.forEach((q, i) => {
+    const img = typeof q[5] === "string" && /^img\//.test(q[5]) ? q[5] : "";
+    const k = q[1] + "|" + img;
+    if (!groups.has(k)) groups.set(k, {th: q[1], img, items: []});
+    groups.get(k).items.push({q, i});
+  });
+  const LET = "ABCDEFG";
+  for (const g of groups.values()) {
+    const n = g.items.length, k = Math.max(1, Math.ceil(n / 5)), chunks = [...Array(k)].map(() => []);
+    // les justes d'abord, puis les faux, distribués à tour de rôle ; chaque question garde l'ordre du cours
+    let c = 0;
+    for (const it of g.items.filter(x => x.q[3] === 1).concat(g.items.filter(x => x.q[3] !== 1))) { chunks[c % k].push(it); c++; }
+    const lab = String(PHYSIO_THEMES[g.th] || g.th).replace(/^.*?\s-\s/, "");
+    chunks.forEach((ch, ci) => {
+      ch.sort((a, b) => a.i - b.i);
+      const props = ch.map(x => g.img ? x.q[2].replace(/^Schéma\s*:\s*/, "") : x.q[2]);
+      const good = ch.map((x, j) => x.q[3] === 1 ? j : -1).filter(j => j >= 0);
+      const expl = ch.map((x, j) => `${LET[j]} : ${x.q[3] === 1 ? "vrai" : "faux"}. ${x.q[4]}`);
+      if (!good.length) { props.push("Aucune des propositions ci-dessus n'est exacte"); good.push(props.length - 1); }
+      const stem = (g.img ? `${lab}, schéma « ${g.img.replace(/^.*\/|\.\w+$/g, "").replace(/^c\d+_/, "").replace(/_/g, " ")} » : sont des propositions exactes` : `${lab} : sont des propositions exactes`) + (k > 1 ? ` (série ${ci + 1})` : "") + " :";
+      const row = [ch[0].q[0], g.th, stem, props, good, expl.join(" ")];
+      if (g.img) row.push(g.img);
+      PHYSIO_MCQ.push(row);
+    });
+  }
+  PHYSIO_Q.length = 0;
+})();
 
 // Fiches de cours de physiologie de l'exercice (L1), rédigées à partir des CM :
 // mise à niveau biologie (CM 1-3), fonction musculaire (CM 4-6), bioénergétique (CM 7-8), bioénergétique appliquée (CM 9-10).
@@ -2791,13 +2804,13 @@ const SUBJECTS = {
     SCOPE: ["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"],
     TARGETS: [
       {id:"cci1", label:"CCI 1", date:"2026-10-05", desc:"CM et TD 1 à 3", themes:["Q1","Q2","Q3","T1","T2","T3","C1","C2","C3"], sim:{n:40, sec:1500}},
-      {id:"cci2r", label:"CCI 2", date:"2026-12-08", score: 85, where:"15 h 45, créneau du CM d'anatomie", desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","Q8","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:40, sec:1500}},
-      {id:"second", label:"CCI 2e chance", date:"2026-12-14", week:true, score: 85, desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","Q8","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
+      {id:"cci2r", label:"CCI 2", date:"2026-12-08", score: 85, where:"15 h 45, créneau du CM d'anatomie", desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:40, sec:1500}},
+      {id:"second", label:"CCI 2e chance", date:"2026-12-14", week:true, score: 85, desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
     ]
   },
   physio: {
     name: "Physiologie", desc: "Physiologie de l'exercice L1 : généralités, homéostasie, molécules, cellule, transport membranaire, système nerveux, fonction musculaire, bioénergétique",
-    F: {vf: PHYSIO_Q, qcm: PHYSIO_MCQ, open: PHYSIO_OPEN}, THEMES: PHYSIO_THEMES, PARTS: PHYSIO_PARTS, COURS: typeof PHYSIO_COURS !== "undefined" ? PHYSIO_COURS : null,
+    F: {vf: PHYSIO_Q, qcm: PHYSIO_MCQ, open: PHYSIO_OPEN}, PLAN_FMT: "qcm", THEMES: PHYSIO_THEMES, PARTS: PHYSIO_PARTS, COURS: typeof PHYSIO_COURS !== "undefined" ? PHYSIO_COURS : null,
     FOCUS: [], doc: "qcm-physio-A", ls: "qcm-physio-A-progress-v1",
     RATE: {vf: 27, qcm: 60},
     TARGETS: [
@@ -4123,7 +4136,7 @@ function planData(){
       const d = daysTo(t.date); if (d < 0) continue;
       const all = Object.keys(x.THEMES), th = new Set(t.themes === "all" ? all : t.themes.filter(z => all.includes(z)));
       let total = 0, m = 0, unseen = 0; const R = planRate(x), costs = [], perF = {};
-      for (const f of fmtList(x)) x.F[f].forEach((q, i) => { // tous les formats : vrai/faux, QCM et questions ouvertes préparent tous à l'examen
+      for (const f of (x.PLAN_FMT && !t.note ? [x.PLAN_FMT] : fmtList(x))) x.F[f].forEach((q, i) => { // tous les formats : vrai/faux, QCM et questions ouvertes préparent tous à l'examen
         if (!th.has(q[1]) || qLocked(q)) return;
         total++; const l = levelK(x, x.K[f][i]); if (l === null) unseen++;
         if (SEEN ? l === null : !(l !== null && l >= 4)) perF[f] = (perF[f] || 0) + 1;
