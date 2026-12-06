@@ -373,7 +373,27 @@ function renderTargets(){
     when = " · " + (d < 0 ? "passé" : j + (t.where ? ", " + t.where : "") + (d > 1 ? `, dans ${d} jours` : d === 1 ? ", demain" : ", aujourd'hui")); }
   $("targetInfo").textContent = `${t.desc}${when}`;
 }
+// Examen blanc : toutes les questions des QCM d'entraînement (partie 1) que couvre le contrôle, dans le désordre,
+// maîtrisées ou pas. Rien si la matière n'a pas de partie « QCM d'entraînement » (on garde alors la simulation classique).
+function blancConfig(x, t, pref){
+  const all = Object.keys(x.THEMES), th = !t || t.themes === "all" ? all : t.themes.filter(z => all.includes(z));
+  for (const f of [pref, "qcm", "vf"].filter((f, i, a) => f && a.indexOf(f) === i && x.F[f] && x.F[f].length)) {
+    const n = x.F[f].filter(q => q[0] === "P1" && th.includes(q[1]) && !qLocked(q)).length;
+    if (!n) continue;
+    const per = t && t.sim && t.sim.sec ? t.sim.sec / t.sim.n : f === "qcm" ? 60 : (x.RATE[f] || 20);
+    const sec = Math.round(n * per);
+    return {label: "Examen blanc" + (t ? " " + t.label : ""), fmt: f, n, sec, themes: th, p1: true,
+      txt: `les ${n} questions des QCM d'entraînement, mélangées · ${Math.round(sec / 60)} min`};
+  }
+  return null;
+}
+// examen blanc lancé depuis un objectif (à l'approche du contrôle)
+function blancLaunch(x, t){
+  S = x; S.target = t.id; fmt = S.fmt = (blancConfig(x, t) || {}).fmt || fmt; go("subject"); $("simStart").click();
+}
 function simConfig(){
+  const tb = S.TARGETS.find(x => x.id === S.target), b = blancConfig(S, tb && !tOff(S, tb) ? tb : null, fmt);
+  if (b) return b;
   const t = S.TARGETS.find(x => x.id === S.target && x.sim);
   if (t) {
     const f = t.fmt || "vf";
@@ -448,7 +468,7 @@ $("start").onclick = () => {
 $("simStart").onclick = () => {
   const cfg = simConfig(); if (!cfg) return;
   fmt = S.fmt = cfg.fmt;
-  const inT = S.F[fmt].map((q,i) => i).filter(i => cfg.themes.includes(S.F[fmt][i][1]));
+  const inT = S.F[fmt].map((q,i) => i).filter(i => cfg.themes.includes(S.F[fmt][i][1]) && (!cfg.p1 || S.F[fmt][i][0] === "P1"));
   // une simulation qui porte sur des cours Kinésis+ non accessibles : on propose Kinésis+ plutôt qu'un examen tronqué
   if (inT.some(i => qLocked(S.F[fmt][i]))) { if (typeof premiumOffer === "function") premiumOffer("contenu"); return; }
   const pool = inT;

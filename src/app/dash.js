@@ -393,7 +393,7 @@ function planHtml(P){
       <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + new Date(p.t.date + "T08:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : day(p.t.date)} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar" title="Réponses du jour"><i style="width:${todayPct}%"></i></div>
       <div class="plan-f"><span>${msg}</span><span>${pct} %</span></div>
-      <button class="btn small${todayPct >= 100 ? " ghost" : " primary"}" data-plan="${n}">${todayPct >= 100 && p.left ? "Continuer" : "Réviser"}</button>
+      <button class="btn small${todayPct >= 100 ? " ghost" : " primary"}" data-plan="${n}">${todayPct >= 100 && p.left ? "Continuer" : "Réviser"}</button>${planBlanc(p, n)}
     </div>`;
   }).join("");
   const g = planGoal();
@@ -434,7 +434,7 @@ function scoreRow(p, n, day){
       <div class="plan-h"><b>${esc(p.t.label)} ${esc(p.x.name.toLowerCase())}</b><button class="plan-x" data-off="${n}" title="Retirer ce contrôle des objectifs">×</button><span class="plan-d">${p.t.week ? "semaine du " + day(p.t.date).replace(/^\S+\s/, "") : day(p.t.date)} · ${p.d === 0 ? "aujourd'hui" : "J-" + p.d}</span></div>
       <div class="plan-bar plan-note" title="Score estimé"><i style="width:${Math.min(100, S.est)}%"></i><s style="left:${S.goal}%"></s></div>
       <div class="plan-f"><span>${msg}</span><span>${Math.round(S.est)} % → ${S.goal} %</span></div>
-      <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${ok ? "Continuer" : "Réviser"}</button>
+      <button class="btn small${ok ? " ghost" : " primary"}" data-plan="${n}">${ok ? "Continuer" : "Réviser"}</button>${planBlanc(p, n)}
     </div>`;
 }
 function noteRow(p, n, day){
@@ -456,6 +456,12 @@ function planOffs(){
     for (const t of x.TARGETS) if (t.date && tOff(x, t) && daysTo(t.date) + (t.week ? 6 : 0) >= 0) out.push({x, t});
   }
   return out;
+}
+// À 3 jours ou moins du contrôle : bouton « Examen blanc » (toutes les questions des QCM d'entraînement, mélangées)
+function planBlanc(p, n){
+  if (p.d > 3 || typeof blancConfig !== "function") return "";
+  const c = blancConfig(p.x, p.t); if (!c) return "";
+  return ` <button class="btn small ghost" data-blanc="${n}" title="${esc(c.txt)}">Examen blanc</button>`;
 }
 function renderPlan(){
   const box = $("plan"); if (!box) return;
@@ -480,6 +486,7 @@ function renderPlan(){
   // « Réviser » lance tout de suite une série : entraînement, le nombre de réponses qu'il reste pour l'objectif du jour,
   // tirage par priorité (questions pas vues depuis 24 h d'abord), réponse à l'oral (sauf questions ouvertes)
   box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planLaunch(P[+b.dataset.plan]));
+  box.querySelectorAll("[data-blanc]").forEach(b => b.onclick = () => { const p = P[+b.dataset.blanc]; blancLaunch(p.x, p.t); });
 }
 // Lance la série du jour d'un objectif (bouton Réviser, et blocs du programme dans « Cours »)
 function planLaunch(p, mins){ {
