@@ -32,7 +32,7 @@ const SUBJECTS = {
     RATE: {vf: 27, qcm: 60},
     TARGETS: [
       {id:"ct", label:"CT (QCM)", date:"2027-01-20", where:"17 h 30, amphi Gouy", desc:"QCM sur tous les CM et TD", fmt:"qcm", themes:"all", sim:{n:60, sec:3600}},
-      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes", fmt:"open", themes:["T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
+      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes", fmt:"open", themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
     ],
     exam: "CP : vendredi 18 décembre à 9 h (amphi Thémis 10), questions ouvertes sur les CM et TD 1 à 6 (40 % de la note si elle est supérieure à celle du CT). CT : mercredi 20 janvier à 17 h 30 (amphi Gouy), QCM d'1 h sur tous les CM et TD."
   },

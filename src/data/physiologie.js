@@ -6,6 +6,7 @@ const PHYSIO_THEMES = {
   C4: "CM 1-3 - Transport membranaire et système nerveux"
 };
 const PHYSIO_PARTS = {
+  P1: "Partie 1 - Reprise des QCM d'entraînement",
   P2: "Partie 2 - Les TD",
   P3: "Partie 3 - Les CM"
 };
