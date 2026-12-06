@@ -4522,17 +4522,17 @@ async function notesFetch(force){
 // (les notes sur un autre total sont le détail d'une épreuve, ex. INTRO /3 + PARTIE 2 /9 + PARTIE 3 /8 = le dossier sur 20),
 // puis moyenne simple des UE
 function notesVal(v){ const m = String(v).match(/^(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/); return m ? {a: +m[1].replace(",", "."), b: +m[2].replace(",", ".")} : null; }
-// Seconde chance (« 2e chance », « seconde chance », « rattrapage ») : elle remplace toujours la pire note de l'UE,
-// qu'elle soit meilleure ou moins bonne (règle de la fac rappelée par Thomas)
+// Seconde chance (« 2e chance », « seconde chance », « rattrapage ») : elle remplace la pire note de l'UE si elle est meilleure ;
+// moins bonne, elle ne compte pas (elle ne peut qu'aider)
 const NOTES_2C = /(2[\s_]*e|2[\s_]*nde|seconde|deuxi[eè]me)[\s_-]*chance|rattrap/i;
 function notesReplaced(list){
   const isN = n => { const v = notesVal(n.val); return v && (v.b === 20 || !list.some(m => (notesVal(m.val) || {}).b === 20)); };
-  const out = new Set(), pool = list.filter(n => isN(n) && !NOTES_2C.test(n.col));
-  list.filter(n => isN(n) && NOTES_2C.test(n.col)).sort((a, b) => (a.date || 0) - (b.date || 0)).forEach(() => {
+  const out = new Set(), pool = list.filter(n => isN(n) && !NOTES_2C.test(n.col)), r = n => { const v = notesVal(n.val); return v.a / v.b; };
+  list.filter(n => isN(n) && NOTES_2C.test(n.col)).sort((a, b) => (a.date || 0) - (b.date || 0)).forEach(c => {
     const left = pool.filter(n => !out.has(n));
-    if (!left.length) return;
-    const worst = left.reduce((w, n) => { const v = notesVal(n.val), x = notesVal(w.val); return v.a / v.b < x.a / x.b ? n : w; });
-    out.add(worst);
+    if (!left.length) { out.add(c); return; } // rien à remplacer : elle ne compte pas
+    const worst = left.reduce((w, n) => r(n) < r(w) ? n : w);
+    out.add(r(c) > r(worst) ? worst : c); // meilleure : elle prend la place de la pire ; sinon c'est elle qu'on écarte
   });
   return out;
 }
@@ -4581,7 +4581,7 @@ function notesYearHtml(){
   const msg = Y.bad.length ? `${Y.bad.map(b => "le " + b.label.split(" ·")[0].toLowerCase()).join(" et ")} sous 8 : en l'état, c'est le redoublement, quelle que soit la moyenne.`
     : Y.avg < 10 ? "Moyenne de l'année sous 10 : il faut remonter."
     : "Pour l'instant, tu passes : moyenne d'au moins 10 et aucun bloc sous 8.";
-  return `<div class="notes-mean"><div><b>${notesR(Y.avg)}</b><span>/20</span></div><p class="small">Moyenne de l'année, pondérée par les ECTS, sur ${Y.done} ECTS notés sur ${Y.tot}. ${msg}<br><span class="muted">Note d'une UE = moyenne simple de ses notes sur 20 (sans les coefficients des épreuves, que TOMUSS ne donne pas) ; une 2e chance remplace la pire note de l'UE. Non officiel.</span></p></div>
+  return `<div class="notes-mean"><div><b>${notesR(Y.avg)}</b><span>/20</span></div><p class="small">Moyenne de l'année, pondérée par les ECTS, sur ${Y.done} ECTS notés sur ${Y.tot}. ${msg}<br><span class="muted">Note d'une UE = moyenne simple de ses notes sur 20 (sans les coefficients des épreuves, que TOMUSS ne donne pas) ; une 2e chance remplace la pire note de l'UE si elle est meilleure. Non officiel.</span></p></div>
     <details class="notes-year"><summary class="small">Détail par bloc (passage : année ≥ 10 et blocs 6.1, 6.2, 4 ≥ 8)</summary>
     ${Y.blocs.map(b => `<div class="notes-bloc"><div class="notes-bloc-h"><b>${esc(b.label)}</b><span class="small muted">${b.done}/${b.tot} ECTS</span><span class="notes-pill ${notesCol(b.avg, b.seuil)}">${b.avg === null ? "-" : notesR(b.avg)}</span></div>
       ${b.ues.map(u => `<div class="notes-ects"><span>${esc(u.n)}</span><span class="small muted">${u.e} ECTS</span><span class="${notesCol(u.v === undefined ? null : u.v, false)}">${u.v === undefined ? `<span class="muted small">${u.c ? "à venir" : "printemps"}</span>` : notesR(u.v)}</span></div>`).join("")}</div>`).join("")}
@@ -4617,7 +4617,7 @@ function notesRender(){
     : notesYearHtml()
       + groups.map(g => `<div class="notes-ue"><div class="notes-ue-h"><b>${esc(g.nom)}</b><span class="small muted">${esc(g.ue.replace(/^UE-/, ""))}</span>${g.avg !== null ? `<span class="notes-avg ${notesCol(g.avg, false)}">${notesR(g.avg)}</span>` : ""}</div>
       ${(rep => g.list.slice().sort((a, b) => a.col.localeCompare(b.col, "fr", {numeric: true})).map(n => { const v = notesVal(n.val), det = v && v.b !== 20 && g.list.some(m => (notesVal(m.val) || {}).b === 20);
-        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det || rep.has(n) ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}${rep.has(n) ? ` <span class="small muted">remplacée par la 2e chance</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof || "")].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join(""))(notesReplaced(g.list))}</div>`).join("");
+        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det || rep.has(n) ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}${rep.has(n) ? ` <span class="small muted">${NOTES_2C.test(n.col) ? "moins bonne, ne compte pas" : "remplacée par la 2e chance"}</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof || "")].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join(""))(notesReplaced(g.list))}</div>`).join("");
   box.innerHTML = head + body + `<details class="notes-set"><summary class="small muted">Changer le lien TOMUSS</summary>${link}</details>`;
   $("notesRefresh").onclick = () => notesFetch(true);
   bindNotesLink();
