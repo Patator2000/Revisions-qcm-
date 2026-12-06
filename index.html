@@ -602,7 +602,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   </div>
   <div class="card simcard hidden" id="simCard">
     <div><b id="simTitle">Simulation</b><div class="small muted" id="simTxt"></div></div>
-    <button class="btn primary" id="simStart">Lancer la simulation</button>
+    <button class="btn primary" id="simStart">Lancer</button>
   </div>
   <div class="card">
     <h2 id="statsTitle">Ta progression</h2>
@@ -626,15 +626,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
     <p class="small muted" id="focusNote" style="margin:8px 0 0"><span class="star">*</span> thèmes renforcés</p>
   </details>
   <div class="card settings">
-    <div class="set" id="setMode"><div class="lbl"><b>Mode</b><span id="modeHelp">Correction après chaque question</span></div>
+    <div class="set" id="setMode"><div class="lbl"><b>Mode</b><span id="modeHelp">Correction à chaque question</span></div>
       <div class="seg" id="segMode"><button data-v="train" class="on">Entraînement</button><button data-v="exam">Examen</button></div></div>
-    <div class="set"><div class="lbl"><b>Nombre de questions</b><span>Tirées parmi les thèmes choisis</span></div>
+    <div class="set"><div class="lbl"><b>Nombre de questions</b></div>
       <div class="seg" id="segCount"><button data-v="20" class="on">20</button><button data-v="40">40</button><button data-v="80">80</button><button data-v="0">Tout</button></div></div>
-    <div class="set"><div class="lbl"><b>Priorité à ce que je maîtrise mal</b><span>Erreurs, « ne sais pas » et réponses au pif reviennent en premier</span></div>
+    <div class="set"><div class="lbl"><b>Priorité à ce que je maîtrise mal</b></div>
       <button class="switch" id="swWeighted" aria-label="Priorité aux questions mal maîtrisées"></button></div>
-    <div class="set"><div class="lbl"><b>Répondre à l'oral</b><span>Le micro écoute « vrai », « faux », « je ne sais pas », les lettres A à E... (si le navigateur autorise le micro)</span></div>
+    <div class="set"><div class="lbl"><b>Répondre à l'oral</b><span>« vrai », « faux », lettres A à E…</span></div>
       <button class="switch on" id="swVoice" aria-label="Répondre à l'oral"></button></div>
-    <div class="set"><div class="lbl"><b>Ordre aléatoire</b><span>Activé : questions tirées au hasard dans tout ce que tu as sélectionné. Désactivé : d'abord les QCM, puis les TD, puis les CM.</span></div>
+    <div class="set"><div class="lbl"><b>Ordre aléatoire</b><span>Sinon : QCM, puis TD, puis CM</span></div>
       <button class="switch on" id="swShuffle" aria-label="Ordre aléatoire"></button></div>
     <details><summary>Barème et raccourcis</summary>
       <p class="small muted" style="margin:.6em 0 0">Vrai / Faux : bonne réponse +1 (même au pif), mauvaise -1, NE SAIS PAS 0. QCM type CT : chaque bonne proposition cochée vaut 1 / (nombre de bonnes propositions), chaque fausse cochée -0,33, rien coché 0.<br>
@@ -668,7 +668,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
     </div>
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><b class="small">Questions de la série</b><button class="btn small" id="finish">Terminer et voir le bilan</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><b class="small">Questions de la série</b><button class="btn small" id="finish">Terminer</button></div>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -680,7 +680,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   <div class="row" style="margin-bottom:14px"><button class="btn primary" id="redoErr">Refaire ce qui est à revoir</button><button class="btn" id="again">Nouvelle série</button></div>
   <div class="card"><h2>Par thème</h2>
     <table><thead><tr id="thHead"></tr></thead><tbody id="byTheme"></tbody></table></div>
-  <div class="card"><h2>À revoir : erreurs, « ne sais pas » et réponses au pif</h2><div id="errors"></div></div>
+  <div class="card"><h2>À revoir</h2><div id="errors"></div></div>
 </section>
 
 </main>
@@ -3176,7 +3176,7 @@ function blancConfig(x, t, pref){
     const per = t && t.sim && t.sim.sec ? t.sim.sec / t.sim.n : f === "qcm" ? 60 : (x.RATE[f] || 20);
     const sec = Math.round(n * per);
     return {label: "Examen blanc" + (t ? " " + t.label : ""), fmt: f, n, sec, themes: th, p1: true,
-      txt: `les ${n} questions des QCM d'entraînement, mélangées · ${Math.round(sec / 60)} min`};
+      txt: `${n} questions des QCM d'entraînement, mélangées · ${Math.round(sec / 60)} min`};
   }
   return null;
 }
@@ -3214,7 +3214,7 @@ function renderSessCard(){
 function selected(){ const Q = items(); return Q.map((q,i) => i).filter(i => S.sel.has(Q[i][1]) && !qLocked(Q[i])); }
 function updCount(){
   const n = selected().length, lim = opts.count ? Math.min(n, opts.count) : n;
-  $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""}${n > lim ? ` tirées parmi ${n}` : ""} en ${fmtName(fmt).toLowerCase()}`;
+  $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""}${n > lim ? ` sur ${n}` : ""}`;
   $("start").disabled = !storeReady || lim === 0;
   const avail = [...new Set(items().map(q => q[1]))], on = avail.filter(t => S.sel.has(t)).length;
   if ($("themesSum")) $("themesSum").textContent = on === avail.length ? `tous les thèmes (${avail.length})` : `${on} sur ${avail.length} sélectionné${on > 1 ? "s" : ""}`;
@@ -3223,7 +3223,7 @@ function seg(id, key, cast){
   $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
     $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     opts[key] = cast(b.dataset.v);
-    if (key === "mode") $("modeHelp").textContent = opts.mode === "train" ? "Correction après chaque question, sans chronomètre" : "Chronomètre, passage direct à la question suivante, correction à la fin, comme à l'examen";
+    if (key === "mode") $("modeHelp").textContent = opts.mode === "train" ? "Correction à chaque question" : "Chronométré, correction à la fin";
     updCount();
   });
 }
@@ -3609,11 +3609,10 @@ function finish(timeUp){
   const tot = sim ? mxAll : mxAns;
   $("score").textContent = tot ? `${fr(pts)} / ${fr(tot)}` : "Aucune réponse";
   $("score20").textContent = tot ? `soit ${fr(Math.max(pts,0)/tot*20,1)} / 20` + (fmt === "qcm" ? ` (sans points négatifs : ${fr(ptsPos/tot*20,1)} / 20)` : "") : "";
-  const blankTxt = !blank ? "" : sim ? ` ${blank} question${blank>1?"s":""} sans réponse : 0 point chacune, comme à l'examen (ta progression sur ces questions ne change pas).`
-    : ` ${blank} question${blank>1?"s":""} sans réponse, pas comptée${blank>1?"s":""} : elle${blank>1?"s":""} reste${blank>1?"nt":""} comme jamais vue${blank>1?"s":""}.`;
+  const blankTxt = !blank ? "" : ` · ${blank} sans réponse${sim ? " (0 point)" : " (non comptée" + (blank > 1 ? "s" : "") + ")"}`;
   $("scoreDetail").textContent = (timeUp ? "Temps écoulé ! " : "") + (fmt === "open"
-    ? `${g} sue${g>1?"s":""}, ${part} à moitié, ${k} pas sue${k>1?"s":""} (auto-évaluation ou note de Claude).`
-    : `${g} juste${g>1?"s":""} (dont ${p} au pif)${fmt === "qcm" ? `, ${part} partielle${part>1?"s":""}` : ""}, ${k} fausse${k>1?"s":""}, ${n} « ne sais pas ».`) + blankTxt;
+    ? `${g} sue${g>1?"s":""}, ${part} à moitié, ${k} pas sue${k>1?"s":""}`
+    : `${g} juste${g>1?"s":""}${p ? ` (dont ${p} au pif)` : ""}${fmt === "qcm" && part ? `, ${part} partielle${part>1?"s":""}` : ""}, ${k} fausse${k>1?"s":""}${n ? `, ${n} « ne sais pas »` : ""}`) + blankTxt;
   $("thHead").innerHTML = fmt === "open" ? `<th>Thème</th><th class="n">Sues</th><th class="n">À moitié</th><th class="n">Pas sues</th><th class="n">Note</th>`
     : `<th>Thème</th><th class="n">Justes</th><th class="n">Au pif</th>${fmt === "qcm" ? `<th class="n">Partielles</th>` : ""}<th class="n">Fausses</th><th class="n">NSP</th><th class="n">Points</th>`;
   $("byTheme").innerHTML = Object.keys(S.THEMES).filter(t => per[t]).map(t => {
@@ -3663,7 +3662,7 @@ function renderReportLink(){
   const qi = deck[cur], id = S.id + fmt + qi;
   if (reportOpenFor === id) return; // formulaire déjà ouvert sur cette question
   reportOpenFor = null;
-  box.innerHTML = `<button class="linkbtn" type="button">Signaler une erreur sur cette question</button>`;
+  box.innerHTML = `<button class="linkbtn" type="button">Signaler une erreur</button>`;
   box.querySelector("button").onclick = () => openReport(qi, id);
 }
 function openReport(qi, id){
@@ -3748,7 +3747,7 @@ function voiceListen(){
     rec.onerror = ev => {
       const er = ev.error; if (er !== "aborted" && er !== "no-speech") voiceLastErr = er;
       if (er === "not-allowed" || er === "service-not-allowed") { micOff = true; listening = false; setVoiceNote(MIC_MSG); }
-      else if (er === "audio-capture") { micOff = true; listening = false; setVoiceNote("Aucun micro détecté : vérifie qu'un micro est branché et autorisé, puis recharge la page."); }
+      else if (er === "audio-capture") { micOff = true; listening = false; setVoiceNote("Pas de micro détecté."); }
       else if (er === "network") { voiceFails++; setVoiceNote("La reconnaissance vocale a besoin d'Internet (elle passe par les serveurs du navigateur). Vérifie ta connexion."); }
       else if (er === "no-speech") setVoiceNote("🎙 Je n'entends rien... parle un peu plus fort ou plus près du micro.");
       else if (er === "language-not-supported") { micOff = true; listening = false; setVoiceNote("Ton navigateur ne reconnaît pas le français : réponds au clavier."); }
@@ -4615,9 +4614,9 @@ function notesCol(v, seuil){ return v === null ? "" : v >= 10 ? "ok" : seuil && 
 function notesYearHtml(){
   const Y = notesYear(); if (Y.avg === null) return "";
   const msg = Y.bad.length ? `${Y.bad.map(b => "le " + b.label.split(" ·")[0].toLowerCase()).join(" et ")} sous 8 : en l'état, c'est le redoublement, quelle que soit la moyenne.`
-    : Y.avg < 10 ? "Moyenne de l'année sous 10 : il faut remonter."
-    : "Pour l'instant, tu passes : moyenne d'au moins 10 et aucun bloc sous 8.";
-  return `<div class="notes-mean"><div><b>${notesR(Y.avg)}</b><span>/20</span></div><p class="small">Moyenne de l'année, pondérée par les ECTS, sur ${Y.done} ECTS notés sur ${Y.tot}. ${msg}<br><span class="muted">Note d'une UE = moyenne simple de ses notes sur 20 (sans les coefficients des épreuves, que TOMUSS ne donne pas) ; une 2e chance remplace la pire note de l'UE si elle est meilleure. Non officiel.</span></p></div>
+    : Y.avg < 10 ? "Sous 10 : à remonter."
+    : "Pour l'instant, tu passes.";
+  return `<div class="notes-mean"><div><b>${notesR(Y.avg)}</b><span>/20</span></div><p class="small">Moyenne de l'année (${Y.done} ECTS notés sur ${Y.tot}). ${msg}<br><span class="muted" title="Moyenne simple des notes de chaque UE (TOMUSS ne donne pas les coefficients) ; une 2e chance remplace la pire note si elle est meilleure.">Estimation, non officielle.</span></p></div>
     <details class="notes-year"><summary class="small">Détail par bloc (passage : année ≥ 10 et blocs 6.1, 6.2, 4 ≥ 8)</summary>
     ${Y.blocs.map(b => `<div class="notes-bloc"><div class="notes-bloc-h"><b>${esc(b.label)}</b><span class="small muted">${b.done}/${b.tot} ECTS</span><span class="notes-pill ${notesCol(b.avg, b.seuil)}">${b.avg === null ? "-" : notesR(b.avg)}</span></div>
       ${b.ues.map(u => `<div class="notes-ects"><span>${esc(u.n)}</span><span class="small muted">${u.e} ECTS</span><span class="${notesCol(u.v === undefined ? null : u.v, false)}">${u.v === undefined ? `<span class="muted small">${u.c ? "à venir" : "printemps"}</span>` : notesR(u.v)}</span></div>`).join("")}</div>`).join("")}
@@ -5033,12 +5032,12 @@ function edtProgHtml(vis, extra, now){
     // aujourd'hui : où tu en es de chaque objectif du jour (mis à jour à chaque réponse)
     const done = same(now, d) ? edtTasks().filter(t => t.kind === "rev" && !t.p.skip).map(t => ({t: t.t, a: t.p.doneToday, g: t.p.goal, sub: t.sub})) : [];
     if (!c.length && !ex.length && !g.length && !done.length) return "";
-    return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : "pas de cours"}</span></div>
+    return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : ""}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
       ${done.length ? `<div class="edt-done">${done.map(x => `<span class="${x.a >= x.g ? "ok" : ""}" style="--ec:var(--${x.sub})">${esc(x.t.replace("Réviser ", ""))} ${x.a >= x.g ? "✓" : `${x.a}/${x.g}`}</span>`).join("")}</div>` : ""}
       ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}" data-pmin="${Math.round(o.m)}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${escHtml(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
     </div>`; }).join("")}</div>
-    <p class="small muted edt-pn">Révisions : ton objectif du jour pour chaque contrôle. Dossiers : temps estimé réparti jusqu'à la date limite. Placé hors cours et hors entraînement (lun.-ven. 18 h-minuit), sans réveil avant 10 h, coucher à 3 h au plus tard, et 9 h 30 de sommeil quand c'est possible.</p>`;
+    <p class="small muted edt-pn">Hors cours et entraînements, entre 10 h et 3 h.</p>`;
 }
 // le programme suit tes réponses : recalcul toutes les minutes tant que la page est ouverte, et au retour sur l'onglet
 setInterval(() => { if (typeof view !== "undefined" && view === "edt" && !document.hidden && !document.querySelector(".edt-why:not(.hidden)")) edtRender(); }, 60e3);
@@ -5381,7 +5380,7 @@ async function voskStart(){
     vOn = false;
     const n = e && e.name;
     setVoiceNote(n === "NotAllowedError" || n === "SecurityError" ? MIC_MSG
-      : n === "NotFoundError" ? "Aucun micro détecté : vérifie qu'un micro est branché et autorisé, puis recharge la page."
+      : n === "NotFoundError" ? "Pas de micro détecté."
       : n === "NoMedia" ? "Ton navigateur ne donne pas accès au micro sur cette page."
       : null);
     if (!(n === "NotAllowedError" || n === "SecurityError" || n === "NotFoundError" || n === "NoMedia")) {
@@ -5478,13 +5477,13 @@ function profileGate(){
     const g = document.createElement("div"); g.id = "profileGate";
     g.innerHTML = `<div class="pg-card">
       <h1 style="margin-top:0">Kinésis</h1>
-      <p class="muted small" style="margin-top:0">Connecte-toi ou crée ton profil : ta progression est enregistrée en ligne et te suit sur ton téléphone comme sur ton ordinateur.</p>
+      <p class="muted small" style="margin-top:0">Connecte-toi pour retrouver ta progression sur tous tes appareils.</p>
       <label class="small"><b>Pseudo</b> <span class="muted">(unique)</span><input id="pgName" autocomplete="username" placeholder="ex. Thomas" maxlength="30"></label>
       <p class="small muted" id="pgAvail" style="min-height:1.3em;margin:4px 0 0"></p>
       <label class="small"><b>Code</b> <span class="muted">(6 caractères ou plus)</span><input id="pgCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••"></label>
       <div class="row" style="margin-top:12px"><button class="btn primary" id="pgLogin">Se connecter</button><button class="btn" id="pgSignup">Créer le profil</button></div>
       <p class="small" id="pgMsg" style="min-height:1.4em;margin:10px 0 0"></p>
-      <button class="linkbtn" id="pgSkip" style="margin-top:6px">Continuer sans profil (progression gardée sur cet appareil seulement)</button>
+      <button class="linkbtn" id="pgSkip" style="margin-top:6px">Continuer sans profil (sur cet appareil seulement)</button>
     </div>`;
     document.body.appendChild(g);
     const name = g.querySelector("#pgName"), code = g.querySelector("#pgCode"), msg = g.querySelector("#pgMsg");

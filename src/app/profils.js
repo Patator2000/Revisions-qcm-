@@ -22,13 +22,13 @@ function profileGate(){
     const g = document.createElement("div"); g.id = "profileGate";
     g.innerHTML = `<div class="pg-card">
       <h1 style="margin-top:0">Kinésis</h1>
-      <p class="muted small" style="margin-top:0">Connecte-toi ou crée ton profil : ta progression est enregistrée en ligne et te suit sur ton téléphone comme sur ton ordinateur.</p>
+      <p class="muted small" style="margin-top:0">Connecte-toi pour retrouver ta progression sur tous tes appareils.</p>
       <label class="small"><b>Pseudo</b> <span class="muted">(unique)</span><input id="pgName" autocomplete="username" placeholder="ex. Thomas" maxlength="30"></label>
       <p class="small muted" id="pgAvail" style="min-height:1.3em;margin:4px 0 0"></p>
       <label class="small"><b>Code</b> <span class="muted">(6 caractères ou plus)</span><input id="pgCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••"></label>
       <div class="row" style="margin-top:12px"><button class="btn primary" id="pgLogin">Se connecter</button><button class="btn" id="pgSignup">Créer le profil</button></div>
       <p class="small" id="pgMsg" style="min-height:1.4em;margin:10px 0 0"></p>
-      <button class="linkbtn" id="pgSkip" style="margin-top:6px">Continuer sans profil (progression gardée sur cet appareil seulement)</button>
+      <button class="linkbtn" id="pgSkip" style="margin-top:6px">Continuer sans profil (sur cet appareil seulement)</button>
     </div>`;
     document.body.appendChild(g);
     const name = g.querySelector("#pgName"), code = g.querySelector("#pgCode"), msg = g.querySelector("#pgMsg");

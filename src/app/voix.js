@@ -119,7 +119,7 @@ async function voskStart(){
     vOn = false;
     const n = e && e.name;
     setVoiceNote(n === "NotAllowedError" || n === "SecurityError" ? MIC_MSG
-      : n === "NotFoundError" ? "Aucun micro détecté : vérifie qu'un micro est branché et autorisé, puis recharge la page."
+      : n === "NotFoundError" ? "Pas de micro détecté."
       : n === "NoMedia" ? "Ton navigateur ne donne pas accès au micro sur cette page."
       : null);
     if (!(n === "NotAllowedError" || n === "SecurityError" || n === "NotFoundError" || n === "NoMedia")) {

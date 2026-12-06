@@ -9,7 +9,7 @@ function renderReportLink(){
   const qi = deck[cur], id = S.id + fmt + qi;
   if (reportOpenFor === id) return; // formulaire déjà ouvert sur cette question
   reportOpenFor = null;
-  box.innerHTML = `<button class="linkbtn" type="button">Signaler une erreur sur cette question</button>`;
+  box.innerHTML = `<button class="linkbtn" type="button">Signaler une erreur</button>`;
   box.querySelector("button").onclick = () => openReport(qi, id);
 }
 function openReport(qi, id){
@@ -94,7 +94,7 @@ function voiceListen(){
     rec.onerror = ev => {
       const er = ev.error; if (er !== "aborted" && er !== "no-speech") voiceLastErr = er;
       if (er === "not-allowed" || er === "service-not-allowed") { micOff = true; listening = false; setVoiceNote(MIC_MSG); }
-      else if (er === "audio-capture") { micOff = true; listening = false; setVoiceNote("Aucun micro détecté : vérifie qu'un micro est branché et autorisé, puis recharge la page."); }
+      else if (er === "audio-capture") { micOff = true; listening = false; setVoiceNote("Pas de micro détecté."); }
       else if (er === "network") { voiceFails++; setVoiceNote("La reconnaissance vocale a besoin d'Internet (elle passe par les serveurs du navigateur). Vérifie ta connexion."); }
       else if (er === "no-speech") setVoiceNote("🎙 Je n'entends rien... parle un peu plus fort ou plus près du micro.");
       else if (er === "language-not-supported") { micOff = true; listening = false; setVoiceNote("Ton navigateur ne reconnaît pas le français : réponds au clavier."); }

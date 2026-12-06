@@ -383,7 +383,7 @@ function blancConfig(x, t, pref){
     const per = t && t.sim && t.sim.sec ? t.sim.sec / t.sim.n : f === "qcm" ? 60 : (x.RATE[f] || 20);
     const sec = Math.round(n * per);
     return {label: "Examen blanc" + (t ? " " + t.label : ""), fmt: f, n, sec, themes: th, p1: true,
-      txt: `les ${n} questions des QCM d'entraînement, mélangées · ${Math.round(sec / 60)} min`};
+      txt: `${n} questions des QCM d'entraînement, mélangées · ${Math.round(sec / 60)} min`};
   }
   return null;
 }
@@ -421,7 +421,7 @@ function renderSessCard(){
 function selected(){ const Q = items(); return Q.map((q,i) => i).filter(i => S.sel.has(Q[i][1]) && !qLocked(Q[i])); }
 function updCount(){
   const n = selected().length, lim = opts.count ? Math.min(n, opts.count) : n;
-  $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""}${n > lim ? ` tirées parmi ${n}` : ""} en ${fmtName(fmt).toLowerCase()}`;
+  $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""}${n > lim ? ` sur ${n}` : ""}`;
   $("start").disabled = !storeReady || lim === 0;
   const avail = [...new Set(items().map(q => q[1]))], on = avail.filter(t => S.sel.has(t)).length;
   if ($("themesSum")) $("themesSum").textContent = on === avail.length ? `tous les thèmes (${avail.length})` : `${on} sur ${avail.length} sélectionné${on > 1 ? "s" : ""}`;
@@ -430,7 +430,7 @@ function seg(id, key, cast){
   $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
     $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     opts[key] = cast(b.dataset.v);
-    if (key === "mode") $("modeHelp").textContent = opts.mode === "train" ? "Correction après chaque question, sans chronomètre" : "Chronomètre, passage direct à la question suivante, correction à la fin, comme à l'examen";
+    if (key === "mode") $("modeHelp").textContent = opts.mode === "train" ? "Correction à chaque question" : "Chronométré, correction à la fin";
     updCount();
   });
 }
@@ -816,11 +816,10 @@ function finish(timeUp){
   const tot = sim ? mxAll : mxAns;
   $("score").textContent = tot ? `${fr(pts)} / ${fr(tot)}` : "Aucune réponse";
   $("score20").textContent = tot ? `soit ${fr(Math.max(pts,0)/tot*20,1)} / 20` + (fmt === "qcm" ? ` (sans points négatifs : ${fr(ptsPos/tot*20,1)} / 20)` : "") : "";
-  const blankTxt = !blank ? "" : sim ? ` ${blank} question${blank>1?"s":""} sans réponse : 0 point chacune, comme à l'examen (ta progression sur ces questions ne change pas).`
-    : ` ${blank} question${blank>1?"s":""} sans réponse, pas comptée${blank>1?"s":""} : elle${blank>1?"s":""} reste${blank>1?"nt":""} comme jamais vue${blank>1?"s":""}.`;
+  const blankTxt = !blank ? "" : ` · ${blank} sans réponse${sim ? " (0 point)" : " (non comptée" + (blank > 1 ? "s" : "") + ")"}`;
   $("scoreDetail").textContent = (timeUp ? "Temps écoulé ! " : "") + (fmt === "open"
-    ? `${g} sue${g>1?"s":""}, ${part} à moitié, ${k} pas sue${k>1?"s":""} (auto-évaluation ou note de Claude).`
-    : `${g} juste${g>1?"s":""} (dont ${p} au pif)${fmt === "qcm" ? `, ${part} partielle${part>1?"s":""}` : ""}, ${k} fausse${k>1?"s":""}, ${n} « ne sais pas ».`) + blankTxt;
+    ? `${g} sue${g>1?"s":""}, ${part} à moitié, ${k} pas sue${k>1?"s":""}`
+    : `${g} juste${g>1?"s":""}${p ? ` (dont ${p} au pif)` : ""}${fmt === "qcm" && part ? `, ${part} partielle${part>1?"s":""}` : ""}, ${k} fausse${k>1?"s":""}${n ? `, ${n} « ne sais pas »` : ""}`) + blankTxt;
   $("thHead").innerHTML = fmt === "open" ? `<th>Thème</th><th class="n">Sues</th><th class="n">À moitié</th><th class="n">Pas sues</th><th class="n">Note</th>`
     : `<th>Thème</th><th class="n">Justes</th><th class="n">Au pif</th>${fmt === "qcm" ? `<th class="n">Partielles</th>` : ""}<th class="n">Fausses</th><th class="n">NSP</th><th class="n">Points</th>`;
   $("byTheme").innerHTML = Object.keys(S.THEMES).filter(t => per[t]).map(t => {

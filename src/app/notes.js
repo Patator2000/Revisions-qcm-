@@ -141,9 +141,9 @@ function notesCol(v, seuil){ return v === null ? "" : v >= 10 ? "ok" : seuil && 
 function notesYearHtml(){
   const Y = notesYear(); if (Y.avg === null) return "";
   const msg = Y.bad.length ? `${Y.bad.map(b => "le " + b.label.split(" ·")[0].toLowerCase()).join(" et ")} sous 8 : en l'état, c'est le redoublement, quelle que soit la moyenne.`
-    : Y.avg < 10 ? "Moyenne de l'année sous 10 : il faut remonter."
-    : "Pour l'instant, tu passes : moyenne d'au moins 10 et aucun bloc sous 8.";
-  return `<div class="notes-mean"><div><b>${notesR(Y.avg)}</b><span>/20</span></div><p class="small">Moyenne de l'année, pondérée par les ECTS, sur ${Y.done} ECTS notés sur ${Y.tot}. ${msg}<br><span class="muted">Note d'une UE = moyenne simple de ses notes sur 20 (sans les coefficients des épreuves, que TOMUSS ne donne pas) ; une 2e chance remplace la pire note de l'UE si elle est meilleure. Non officiel.</span></p></div>
+    : Y.avg < 10 ? "Sous 10 : à remonter."
+    : "Pour l'instant, tu passes.";
+  return `<div class="notes-mean"><div><b>${notesR(Y.avg)}</b><span>/20</span></div><p class="small">Moyenne de l'année (${Y.done} ECTS notés sur ${Y.tot}). ${msg}<br><span class="muted" title="Moyenne simple des notes de chaque UE (TOMUSS ne donne pas les coefficients) ; une 2e chance remplace la pire note si elle est meilleure.">Estimation, non officielle.</span></p></div>
     <details class="notes-year"><summary class="small">Détail par bloc (passage : année ≥ 10 et blocs 6.1, 6.2, 4 ≥ 8)</summary>
     ${Y.blocs.map(b => `<div class="notes-bloc"><div class="notes-bloc-h"><b>${esc(b.label)}</b><span class="small muted">${b.done}/${b.tot} ECTS</span><span class="notes-pill ${notesCol(b.avg, b.seuil)}">${b.avg === null ? "-" : notesR(b.avg)}</span></div>
       ${b.ues.map(u => `<div class="notes-ects"><span>${esc(u.n)}</span><span class="small muted">${u.e} ECTS</span><span class="${notesCol(u.v === undefined ? null : u.v, false)}">${u.v === undefined ? `<span class="muted small">${u.c ? "à venir" : "printemps"}</span>` : notesR(u.v)}</span></div>`).join("")}</div>`).join("")}
