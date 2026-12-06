@@ -270,6 +270,7 @@ function renderHome(){
 
 // ================= Matière =================
 function renderSubject(){
+  if (!fmtList(S).includes(fmt)) fmt = S.fmt = fmtList(S)[0]; // format disparu (ex. vrai/faux de physio devenus des QCM)
   $("s-title").textContent = S.name;
   $("s-lead").textContent = "";
   $("examInfo").classList.add("hidden");
@@ -389,6 +390,7 @@ function simConfig(){
   return null;
 }
 function renderSessCard(){
+  if (S.sess && !fmtList(S).includes(S.sess.fmt)) clearSession(); // série dans un format qui n'existe plus
   const s = S.sess, card = $("sessCard");
   card.classList.toggle("hidden", !s);
   if (!s) return;
@@ -488,6 +490,7 @@ $("pauseResume").onclick = () => setPaused(false);
 $("pauseQuit").onclick = () => { saveSession(); flush(S); setPaused(false); pauseTimer(); go("subject"); };
 $("sessResume").onclick = () => {
   const s = S.sess; if (!s) return; histDone = {};
+  if (!fmtList(S).includes(s.fmt)) { clearSession(); renderSubject(); return; }
   fmt = S.fmt = s.fmt;
   const idx = {}; keys().forEach((k,i) => idx[k] = i);
   const keep = s.keys.map((k,i) => idx[k] !== undefined ? i : -1).filter(i => i >= 0);
@@ -812,7 +815,7 @@ function finish(timeUp){
     else if (fmt === "qcm") body = `<ul class="small plist">${q[3].map((t,j) => `<li class="${q[4].includes(j) ? "r" : ""}${a.sel.includes(j) ? " c" : ""}">${LET[j]}. ${esc(t)}${q[4].includes(j) ? " ✓" : ""}${a.sel.includes(j) ? " (cochée)" : ""}</li>`).join("")}</ul><div class="small">${a.nsp ? "Ne sait pas." : `Points : ${fr(mcqScore(q,a.sel))}.`} <b>Bonnes réponses : ${q[4].map(j => LET[j]).join(", ")}</b>${luck[i] ? " (au pif)" : ""}</div><div class="small muted">${esc(q[5])}</div>`;
     else body = `${copieHtml(q)}<div class="small muted">Éléments attendus :</div><ul class="small kp">${q[3].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     return `<div class="err"><span class="tag">${S.THEMES[q[1]]}</span><div class="q">${esc(q[2])}</div>${qImg(q) ? `<img class="qimg" src="${qImg(q)}" alt="Schéma">` : ""}${body}<button class="btn ghost small" data-ask="${qi}">Poser une question sur ce point</button><div data-askbox="${qi}"></div></div>`;
-  }).join("") : `<div class="empty">Rien à revoir. Bravo !</div>`;
+  }).join("") : `<div class="empty">${blank === deck.length ? "Aucune question répondue dans cette série." : "Rien à revoir. Bravo !"}</div>`;
   $("errors").querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { b.remove(); renderAsk($("errors").querySelector(`[data-askbox="${b.dataset.ask}"]`), +b.dataset.ask); });
   const redo = review.map(i => deck[i]);
   $("redoErr").disabled = redo.length === 0;

@@ -20,8 +20,9 @@
       ch.sort((a, b) => a.i - b.i);
       const props = ch.map(x => g.img ? x.q[2].replace(/^Schéma\s*:\s*/, "") : x.q[2]);
       const good = ch.map((x, j) => x.q[3] === 1 ? j : -1).filter(j => j >= 0);
-      const expl = ch.map((x, j) => `${LET[j]} : ${x.q[3] === 1 ? "vrai" : "faux"}. ${x.q[4]}`);
-      if (!good.length) { props.push("Aucune des propositions ci-dessus n'est exacte"); good.push(props.length - 1); }
+      let expl = ch.map((x, j) => `${LET[j]} : ${x.q[3] === 1 ? "vrai" : "faux"}. ${x.q[4]}`);
+      // schéma avec une seule proposition, ou sans proposition juste : on ajoute « aucune n'est exacte » pour garder un vrai QCM
+      if (props.length < 2 || !good.length) { props.push("Aucune des propositions ci-dessus n'est exacte"); if (!good.length) { good.push(props.length - 1); expl.push(`${LET[props.length - 1]} : vrai.`); } else expl.push(`${LET[props.length - 1]} : faux.`); }
       const stem = (g.img ? `${lab}, schéma « ${g.img.replace(/^.*\/|\.\w+$/g, "").replace(/^c\d+_/, "").replace(/_/g, " ")} » : sont des propositions exactes` : `${lab} : sont des propositions exactes`) + (k > 1 ? ` (série ${ci + 1})` : "") + " :";
       const row = [ch[0].q[0], g.th, stem, props, good, expl.join(" ")];
       if (g.img) row.push(g.img);

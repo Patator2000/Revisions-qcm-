@@ -451,7 +451,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .notes-bloc-h{display:flex;gap:10px;align-items:baseline;margin-bottom:2px}.notes-bloc-h .notes-pill{margin-left:auto}
 .notes-ects{display:grid;grid-template-columns:1fr 60px 80px;gap:8px;white-space:nowrap;padding:2px 0 2px 10px;font-size:.92em}.notes-ects>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .notes-pill{font-weight:700;padding:1px 9px;border-radius:999px;background:var(--surface2);font-variant-numeric:tabular-nums}
-.notes-pill.ok,.notes-ects .ok{color:var(--notes)}.notes-pill.mid,.notes-ects .mid{color:#c77700}.notes-pill.ko,.notes-ects .ko{color:#d6336c}
+.notes-pill.ok,.notes-ects .ok,.notes-avg.ok{color:var(--notes)}.notes-pill.mid,.notes-ects .mid,.notes-avg.mid{color:#c77700}.notes-pill.ko,.notes-ects .ko,.notes-avg.ko{color:#d6336c}
 .notes-mean b{font-size:1.9em;color:var(--notes);font-variant-numeric:tabular-nums}.notes-mean p{margin:0}
 .notes-row{display:flex;gap:8px}.notes-row input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}
 .notes-set{margin-top:12px}
@@ -1994,8 +1994,9 @@ PHYSIO_MCQ.push(
       ch.sort((a, b) => a.i - b.i);
       const props = ch.map(x => g.img ? x.q[2].replace(/^Schéma\s*:\s*/, "") : x.q[2]);
       const good = ch.map((x, j) => x.q[3] === 1 ? j : -1).filter(j => j >= 0);
-      const expl = ch.map((x, j) => `${LET[j]} : ${x.q[3] === 1 ? "vrai" : "faux"}. ${x.q[4]}`);
-      if (!good.length) { props.push("Aucune des propositions ci-dessus n'est exacte"); good.push(props.length - 1); }
+      let expl = ch.map((x, j) => `${LET[j]} : ${x.q[3] === 1 ? "vrai" : "faux"}. ${x.q[4]}`);
+      // schéma avec une seule proposition, ou sans proposition juste : on ajoute « aucune n'est exacte » pour garder un vrai QCM
+      if (props.length < 2 || !good.length) { props.push("Aucune des propositions ci-dessus n'est exacte"); if (!good.length) { good.push(props.length - 1); expl.push(`${LET[props.length - 1]} : vrai.`); } else expl.push(`${LET[props.length - 1]} : faux.`); }
       const stem = (g.img ? `${lab}, schéma « ${g.img.replace(/^.*\/|\.\w+$/g, "").replace(/^c\d+_/, "").replace(/_/g, " ")} » : sont des propositions exactes` : `${lab} : sont des propositions exactes`) + (k > 1 ? ` (série ${ci + 1})` : "") + " :";
       const row = [ch[0].q[0], g.th, stem, props, good, expl.join(" ")];
       if (g.img) row.push(g.img);
@@ -3053,6 +3054,7 @@ function renderHome(){
 
 // ================= Matière =================
 function renderSubject(){
+  if (!fmtList(S).includes(fmt)) fmt = S.fmt = fmtList(S)[0]; // format disparu (ex. vrai/faux de physio devenus des QCM)
   $("s-title").textContent = S.name;
   $("s-lead").textContent = "";
   $("examInfo").classList.add("hidden");
@@ -3172,6 +3174,7 @@ function simConfig(){
   return null;
 }
 function renderSessCard(){
+  if (S.sess && !fmtList(S).includes(S.sess.fmt)) clearSession(); // série dans un format qui n'existe plus
   const s = S.sess, card = $("sessCard");
   card.classList.toggle("hidden", !s);
   if (!s) return;
@@ -3271,6 +3274,7 @@ $("pauseResume").onclick = () => setPaused(false);
 $("pauseQuit").onclick = () => { saveSession(); flush(S); setPaused(false); pauseTimer(); go("subject"); };
 $("sessResume").onclick = () => {
   const s = S.sess; if (!s) return; histDone = {};
+  if (!fmtList(S).includes(s.fmt)) { clearSession(); renderSubject(); return; }
   fmt = S.fmt = s.fmt;
   const idx = {}; keys().forEach((k,i) => idx[k] = i);
   const keep = s.keys.map((k,i) => idx[k] !== undefined ? i : -1).filter(i => i >= 0);
@@ -3595,7 +3599,7 @@ function finish(timeUp){
     else if (fmt === "qcm") body = `<ul class="small plist">${q[3].map((t,j) => `<li class="${q[4].includes(j) ? "r" : ""}${a.sel.includes(j) ? " c" : ""}">${LET[j]}. ${esc(t)}${q[4].includes(j) ? " ✓" : ""}${a.sel.includes(j) ? " (cochée)" : ""}</li>`).join("")}</ul><div class="small">${a.nsp ? "Ne sait pas." : `Points : ${fr(mcqScore(q,a.sel))}.`} <b>Bonnes réponses : ${q[4].map(j => LET[j]).join(", ")}</b>${luck[i] ? " (au pif)" : ""}</div><div class="small muted">${esc(q[5])}</div>`;
     else body = `${copieHtml(q)}<div class="small muted">Éléments attendus :</div><ul class="small kp">${q[3].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     return `<div class="err"><span class="tag">${S.THEMES[q[1]]}</span><div class="q">${esc(q[2])}</div>${qImg(q) ? `<img class="qimg" src="${qImg(q)}" alt="Schéma">` : ""}${body}<button class="btn ghost small" data-ask="${qi}">Poser une question sur ce point</button><div data-askbox="${qi}"></div></div>`;
-  }).join("") : `<div class="empty">Rien à revoir. Bravo !</div>`;
+  }).join("") : `<div class="empty">${blank === deck.length ? "Aucune question répondue dans cette série." : "Rien à revoir. Bravo !"}</div>`;
   $("errors").querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { b.remove(); renderAsk($("errors").querySelector(`[data-askbox="${b.dataset.ask}"]`), +b.dataset.ask); });
   const redo = review.map(i => deck[i]);
   $("redoErr").disabled = redo.length === 0;
@@ -4073,7 +4077,8 @@ function dashTips(root){
 
 // ================= Plan de révision =================
 // Pour chaque examen daté à venir : ce qu'il reste à maîtriser, réparti sur les jours qui restent (la veille est gardée pour une simulation).
-// Une question est maîtrisée au niveau 4 et une erreur la remet à 0 : il faut 4 - niveau bonnes réponses d'affilée.
+// Une question est maîtrisée au niveau 4 et une erreur la remet à 0 : il faut 4 - niveau bonnes réponses d'affilée
+// (une question jamais vue part du niveau 1 : sa 1re bonne réponse la met au niveau 2, il en faut donc 3).
 // Avec un taux de réussite p, le nombre moyen de réponses pour k succès d'affilée vaut (1/p^k - 1) / (1 - p).
 // p = ton vrai taux de réussite dans la matière sur les 14 derniers jours (80 % tant qu'il y a moins de 20 réponses).
 function planRate(x){
@@ -4140,7 +4145,7 @@ function planData(){
         if (!th.has(q[1]) || qLocked(q)) return;
         total++; const l = levelK(x, x.K[f][i]); if (l === null) unseen++;
         if (SEEN ? l === null : !(l !== null && l >= 4)) perF[f] = (perF[f] || 0) + 1;
-        if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l || 0), R.p));
+        if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l === null ? 1 : l), R.p)); // jamais vue : la 1re bonne réponse la met déjà au niveau 2
       });
       if (!total) continue;
       if (t.note) { // objectif en note sur 20 (CCI de lutte) plutôt qu'en pourcentage de maîtrise
@@ -4284,7 +4289,7 @@ function renderPlan(){
   box.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { const o = offs[+b.dataset.back]; tOffSet(o.x, o.t.id, false); renderView(); });
   box.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { try { localStorage.setItem(planGoalKey(), b.dataset.goal); } catch(e) {} renderPlan(); });
   // « Réviser » lance tout de suite une série : entraînement, le nombre de réponses qu'il reste pour l'objectif du jour,
-  // tirage au hasard, sans priorité, réponse à l'oral (sauf questions ouvertes)
+  // tirage par priorité (questions pas vues depuis 24 h d'abord), réponse à l'oral (sauf questions ouvertes)
   box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planLaunch(P[+b.dataset.plan]));
 }
 // Lance la série du jour d'un objectif (bouton Réviser, et blocs du programme dans « Cours »)
@@ -4444,12 +4449,15 @@ const NOTES = {list: null, seen: 0, has: null, busy: false, err: "", at: 0};
 function notesNorm(c){ return String(c || "").replace(/\s*\/\s*\d+\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
 // doublons restants : même UE, même note, et soit un nom de colonne qui prolonge l'autre (« cci » et « ccilutte »),
 // soit une note importée à la main sans date (« CCI théorique ») qui double une note datée du flux (« CCI 1 THEORIE ») : on garde la datée
+// mots significatifs d'un nom d'épreuve (« CCI 1 THEORIE » et « CCI théorique » partagent « theor »)
+function notesStems(c){ return new Set(String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4).map(w => w.slice(0, 5))); }
+function notesStemOverlap(a, b){ const A = notesStems(a); return [...notesStems(b)].some(w => A.has(w)); }
 function notesDedup(list){
   const out = [];
   for (const n of [...list].sort((a, b) => (b.date || 0) - (a.date || 0))) {
     const c = notesNorm(n.col), v = String(n.val).replace(",", ".").replace(/\s+/g, "");
     if (out.some(o => o.sem === n.sem && (o.ue === n.ue || !/^UE-/.test(o.ue) || !/^UE-/.test(n.ue)) && String(o.val).replace(",", ".").replace(/\s+/g, "") === v
-      && ((!n.date && o.date) || notesNorm(o.col) === c || (c && notesNorm(o.col).startsWith(c)) || (notesNorm(o.col) && c.startsWith(notesNorm(o.col)))))) continue;
+      && ((!n.date && o.date && notesStemOverlap(o.col, n.col)) || notesNorm(o.col) === c || (c && notesNorm(o.col).startsWith(c)) || (notesNorm(o.col) && c.startsWith(notesNorm(o.col)))))) continue;
     out.push(n);
   }
   return out;
@@ -4592,9 +4600,9 @@ function notesRender(){
     <button class="mail-ico${NOTES.busy ? " spin" : ""}" id="notesRefresh" title="Actualiser" aria-label="Actualiser"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>`;
   const body = !NOTES.list.length ? `<p class="muted">${NOTES.busy ? "Chargement…" : "Aucune note publiée pour l'instant."}</p>`
     : notesYearHtml()
-      + groups.map(g => `<div class="notes-ue"><div class="notes-ue-h"><b>${esc(g.nom)}</b><span class="small muted">${esc(g.ue.replace(/^UE-/, ""))}</span>${g.avg !== null ? `<span class="notes-avg">${notesR(g.avg)}</span>` : ""}</div>
+      + groups.map(g => `<div class="notes-ue"><div class="notes-ue-h"><b>${esc(g.nom)}</b><span class="small muted">${esc(g.ue.replace(/^UE-/, ""))}</span>${g.avg !== null ? `<span class="notes-avg ${notesCol(g.avg, false)}">${notesR(g.avg)}</span>` : ""}</div>
       ${g.list.slice().sort((a, b) => a.col.localeCompare(b.col, "fr", {numeric: true})).map(n => { const v = notesVal(n.val), det = v && v.b !== 20 && g.list.some(m => (notesVal(m.val) || {}).b === 20);
-        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof)].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join("")}</div>`).join("");
+        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof || "")].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join("")}</div>`).join("");
   box.innerHTML = head + body + `<details class="notes-set"><summary class="small muted">Changer le lien TOMUSS</summary>${link}</details>`;
   $("notesRefresh").onclick = () => notesFetch(true);
   bindNotesLink();
@@ -4709,10 +4717,18 @@ function edtExams(){
   const at = (date, txt) => { const d = new Date(date + "T00:00:00"), m = String(txt || "").match(/(\d{1,2})\s*h\s*(\d{2})?/);
     return {day: d, s: m ? new Date(date + "T" + m[1].padStart(2, "0") + ":" + (m[2] || "00") + ":00").getTime() : null}; };
   const out = [];
-  Object.values(SUBJECTS).forEach(x => (x.TARGETS || []).forEach(t => { if (!t.date) return;
+  Object.values(SUBJECTS).forEach(x => (x.TARGETS || []).forEach(t => { // contrôles retirés à la main ou matière désactivée : pas affichés
+    if (!t.date || (typeof tOff === "function" && tOff(x, t)) || (typeof modOn === "function" && !modOn(x.id))) return;
     out.push({...at(t.date, t.where), t: `${t.label} ${x.name.toLowerCase()}`, sub: x.id, week: !!t.week, where: (t.where || "").replace(/^[^,]*\d\s*h[^,]*,?\s*/, ""), kind: "exam"}); }));
   (typeof RENDUS !== "undefined" ? RENDUS : []).forEach(r => out.push({...at(r.date), t: r.label, h: r.h, kind: "rendu"}));
   return out;
+}
+// Cours qui se chevauchent (ou contrôle posé sur un cours) : côte à côte plutôt que l'un sur l'autre
+function edtLanes(list){
+  const L = list.map(e => ({...e})).sort((a, b) => a.s - b.s); let grp = [], end = 0;
+  const close = () => { const lanes = []; grp.forEach(e => { let i = lanes.findIndex(t => t <= e.s); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = e.e; e.li = i; }); grp.forEach(e => e.ln = lanes.length); grp = []; };
+  L.forEach(e => { if (grp.length && e.s >= end) close(); grp.push(e); end = Math.max(grp.length > 1 ? end : 0, e.e); });
+  close(); return L;
 }
 function edtMonday(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 
@@ -4733,10 +4749,12 @@ function edtTasks(){
     const q = m => Math.min(180, Math.max(0, Math.round(m / 15) * 15)); // au quart d'heure, 3 h max par jour et par matière
     const perDay = q((p.next || p.goal) * sec / 60), today = p.skip ? 0 : q((p.goal - p.doneToday) * sec / 60);
     if (perDay < 10) return;
-    // deux contrôles de la même matière (CCI 2 et 2e chance) : un seul bloc, calé sur le plus proche
+    // plusieurs contrôles de la même matière (CCI 2 puis 2e chance) : une seule tâche, qui suit le contrôle le plus proche,
+    // puis le suivant une fois le premier passé (les jours entre les deux préparent le second)
+    const seg = {p, end, why: `${p.t.label} ${p.x.name.toLowerCase()}`, min: d => d === 0 ? today : perDay};
     const o = T.find(x => x.kind === "rev" && x.sub === p.x.id);
-    if (o) { if (end < o.end) Object.assign(o, {p, end, why: `${p.t.label} ${p.x.name.toLowerCase()}`, min: d => d === 0 ? today : perDay}); return; }
-    T.push({kind: "rev", p, t: "Réviser " + p.x.name.toLowerCase(), sub: p.x.id, end, min: d => d === 0 ? today : perDay, why: `${p.t.label} ${p.x.name.toLowerCase()}`});
+    if (o) { o.segs.push(seg); o.segs.sort((a, b) => a.end - b.end); Object.assign(o, o.segs[0]); return; }
+    T.push({kind: "rev", t: "Réviser " + p.x.name.toLowerCase(), sub: p.x.id, segs: [seg], ...seg});
   });
   (typeof RENDUS !== "undefined" ? RENDUS : []).forEach(r => {
     const end = new Date(r.date + "T" + (String(r.h || "").match(/\d+/) || ["20"])[0].padStart(2, "0") + ":00:00").getTime();
@@ -4796,14 +4814,16 @@ function edtProgram(days, busy){
     const awayD = OFF.away.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0));
     // blocs déplacés à la main : on oublie ceux déjà passés (le travail fait compte déjà dans tes réponses du jour)
     // et ceux d'une matière dont l'objectif du jour est atteint
+    // tâche du jour : pour une matière à plusieurs contrôles, celui qui n'est pas encore passé ce jour-là
+    const TD = T.map(t => { if (!t.segs) return t; const g = t.segs.find(z => z.end > at(d, 5, 0)); return g ? {...t, ...g} : null; }).filter(Boolean);
     const pinD = OFF.pins.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0) && x.e > now && !OFF.skip.has(d.toDateString() + "|" + x.t)
-      && T.some(t => t.t === x.t && t.min(di) > 0));
+      && TD.some(t => t.t === x.t && t.min(di) > 0));
     busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e})), pinD).forEach(e => {
       const a0 = e.s - 15 * 6e4, b0 = e.e + 15 * 6e4;
       free = free.flatMap(([a, b]) => b <= a0 || a >= b0 ? [[a, b]] : [[a, a0], [b0, b]].filter(([x, y]) => y - x >= 30 * 6e4));
     });
-    const blocks = pinD.map(x => ({s: x.s, e: x.e, t: x.t, sug: T.find(t => t.t === x.t), day: d, u: "sug|" + x.t + "|" + x.s, pin: x.id}));
-    T.forEach(task => {
+    const blocks = pinD.map(x => ({s: x.s, e: x.e, t: x.t, sug: TD.find(t => t.t === x.t), day: d, u: "sug|" + x.t + "|" + x.s, pin: x.id}));
+    TD.forEach(task => {
       if (OFF.skip.has(d.toDateString() + "|" + task.t)) return;
       let left = Math.round(task.min(di) / 15) * 15 - awayD.concat(pinD).filter(x => x.t === task.t).reduce((m, x) => m + (x.e - x.s) / 6e4, 0); const dayEnd = at(d, 27, 0);
       for (let k = 0; k < free.length && left >= 15; k++) {
@@ -4873,8 +4893,8 @@ function edtRender(){
     <div class="edt-hours" style="height:${(H1 - H0) * PX}px">${hours}</div>
     ${shown.map(d => `<div class="edt-col" style="height:${(H1 - H0) * PX}px">${[...Array(H1 - H0)].map((_, i) => `<i style="top:${i * PX}px"></i>`).join("")}${nowLine(d)}
       ${train.filter(t => t.day === d).map(t => `<div class="edt-train" style="top:${topD(t.s, d)}px;height:${topD(t.e, d) - topD(t.s, d) - 2}px"><span>Entraînement</span></div>`).join("")}
-      ${evs.filter(e => inDay(e, d)).map(e => { const x = e.exam || badge.get(edtId(e));
-        return `<button class="edt-ev${e.e <= now ? " past" : ""}${x ? " exam" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${topD(e.s, d)}px;height:${Math.max(20, topD(e.e, d) - topD(e.s, d) - 2)}px;--ec:${e.exam ? `var(--${e.exam.sub})` : edtColor(e.t)}">
+      ${edtLanes(evs.filter(e => inDay(e, d))).map(e => { const x = e.exam || badge.get(edtId(e));
+        return `<button class="edt-ev${e.e <= now ? " past" : ""}${x ? " exam" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${topD(e.s, d)}px;height:${Math.max(20, topD(e.e, d) - topD(e.s, d) - 2)}px;${e.ln > 1 ? `left:calc(${e.li * 100 / e.ln}% + 2px);right:auto;width:calc(${100 / e.ln}% - 4px);` : ""}--ec:${e.exam ? `var(--${e.exam.sub})` : edtColor(e.t)}">
         ${x ? `<em>${esc(x.t)}</em>` : ""}${e.exam ? "" : `<b>${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}</b>`}<span>${edtH(x && x.s ? x.s : e.s)} · ${esc(edtRoom(e.l) || "salle à venir")}</span></button>`; }).join("")}
       ${(prog.get(d.toDateString()) || []).map(g => `<button class="edt-ev sug drag${g.pin ? " pinned" : ""}${g.e - g.s < 60 * 6e4 ? " sm" : ""}${g.e <= now ? " past" : ""}${EDT_UI.sel === g.u ? " sel" : ""}" data-eid="${esc(g.u)}" style="top:${topD(g.s, d)}px;height:${Math.max(20, topD(g.e, d) - topD(g.s, d) - 2)}px;--ec:${edtSugColor(g)}"><b>${esc(g.t)}</b><span>${edtH(g.s)} · ${edtDur((g.e - g.s) / 6e4)}</span></button>`).join("")}</div>`).join("")}
   </div>`;

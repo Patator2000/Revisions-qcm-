@@ -11,12 +11,15 @@ const NOTES = {list: null, seen: 0, has: null, busy: false, err: "", at: 0};
 function notesNorm(c){ return String(c || "").replace(/\s*\/\s*\d+\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
 // doublons restants : même UE, même note, et soit un nom de colonne qui prolonge l'autre (« cci » et « ccilutte »),
 // soit une note importée à la main sans date (« CCI théorique ») qui double une note datée du flux (« CCI 1 THEORIE ») : on garde la datée
+// mots significatifs d'un nom d'épreuve (« CCI 1 THEORIE » et « CCI théorique » partagent « theor »)
+function notesStems(c){ return new Set(String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4).map(w => w.slice(0, 5))); }
+function notesStemOverlap(a, b){ const A = notesStems(a); return [...notesStems(b)].some(w => A.has(w)); }
 function notesDedup(list){
   const out = [];
   for (const n of [...list].sort((a, b) => (b.date || 0) - (a.date || 0))) {
     const c = notesNorm(n.col), v = String(n.val).replace(",", ".").replace(/\s+/g, "");
     if (out.some(o => o.sem === n.sem && (o.ue === n.ue || !/^UE-/.test(o.ue) || !/^UE-/.test(n.ue)) && String(o.val).replace(",", ".").replace(/\s+/g, "") === v
-      && ((!n.date && o.date) || notesNorm(o.col) === c || (c && notesNorm(o.col).startsWith(c)) || (notesNorm(o.col) && c.startsWith(notesNorm(o.col)))))) continue;
+      && ((!n.date && o.date && notesStemOverlap(o.col, n.col)) || notesNorm(o.col) === c || (c && notesNorm(o.col).startsWith(c)) || (notesNorm(o.col) && c.startsWith(notesNorm(o.col)))))) continue;
     out.push(n);
   }
   return out;
@@ -159,9 +162,9 @@ function notesRender(){
     <button class="mail-ico${NOTES.busy ? " spin" : ""}" id="notesRefresh" title="Actualiser" aria-label="Actualiser"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>`;
   const body = !NOTES.list.length ? `<p class="muted">${NOTES.busy ? "Chargement…" : "Aucune note publiée pour l'instant."}</p>`
     : notesYearHtml()
-      + groups.map(g => `<div class="notes-ue"><div class="notes-ue-h"><b>${esc(g.nom)}</b><span class="small muted">${esc(g.ue.replace(/^UE-/, ""))}</span>${g.avg !== null ? `<span class="notes-avg">${notesR(g.avg)}</span>` : ""}</div>
+      + groups.map(g => `<div class="notes-ue"><div class="notes-ue-h"><b>${esc(g.nom)}</b><span class="small muted">${esc(g.ue.replace(/^UE-/, ""))}</span>${g.avg !== null ? `<span class="notes-avg ${notesCol(g.avg, false)}">${notesR(g.avg)}</span>` : ""}</div>
       ${g.list.slice().sort((a, b) => a.col.localeCompare(b.col, "fr", {numeric: true})).map(n => { const v = notesVal(n.val), det = v && v.b !== 20 && g.list.some(m => (notesVal(m.val) || {}).b === 20);
-        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof)].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join("")}</div>`).join("");
+        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof || "")].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join("")}</div>`).join("");
   box.innerHTML = head + body + `<details class="notes-set"><summary class="small muted">Changer le lien TOMUSS</summary>${link}</details>`;
   $("notesRefresh").onclick = () => notesFetch(true);
   bindNotesLink();

@@ -266,7 +266,8 @@ function dashTips(root){
 
 // ================= Plan de révision =================
 // Pour chaque examen daté à venir : ce qu'il reste à maîtriser, réparti sur les jours qui restent (la veille est gardée pour une simulation).
-// Une question est maîtrisée au niveau 4 et une erreur la remet à 0 : il faut 4 - niveau bonnes réponses d'affilée.
+// Une question est maîtrisée au niveau 4 et une erreur la remet à 0 : il faut 4 - niveau bonnes réponses d'affilée
+// (une question jamais vue part du niveau 1 : sa 1re bonne réponse la met au niveau 2, il en faut donc 3).
 // Avec un taux de réussite p, le nombre moyen de réponses pour k succès d'affilée vaut (1/p^k - 1) / (1 - p).
 // p = ton vrai taux de réussite dans la matière sur les 14 derniers jours (80 % tant qu'il y a moins de 20 réponses).
 function planRate(x){
@@ -333,7 +334,7 @@ function planData(){
         if (!th.has(q[1]) || qLocked(q)) return;
         total++; const l = levelK(x, x.K[f][i]); if (l === null) unseen++;
         if (SEEN ? l === null : !(l !== null && l >= 4)) perF[f] = (perF[f] || 0) + 1;
-        if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l || 0), R.p));
+        if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l === null ? 1 : l), R.p)); // jamais vue : la 1re bonne réponse la met déjà au niveau 2
       });
       if (!total) continue;
       if (t.note) { // objectif en note sur 20 (CCI de lutte) plutôt qu'en pourcentage de maîtrise
@@ -477,7 +478,7 @@ function renderPlan(){
   box.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { const o = offs[+b.dataset.back]; tOffSet(o.x, o.t.id, false); renderView(); });
   box.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { try { localStorage.setItem(planGoalKey(), b.dataset.goal); } catch(e) {} renderPlan(); });
   // « Réviser » lance tout de suite une série : entraînement, le nombre de réponses qu'il reste pour l'objectif du jour,
-  // tirage au hasard, sans priorité, réponse à l'oral (sauf questions ouvertes)
+  // tirage par priorité (questions pas vues depuis 24 h d'abord), réponse à l'oral (sauf questions ouvertes)
   box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planLaunch(P[+b.dataset.plan]));
 }
 // Lance la série du jour d'un objectif (bouton Réviser, et blocs du programme dans « Cours »)
