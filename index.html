@@ -677,7 +677,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 <section id="v-result" class="hidden">
   <h1>Bilan</h1>
   <div class="card"><div class="score"><span class="big" id="score"></span><span class="muted" id="score20"></span></div><div class="muted small" id="scoreDetail"></div></div>
-  <div class="row" style="margin-bottom:14px"><button class="btn primary" id="redoErr">Refaire ce qui est à revoir</button><button class="btn" id="again">Nouvelle série</button></div>
+  <div class="row" style="margin-bottom:14px"><button class="btn primary" id="redoErr">Refaire ce qui est à revoir</button><button class="btn primary hidden" id="blancNext"></button><button class="btn" id="again">Nouvelle série</button></div>
   <div class="card"><h2>Par thème</h2>
     <table><thead><tr id="thHead"></tr></thead><tbody id="byTheme"></tbody></table></div>
   <div class="card"><h2>À revoir</h2><div id="errors"></div></div>
@@ -3174,12 +3174,19 @@ function blancConfig(x, t, pref){
     const n = x.F[f].filter(q => q[0] === "P1" && th.includes(q[1]) && !qLocked(q)).length;
     if (!n) continue;
     const per = t && t.sim && t.sim.sec ? t.sim.sec / t.sim.n : f === "qcm" ? 60 : (x.RATE[f] || 20);
-    const sec = Math.round(n * per);
-    return {label: "Examen blanc" + (t ? " " + t.label : ""), fmt: f, n, sec, themes: th, p1: true,
-      txt: `${n} questions des QCM d'entraînement, mélangées · ${Math.round(sec / 60)} min`};
+    // en parties d'environ 40 questions (la taille du vrai contrôle s'il est connue), corrigées une par une
+    const size = t && t.sim && t.sim.n ? t.sim.n : 40, parts = Math.max(1, Math.round(n / size)), pn = Math.ceil(n / parts);
+    const k = blancNext(x, t, n, parts), sec = Math.round(pn * per), lab = "Examen blanc" + (t ? " " + t.label : "");
+    return {label: parts > 1 ? `${lab} · partie ${k + 1}/${parts}` : lab, fmt: f, n, sec, themes: th, p1: true, parts, pn, k, tid: t ? t.id : "",
+      txt: parts > 1 ? `${n} questions des QCM d'entraînement en ${parts} parties de ${pn}, chacune corrigée · ${Math.round(sec / 60)} min par partie`
+        : `${n} questions des QCM d'entraînement, mélangées · ${Math.round(sec / 60)} min`};
   }
   return null;
 }
+// ordre mélangé gardé d'une partie à l'autre (pas de question en double entre les parties), remélangé après la dernière
+function blancKey(x, tid){ return "kinesis-blanc-" + x.id + "-" + (tid || "libre") + "-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"); }
+function blancGet(x, tid){ try { return JSON.parse(localStorage.getItem(blancKey(x, tid))); } catch(e) { return null; } }
+function blancNext(x, t, n, parts){ const st = blancGet(x, t ? t.id : ""); return st && st.n === n && st.parts === parts && st.next < parts ? st.next : 0; }
 // examen blanc lancé depuis un objectif (à l'approche du contrôle)
 function blancLaunch(x, t){
   S = x; S.target = t.id; fmt = S.fmt = (blancConfig(x, t) || {}).fmt || fmt; go("subject"); $("simStart").click();
@@ -3265,8 +3272,16 @@ $("simStart").onclick = () => {
   // une simulation qui porte sur des cours Kinésis+ non accessibles : on propose Kinésis+ plutôt qu'un examen tronqué
   if (inT.some(i => qLocked(S.F[fmt][i]))) { if (typeof premiumOffer === "function") premiumOffer("contenu"); return; }
   const pool = inT;
-  const list = shuffle(pool).slice(0, cfg.n);
-  sim = {label: cfg.label};
+  let list = shuffle(pool).slice(0, cfg.n);
+  if (cfg.p1 && cfg.parts > 1) {
+    const ks = keys(), byK = new Map(pool.map(i => [ks[i], i]));
+    let st = blancGet(S, cfg.tid);
+    if (!st || st.n !== cfg.n || st.parts !== cfg.parts || st.next >= cfg.parts || !st.order.every(k => byK.has(k)))
+      st = {n: cfg.n, parts: cfg.parts, next: 0, order: shuffle(pool.slice()).map(i => ks[i])};
+    try { localStorage.setItem(blancKey(S, cfg.tid), JSON.stringify(st)); } catch(e) {}
+    list = st.order.slice(cfg.k * cfg.pn, (cfg.k + 1) * cfg.pn).map(k => byK.get(k));
+  }
+  sim = {label: cfg.label, blanc: cfg.p1 && cfg.parts > 1 ? {tid: cfg.tid, k: cfg.k, parts: cfg.parts} : null};
   start(list, cfg.sec);
 };
 // ---- chronomètre (mode examen et simulations uniquement)
@@ -3286,7 +3301,7 @@ function stopTimer(){ if (T && T.iv) clearInterval(T.iv); T = null; }
 function saveSession(){
   if (!S || !deck.length || view !== "quiz") return;
   if (T && T.iv) T.left = Math.max(0, Math.round((T.end - Date.now())/1000));
-  S.sess = {fmt, keys: deck.map(qi => keys()[qi]), answers, luck, base, cur, mode: opts.mode, label: sim ? sim.label : null, left: T ? T.left : null, at: Date.now()};
+  S.sess = {fmt, keys: deck.map(qi => keys()[qi]), answers, luck, base, cur, mode: opts.mode, label: sim ? sim.label : null, blanc: sim && sim.blanc || null, left: T ? T.left : null, at: Date.now()};
   scheduleSave(S);
 }
 function clearSession(){ if (S && S.sess) { S.sess = null; scheduleSave(S); } }
@@ -3310,7 +3325,7 @@ $("sessResume").onclick = () => {
   if (!keep.length) { clearSession(); renderSubject(); return; }
   if (keep.some(i => qLocked(items()[idx[s.keys[i]]]))) { if (typeof premiumOffer === "function") premiumOffer("contenu"); return; } // série avec des questions Kinésis+ non accessibles
   opts.mode = s.mode || opts.mode;
-  sim = s.label ? {label: s.label} : null;
+  sim = s.label ? {label: s.label, blanc: s.blanc || null} : null;
   deck = keep.map(i => idx[s.keys[i]]); answers = keep.map(i => s.answers[i]); luck = keep.map(i => !!s.luck[i]); base = keep.map(i => s.base[i]);
   cur = Math.min(s.cur || 0, deck.length - 1);
   T = null; if (s.left != null) startTimer(s.left);
@@ -3632,6 +3647,11 @@ function finish(timeUp){
   const redo = review.map(i => deck[i]);
   $("redoErr").disabled = redo.length === 0;
   $("redoErr").onclick = () => { sim = null; start(shuffle(redo.slice()), (fmt !== "open" && opts.mode === "exam") ? redo.length * S.RATE[fmt] : null); };
+  // examen blanc en parties : la partie est faite, on passe à la suivante (ou on remélange après la dernière)
+  const bl = sim && sim.blanc, nb = $("blancNext");
+  if (bl) { const st = blancGet(S, bl.tid); if (st && st.next === bl.k) { st.next = bl.k + 1; try { localStorage.setItem(blancKey(S, bl.tid), JSON.stringify(st)); } catch(e) {} } }
+  nb.classList.toggle("hidden", !(bl && bl.k + 1 < bl.parts));
+  if (bl && bl.k + 1 < bl.parts) { nb.textContent = `Partie ${bl.k + 2}/${bl.parts}`; nb.onclick = () => { const t = S.TARGETS.find(x => x.id === bl.tid); S.target = bl.tid || null; sim = null; go("subject"); $("simStart").click(); }; }
   flush(S); go("result");
 }
 $("luckBtn").onclick = toggleLuck;
