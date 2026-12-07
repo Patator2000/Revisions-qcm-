@@ -137,6 +137,16 @@ function notesYear(){
   const bad = blocs.filter(b => b.seuil && b.avg !== null && b.avg < 8);
   return {blocs, avg: avgY, done: ye, tot, ok: avgY !== null && avgY >= 10 && !bad.length, bad};
 }
+// Statistiques de la promo lues sur la page TOMUSS (rang, moyenne, médiane), importées à la main : le flux RSS ne les donne pas
+function notesStatHtml(n){
+  const t = n.st; if (!t) return "";
+  const f = x => String(Math.round(x * 100) / 100).replace(".", ","), b = (notesVal(n.val) || {}).b || 20, sur = b === 20 ? "" : "/" + b;
+  const bits = [];
+  if (t.m !== null && t.m !== undefined) bits.push(`moy. ${f(t.m)}${sur}`);
+  if (t.med !== null && t.med !== undefined) bits.push(`méd. ${f(t.med)}${sur}`);
+  if (t.r) bits.push(`${t.r[0]}${t.r[0] === 1 ? "er" : "e"} sur ${t.r[1]}` + (t.rg && t.rg[1] !== t.r[1] ? ` (${t.rg[0]}${t.rg[0] === 1 ? "er" : "e"} sur ${t.rg[1]} du groupe)` : ""));
+  return bits.length ? `<span class="small muted notes-st">${bits.join(" · ")}</span>` : "";
+}
 function notesCol(v, seuil){ return v === null ? "" : v >= 10 ? "ok" : seuil && v < 8 ? "ko" : "mid"; }
 function notesYearHtml(){
   const Y = notesYear(); if (Y.avg === null) return "";
@@ -179,7 +189,7 @@ function notesRender(){
     : notesYearHtml()
       + groups.map(g => `<div class="notes-ue"><div class="notes-ue-h"><b>${esc(g.nom)}</b><span class="small muted">${esc(g.ue.replace(/^UE-/, ""))}</span>${g.avg !== null ? `<span class="notes-avg ${notesCol(g.avg, false)}">${notesR(g.avg)}</span>` : ""}</div>
       ${(rep => g.list.slice().sort((a, b) => a.col.localeCompare(b.col, "fr", {numeric: true})).map(n => { const v = notesVal(n.val), det = v && v.b !== 20 && g.list.some(m => (notesVal(m.val) || {}).b === 20);
-        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det || rep.has(n) ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}${rep.has(n) ? ` <span class="small muted">${NOTES_2C.test(n.col) ? "moins bonne, ne compte pas" : "remplacée par la 2e chance"}</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof || "")].filter(Boolean).join(" · ")}</span>` : ""}</div>`; }).join(""))(notesReplaced(g.list))}</div>`).join("");
+        return `<div class="notes-it${nv.has(n.k) ? " new" : ""}${det || rep.has(n) ? " det" : ""}"><span class="notes-col">${esc(n.col.replace(/_+/g, " ").replace(/\s*\/\s*\d+\s*$/, "").trim())}${det ? ` <span class="small muted">détail</span>` : ""}${rep.has(n) ? ` <span class="small muted">${NOTES_2C.test(n.col) ? "moins bonne, ne compte pas" : "remplacée par la 2e chance"}</span>` : ""}</span><b class="notes-val">${esc(notesFmt(n.val))}</b>${n.date || n.prof ? `<span class="small muted">${[notesWhen(n.date), esc(n.prof || "")].filter(Boolean).join(" · ")}</span>` : ""}${notesStatHtml(n)}</div>`; }).join(""))(notesReplaced(g.list))}</div>`).join("");
   box.innerHTML = head + body + `<details class="notes-set"><summary class="small muted">Changer le lien TOMUSS</summary>${link}</details>`;
   $("notesRefresh").onclick = () => notesFetch(true);
   bindNotesLink();
