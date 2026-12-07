@@ -4651,7 +4651,24 @@ function notesYearHtml(){
     <details class="notes-year"><summary class="small">Détail par bloc (passage : année ≥ 10 et blocs 6.1, 6.2, 4 ≥ 8)</summary>
     ${Y.blocs.map(b => `<div class="notes-bloc"><div class="notes-bloc-h"><b>${esc(b.label)}</b><span class="small muted">${b.done}/${b.tot} ECTS</span><span class="notes-pill ${notesCol(b.avg, b.seuil)}">${b.avg === null ? "-" : notesR(b.avg)}</span></div>
       ${b.ues.map(u => `<div class="notes-ects"><span>${esc(u.n)}</span><span class="small muted">${u.e} ECTS</span><span class="${notesCol(u.v === undefined ? null : u.v, false)}">${u.v === undefined ? `<span class="muted small">${u.c ? "à venir" : "printemps"}</span>` : notesR(u.v)}</span></div>`).join("")}</div>`).join("")}
-    </details>`;
+    </details>${notesProjHtml(Y)}`;
+}
+// Projection de fin d'année : les ECTS déjà notés gardent leur note, les autres prennent une note hypothétique.
+// L'écart à la médiane vient des statistiques TOMUSS de chaque note (n.st.med).
+function notesProj(Y){
+  const rest = Y.tot - Y.done, sum = Y.avg * Y.done, at = x => (sum + rest * x) / Y.tot;
+  const gaps = NOTES.list.filter(n => n.st && n.st.med !== null && n.st.med !== undefined).map(n => { const v = notesVal(n.val); return v ? (v.a - n.st.med) / v.b * 20 : null; }).filter(g => g !== null);
+  const gap = gaps.length ? gaps.reduce((t, g) => t + g, 0) / gaps.length : null;
+  return {rest, at, gap, n: gaps.length, need: rest ? (10 * Y.tot - sum) / rest : null};
+}
+function notesProjHtml(Y){
+  const P = notesProj(Y); if (!P.rest) return "";
+  const sc = [10, 12, 14].map(x => `<div class="notes-ects"><span>${x} de moyenne sur le reste</span><span></span><span class="${notesCol(P.at(x), false)}">${notesR(P.at(x))}</span></div>`).join("");
+  const gap = P.gap === null ? "" : `<p class="small">Sur tes ${P.n} notes avec statistiques, tu es en moyenne ${P.gap >= 0 ? "+" : ""}${notesR(P.gap)} point${Math.abs(P.gap) >= 2 ? "s" : ""} par rapport à la médiane de la promo.</p>`;
+  const need = P.need <= 0 ? "Même avec 0 partout ailleurs, l'année resterait à 10." : `Pour finir à 10, il te faut au moins ${notesR(P.need)} de moyenne sur les ${P.rest} ECTS restants.`;
+  return `<details class="notes-year"><summary class="small">Estimation de fin d'année (${P.rest} ECTS sans note)</summary>
+    <p class="small">${need} Les blocs doivent aussi rester au-dessus de 8.</p>${sc}${gap}
+    <p class="small muted">Hypothèses, pas une prévision : les UE sans note n'ont pas encore de statistiques de promo.</p></details>`;
 }
 function notesNew(){ notesLoad(); return NOTES.list.filter(n => n.date > NOTES.seen); }
 function notesFmt(v){ const x = notesVal(v); return x ? notesR(x.a) + "/" + x.b : String(v).replace(/(\d)\.(\d)/g, "$1,$2"); }
