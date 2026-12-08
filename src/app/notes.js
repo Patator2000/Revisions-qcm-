@@ -83,7 +83,9 @@ async function notesFetch(force){
 // Moyennes indicatives, sans coefficients : moyenne simple des notes sur 20 de chaque UE
 // (les notes sur un autre total sont le détail d'une épreuve, ex. INTRO /3 + PARTIE 2 /9 + PARTIE 3 /8 = le dossier sur 20),
 // puis moyenne simple des UE
-function notesVal(v){ const m = String(v).match(/^(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/); return m ? {a: +m[1].replace(",", "."), b: +m[2].replace(",", ".")} : null; }
+// TOMUSS donne parfois la note seule, sans « /20 » (ex. la 2nde chance de natation : « 11.25 ») : sur 20 si elle ne dépasse pas 20
+function notesVal(v){ const s = String(v).trim(), m = s.match(/^(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/); if (m) return {a: +m[1].replace(",", "."), b: +m[2].replace(",", ".")};
+  const n = s.match(/^\d+(?:[.,]\d+)?$/) ? +s.replace(",", ".") : NaN; return n >= 0 && n <= 20 ? {a: n, b: 20} : null; }
 // Seconde chance (« 2e chance », « seconde chance », « rattrapage ») : elle remplace la pire note de l'UE si elle est meilleure ;
 // moins bonne, elle ne compte pas (elle ne peut qu'aider)
 const NOTES_2C = /(2[\s_]*e|2[\s_]*nde|seconde|deuxi[eè]me)[\s_-]*chance|rattrap/i;
