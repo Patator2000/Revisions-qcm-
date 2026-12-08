@@ -153,10 +153,10 @@ function edtProgOff(){
 // Réveil d'après la dernière activité sur le site : le dernier clic (ou touche) avant une pause d'au moins 4 h
 // est pris comme l'heure du coucher, et la journée commence 12 h plus tard.
 // Gardé sur l'appareil et dans la base (« last|heure » : dernière activité, « bed|heure » : coucher), pour tous les appareils.
-// Une pause ne compte comme une nuit que si elle commence le soir ou la nuit (19 h - 10 h) et qu'on revient entre 5 h et 17 h :
+// Une pause ne compte comme une nuit que si elle commence le soir ou la nuit (22 h - 10 h) et qu'on revient entre 5 h et 17 h :
 // 4 h d'absence l'après-midi puis un retour à 2 h du matin, ce n'est pas une nuit de sommeil.
 const EDT_GAP = 4 * 36e5, EDT_SLEEP = 12 * 36e5;
-const edtBedOk = t => { const h = new Date(t).getHours(); return h >= 19 || h < 10; };
+const edtBedOk = t => { const h = new Date(t).getHours(); return h >= 22 || h < 10; };
 const edtUpOk = t => { const h = new Date(t).getHours(); return h >= 5 && h < 17; };
 function edtSeenKey(){ return "kinesis-seen-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"); }
 function edtSeenGet(){
