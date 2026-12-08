@@ -4935,12 +4935,14 @@ function edtSeen(){
 // Heure de réveil d'aujourd'hui : coucher de la nuit dernière + 12 h (rien si pas de coucher connu depuis moins de 20 h)
 function edtWake(){
   const o = edtSeenGet(), now = Date.now();
+  // encore debout après minuit : la journée qui commence démarre 12 h après le dernier clic, recalculé à chaque clic
+  if (new Date(now).getHours() < 5 && o.last && now - o.last < 36e5) return o.last + EDT_SLEEP;
   return o.bed && now - o.bed < 20 * 36e5 && edtBedOk(o.bed) ? o.bed + EDT_SLEEP : null;
 }
 function edtWakeHtml(){
   const w = edtWake(), o = edtSeenGet(); if (!w || w <= Date.now()) return "";
   const h = t => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
-  return `<p class="small muted edt-wake">Dernière activité sur le site vers ${h(o.bed)} : 12 h de sommeil, le programme commence à ${h(w)}.</p>`;
+  return `<p class="small muted edt-wake">Dernière activité sur le site vers ${h(w - EDT_SLEEP)} : 12 h de sommeil, le programme commence à ${h(w)}.</p>`;
 }
 // Entraînements : par défaut du lundi au vendredi, 18 h - minuit. Modifiables dans l'emploi du temps (clic sur le bloc) :
 // « trainw|jour|début|fin » (chaque semaine ce jour-là, 0 = dimanche) ou « traind|AAAA-MM-JJ|début|fin » (ce jour-là seulement),
