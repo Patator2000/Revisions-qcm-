@@ -370,8 +370,26 @@ function planData(){
 }
 // Dossiers à rendre (pas de questions de révision) : affichés avec leur compte à rebours sous les examens
 const RENDUS = [
-  {label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 8, sub: "histoire", note: "un PDF sur Moodle, avant 12 h"},
-  {label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 12, sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc."}
+  {label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 8, sub: "histoire", note: "un PDF sur Moodle, avant 12 h",
+    consignes: [
+      "2 000 mots (± 10 %), sans compter la page de titre ni les notes de bas de page ; quelques illustrations possibles, légendées et référencées.",
+      "Plan : introduction (termes du sujet, fil conducteur, présentation des sources : mots-clés, nombre de résultats, journaux choisis), développement en 2 parties, conclusion qui résume les évolutions.",
+      "Times New Roman 12, interligne 1,5. En première page : titre, nom, prénom, numéro étudiant, groupe de TD (B03).",
+      "Chaque archive en note de bas de page : Auteur, « Titre », Journal, date, p. X (Gallica : lien). Le lien est obligatoire, Wikipédia interdit.",
+      "Citation mot pour mot entre « » avec note ; idée reformulée : note aussi. Sinon c'est du plagiat.",
+      "Barème : au-dessus de 14, les évolutions, continuités et ruptures structurent le plan, le contexte des CM explique, les faits sont précis. Consignes non respectées : directement entre 0 et 5.",
+      "Dépôt : un seul PDF dans la zone « Groupe TD B03 » du cours d'histoire. Hors délai, pas évalué. Pour un DA : même épreuve."
+    ]},
+  {label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 12, sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
+    consignes: [
+      "Dépôt du lun. 14 déc. 0 h au ven. 18 déc. 20 h, en un seul PDF nommé nom_prénom_ct1. Word, plusieurs dépôts ou mauvais nom : 1 à 4 points de pénalité. Rien déposé : défaillant, l'année est invalidée.",
+      "Partie 1 (note de CMP) : pourquoi ces deux professionnels, retranscription verbatim des deux entretiens, synthèse de 1 à 2 pages sur « En quoi les entretiens ont-ils fait évoluer mon projet ? », attestations tamponnées et signées, tableau « Mon parcours de formation ».",
+      "Les professionnels doivent être extérieurs à l'UFR STAPS de Lyon et exercer un métier STAPS à temps plein (métier non STAPS : au cas par cas).",
+      "Partie 2 (note de PPP) : synthèse de 3 pages maximum (TD 09 à 12) sur « Sur la base de mon profil professionnel, quelle stratégie d'orientation pour l'an prochain et pour mon insertion ? », intro, 2 ou 3 parties titrées, conclusion.",
+      "Partie 2 : Times New Roman 11, interligne 1,15 à 1,5, titres en gras, texte justifié. Joindre un CV, une lettre de motivation et une annexe documentaire.",
+      "Absence injustifiée aux tables rondes : -2 points sur chaque note de CT1.",
+      "Session 2 si besoin : le dossier révisé se redépose du lun. 7 au ven. 11 juin, avec 2 pages qui expliquent les modifications."
+    ]}
 ];
 function rendusData(){
   if (!Object.values(SUBJECTS).some(x => fmtList(x).length && modOn(x.id))) return [];
@@ -400,6 +418,7 @@ function planHtml(P){
   const offs = planOffs(), back = offs.length ? `<div class="plan-off small muted">Retiré${offs.length > 1 ? "s" : ""} : ${offs.map((o, i) => `<button class="plan-back" data-back="${i}" title="Remettre dans les objectifs">${esc(o.t.label)} ${esc(o.x.name.toLowerCase())} ↺</button>`).join(" ")}</div>` : "";
   const rendus = RD.map(o => `<div class="plan-row rendu">
       <div class="plan-h"><b>${esc(o.r.label)}</b><span class="plan-d">${day(o.r.date)}, ${o.r.h} · ${o.d === 0 ? "aujourd'hui" : "J-" + o.d}</span></div>
+      ${o.r.consignes ? `<details class="rendu-c"><summary class="small">Consignes</summary><ul>${o.r.consignes.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}
     </div>`).join("");
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
     <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${back}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;

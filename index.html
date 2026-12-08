@@ -445,6 +445,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .notes-it.det{opacity:.7;font-size:.92em;padding-left:22px}
 .notes-avg{margin-left:auto;font-weight:700;color:var(--notes);font-variant-numeric:tabular-nums}
 .notes-ue-h .small{white-space:nowrap}
+.edt-ev.fini{opacity:.35;filter:grayscale(1)}.edt-pmore{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.edt-pmore summary{cursor:pointer;font-weight:600;font-size:.92em;padding:4px 0}.edt-pb{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line)}.edt-pb b{min-width:92px;font-size:.9em}.edt-pb .edt-ban{display:inline-block;margin:0}
+.rendu-c summary{cursor:pointer;color:var(--muted)}.rendu-c ul{margin:6px 0 2px;padding-left:18px}.rendu-c li{font-size:.86em;line-height:1.45;margin:3px 0}
 .notes-mean{display:flex;gap:14px;align-items:center;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:var(--notes-soft)}
 .notes-year{margin:4px 0 8px}.notes-year summary{cursor:pointer;color:var(--muted)}
 .notes-bloc{padding:8px 0;border-bottom:1px dashed var(--line)}
@@ -482,7 +484,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .edt-pt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:4px 0 4px 10px;border-left:3px solid var(--ec);margin:4px 0}.edt-pt>span:first-child{font-weight:600}.edt-pt .small{grid-column:1}.edt-pt .edt-pbtn{grid-column:2;grid-row:1 / 3}
 .edt-pn{margin-top:10px}
 .edt-start{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.9em}.edt-start input{padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit}
-.edt-done{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.edt-done span{font-size:.78em;padding:2px 8px;border-radius:999px;border:1px solid var(--ec);color:var(--ec);font-variant-numeric:tabular-nums}.edt-done span.ok{background:var(--ec);color:#fff}
+.edt-done{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.edt-done span{font-size:.78em;padding:2px 8px;border-radius:999px;border:1px solid var(--ec);color:var(--ec);font-variant-numeric:tabular-nums}.edt-done span.ok{background:var(--ec);color:#fff}.edt-done span.muted{border:0;padding:2px 0;color:var(--muted)}
 .edt-dbtn,.edt-pbtn{display:flex;gap:6px;align-items:center;flex-shrink:0}
 .edt-why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border-radius:8px;background:var(--surface2)}.edt-why>.small{width:100%}.edt-why .btn{flex:1;line-height:1.25;text-align:left}.edt-x{color:var(--ec)}.edt-ev span{opacity:.75}.edt-ev.past{opacity:.5}.edt-ev.sel{outline:2px solid var(--ec)}
 .edt-det{display:flex;gap:10px;justify-content:space-between;align-items:center;border-left:3px solid var(--ec);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
@@ -2825,7 +2827,7 @@ const SUBJECTS = {
     RATE: {vf: 27, qcm: 60},
     TARGETS: [
       {id:"ct", label:"CT (QCM)", date:"2027-01-20", where:"17 h 30, amphi Gouy", desc:"QCM sur tous les CM et TD", fmt:"qcm", themes:"all", sim:{n:60, sec:3600}},
-      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes", fmt:"open", themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
+      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes ; compte pour 40 % seulement s'il est meilleur que le CT", fmt:"open", themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
     ],
     exam: "CP : vendredi 18 décembre à 9 h (amphi Thémis 10), questions ouvertes sur les CM et TD 1 à 6 (40 % de la note si elle est supérieure à celle du CT). CT : mercredi 20 janvier à 17 h 30 (amphi Gouy), QCM d'1 h sur tous les CM et TD."
   },
@@ -3076,6 +3078,8 @@ function renderSubject(){
   $("segFmt").querySelectorAll("button").forEach(b => b.onclick = () => { fmt = S.fmt = b.dataset.v; renderSubject(); });
   $("fmtHelp").textContent = "";
   renderTargets();
+  // un contrôle choisi impose son format (CP = écrit, CT = QCM) : inutile de proposer le choix
+  const tg = S.TARGETS.find(x => x.id === S.target); if (tg && tg.fmt) $("fmtCard").classList.add("hidden");
   const cfg = simConfig();
   $("simCard").classList.toggle("hidden", !cfg);
   if (cfg) { $("simTitle").textContent = cfg.label; $("simTxt").textContent = cfg.txt; }
@@ -4230,8 +4234,26 @@ function planData(){
 }
 // Dossiers à rendre (pas de questions de révision) : affichés avec leur compte à rebours sous les examens
 const RENDUS = [
-  {label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 8, sub: "histoire", note: "un PDF sur Moodle, avant 12 h"},
-  {label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 12, sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc."}
+  {label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 8, sub: "histoire", note: "un PDF sur Moodle, avant 12 h",
+    consignes: [
+      "2 000 mots (± 10 %), sans compter la page de titre ni les notes de bas de page ; quelques illustrations possibles, légendées et référencées.",
+      "Plan : introduction (termes du sujet, fil conducteur, présentation des sources : mots-clés, nombre de résultats, journaux choisis), développement en 2 parties, conclusion qui résume les évolutions.",
+      "Times New Roman 12, interligne 1,5. En première page : titre, nom, prénom, numéro étudiant, groupe de TD (B03).",
+      "Chaque archive en note de bas de page : Auteur, « Titre », Journal, date, p. X (Gallica : lien). Le lien est obligatoire, Wikipédia interdit.",
+      "Citation mot pour mot entre « » avec note ; idée reformulée : note aussi. Sinon c'est du plagiat.",
+      "Barème : au-dessus de 14, les évolutions, continuités et ruptures structurent le plan, le contexte des CM explique, les faits sont précis. Consignes non respectées : directement entre 0 et 5.",
+      "Dépôt : un seul PDF dans la zone « Groupe TD B03 » du cours d'histoire. Hors délai, pas évalué. Pour un DA : même épreuve."
+    ]},
+  {label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 12, sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
+    consignes: [
+      "Dépôt du lun. 14 déc. 0 h au ven. 18 déc. 20 h, en un seul PDF nommé nom_prénom_ct1. Word, plusieurs dépôts ou mauvais nom : 1 à 4 points de pénalité. Rien déposé : défaillant, l'année est invalidée.",
+      "Partie 1 (note de CMP) : pourquoi ces deux professionnels, retranscription verbatim des deux entretiens, synthèse de 1 à 2 pages sur « En quoi les entretiens ont-ils fait évoluer mon projet ? », attestations tamponnées et signées, tableau « Mon parcours de formation ».",
+      "Les professionnels doivent être extérieurs à l'UFR STAPS de Lyon et exercer un métier STAPS à temps plein (métier non STAPS : au cas par cas).",
+      "Partie 2 (note de PPP) : synthèse de 3 pages maximum (TD 09 à 12) sur « Sur la base de mon profil professionnel, quelle stratégie d'orientation pour l'an prochain et pour mon insertion ? », intro, 2 ou 3 parties titrées, conclusion.",
+      "Partie 2 : Times New Roman 11, interligne 1,15 à 1,5, titres en gras, texte justifié. Joindre un CV, une lettre de motivation et une annexe documentaire.",
+      "Absence injustifiée aux tables rondes : -2 points sur chaque note de CT1.",
+      "Session 2 si besoin : le dossier révisé se redépose du lun. 7 au ven. 11 juin, avec 2 pages qui expliquent les modifications."
+    ]}
 ];
 function rendusData(){
   if (!Object.values(SUBJECTS).some(x => fmtList(x).length && modOn(x.id))) return [];
@@ -4260,6 +4282,7 @@ function planHtml(P){
   const offs = planOffs(), back = offs.length ? `<div class="plan-off small muted">Retiré${offs.length > 1 ? "s" : ""} : ${offs.map((o, i) => `<button class="plan-back" data-back="${i}" title="Remettre dans les objectifs">${esc(o.t.label)} ${esc(o.x.name.toLowerCase())} ↺</button>`).join(" ")}</div>` : "";
   const rendus = RD.map(o => `<div class="plan-row rendu">
       <div class="plan-h"><b>${esc(o.r.label)}</b><span class="plan-d">${day(o.r.date)}, ${o.r.h} · ${o.d === 0 ? "aujourd'hui" : "J-" + o.d}</span></div>
+      ${o.r.consignes ? `<details class="rendu-c"><summary class="small">Consignes</summary><ul>${o.r.consignes.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}
     </div>`).join("");
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
     <span class="plan-goal"><button class="${g === "vu" ? "on" : ""}" data-goal="vu">Tout voir</button>${[50, 80, 100].map(v => `<button class="${v === g ? "on" : ""}" data-goal="${v}">${v} %</button>`).join("")}</span></div>${rows}` : ""}${back}${rendus ? `<div class="plan-top plan-rendus"><span class="plan-t">Dossiers à rendre</span></div>${rendus}` : ""}</div>`;
@@ -4971,6 +4994,7 @@ function edtRender(){
   const now = Date.now(), mob = window.innerWidth <= 700;
   const inDay = (e, d) => new Date(e.s).toDateString() === d.toDateString();
   const vis = EDT.list.filter(e => !edtHidden(e)), hid = EDT.list.filter(e => edtHidden(e) && e.e > now);
+  const visP = vis.filter(e => !edtFini(e));
   // 7 jours à partir d'aujourd'hui, week-end compris (les jours passés laissent la place à ceux de la semaine suivante)
   const work = [...Array(35)].map((_, i) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
   let cols = work.slice(EDT_UI.week * 7, EDT_UI.week * 7 + 7);
@@ -5014,7 +5038,7 @@ function edtRender(){
     ${shown.map(d => `<div class="edt-col" style="height:${(H1 - H0) * PX}px">${[...Array(H1 - H0)].map((_, i) => `<i style="top:${i * PX}px"></i>`).join("")}${nowLine(d)}
       ${train.filter(t => t.day === d).map(t => `<div class="edt-train" style="top:${topD(t.s, d)}px;height:${topD(t.e, d) - topD(t.s, d) - 2}px"><span>Entraînement</span></div>`).join("")}
       ${edtLanes(evs.filter(e => inDay(e, d))).map(e => { const x = e.exam || badge.get(edtId(e));
-        return `<button class="edt-ev${e.e <= now ? " past" : ""}${x ? " exam" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${topD(e.s, d)}px;height:${Math.max(20, topD(e.e, d) - topD(e.s, d) - 2)}px;${e.ln > 1 ? `left:calc(${e.li * 100 / e.ln}% + 2px);right:auto;width:calc(${100 / e.ln}% - 4px);` : ""}--ec:${e.exam ? `var(--${e.exam.sub})` : edtColor(e.t)}">
+        return `<button class="edt-ev${e.e <= now ? " past" : ""}${edtFini(e) ? " fini" : ""}${x ? " exam" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${topD(e.s, d)}px;height:${Math.max(20, topD(e.e, d) - topD(e.s, d) - 2)}px;${e.ln > 1 ? `left:calc(${e.li * 100 / e.ln}% + 2px);right:auto;width:calc(${100 / e.ln}% - 4px);` : ""}--ec:${e.exam ? `var(--${e.exam.sub})` : edtColor(e.t)}">
         ${x ? `<em>${esc(x.t)}</em>` : ""}${e.exam ? "" : `<b>${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}</b>`}<span>${edtH(x && x.s ? x.s : e.s)} · ${esc(edtRoom(e.l) || "salle à venir")}</span></button>`; }).join("")}
       ${(prog.get(d.toDateString()) || []).map(g => `<button class="edt-ev sug drag${g.pin ? " pinned" : ""}${g.e - g.s < 60 * 6e4 ? " sm" : ""}${g.e <= now ? " past" : ""}${EDT_UI.sel === g.u ? " sel" : ""}" data-eid="${esc(g.u)}" style="top:${topD(g.s, d)}px;height:${Math.max(20, topD(g.e, d) - topD(g.s, d) - 2)}px;--ec:${edtSugColor(g)}"><b>${esc(g.t)}</b><span>${edtH(g.s)} · ${edtDur((g.e - g.s) / 6e4)}</span></button>`).join("")}</div>`).join("")}
   </div>`;
@@ -5036,7 +5060,7 @@ function edtRender(){
   if (EDT_UI.mode === null) EDT_UI.mode = restToday ? "grid" : "prog";
   const modes = `<div class="edt-modes"><button class="${EDT_UI.mode === "grid" ? "on" : ""}" data-emode="grid">Emploi du temps</button><button class="${EDT_UI.mode === "prog" ? "on" : ""}" data-emode="prog">Programme</button></div>`;
   if (EDT_UI.mode === "prog") {
-    box.innerHTML = modes + edtWakeHtml() + edtProgHtml(vis, extra, now) + back;
+    box.innerHTML = modes + edtWakeHtml() + edtProgHtml(visP, extra, now) + back;
   } else box.innerHTML = modes + nav + tabs + det + gdet + mban + grid + back;
   box.querySelectorAll("[data-emode]").forEach(b => b.onclick = () => { EDT_UI.mode = b.dataset.emode; EDT_UI.sel = null; edtRender(); });
   box.querySelectorAll("[data-pon]").forEach(b => b.onclick = () => edtToggle(b.dataset.pon, false));
@@ -5075,19 +5099,25 @@ function edtProgHtml(vis, extra, now){
   const days = [...Array(14)].map((_, i) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
   const EX = edtExams(), allEx = EX.filter(x => x.s !== null && !vis.some(e => e.s <= x.s && x.s < e.e)).map(x => ({s: x.s, e: x.s + 90 * 60e3, t: x.t}));
   const prog = edtProgram(days, vis.concat(allEx)), same = (a, d) => new Date(a).toDateString() === d.toDateString();
-  return `<div class="edt-prog">${days.map(d => {
+  const brief = []; // jours au-delà des 3 premiers : une ligne chacun
+  const full = `<div class="edt-prog">${days.map((d, i) => {
     const c = vis.filter(e => same(e.s, d)), ex = EX.filter(x => x.day.toDateString() === d.toDateString()), g = prog.get(d.toDateString()) || [];
     const tot = {}; g.forEach(b => { tot[b.t] = tot[b.t] || {m: 0, b}; tot[b.t].m += (b.e - b.s) / 6e4; });
     // aujourd'hui : où tu en es de chaque objectif du jour (mis à jour à chaque réponse)
     const done = same(now, d) ? edtTasks().filter(t => t.kind === "rev" && !t.p.skip).map(t => ({t: t.t, a: t.p.doneToday, g: t.p.goal, sub: t.sub})) : [];
     if (!c.length && !ex.length && !g.length && !done.length) return "";
+    if (i >= 3) { brief.push(`<div class="edt-pb"><b>${edtDay(d.getTime())}</b>${ex.map(x => `<span class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</span>`).join("")}<span class="small muted">${Object.values(tot).map(o => `${esc(o.b.t.replace(/^Réviser /, "").replace(/^Dossier CT1 /, "dossier "))} ${edtDur(o.m)}`).join(" · ") || "rien de prévu"}</span></div>`); return ""; }
     return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : ""}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
-      ${done.length ? `<div class="edt-done">${done.map(x => `<span class="${x.a >= x.g ? "ok" : ""}" style="--ec:var(--${x.sub})">${esc(x.t.replace("Réviser ", ""))} ${x.a >= x.g ? "✓" : `${x.a}/${x.g}`}</span>`).join("")}</div>` : ""}
+      ${done.length ? `<div class="edt-done"><span class="small muted">Réponses du jour :</span>${done.map(x => `<span class="${x.a >= x.g ? "ok" : ""}" style="--ec:var(--${x.sub})">${esc(x.t.replace("Réviser ", ""))} ${x.a >= x.g ? "✓" : `${x.a}/${x.g}`}</span>`).join("")}</div>` : ""}
       ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}" data-pmin="${Math.round(o.m)}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${escHtml(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
-    </div>`; }).join("")}</div>
-    <p class="small muted edt-pn">Hors cours et entraînements, entre 10 h et 3 h.</p>`;
+    </div>`; }).join("")}</div>`;
+  return full + (brief.length ? `<details class="edt-pmore"><summary>Les ${brief.length} jours suivants</summary>${brief.join("")}</details>` : "")
+    + `<p class="small muted edt-pn">Hors cours et entraînements, entre 10 h et 3 h.</p>`;
 }
+// UE finies (plus d'épreuve à passer) : leurs cours restent dans l'emploi du temps, grisés, sans compter dans le programme
+const EDT_FINI = [{re: /arts? du cirque/i}, {re: /lutte/i, after: "2026-12-09"}];
+function edtFini(e){ return EDT_FINI.some(f => f.re.test(e.t) && (!f.after || new Date(e.s) > new Date(f.after + "T23:59:59"))); }
 // le programme suit tes réponses : recalcul toutes les minutes tant que la page est ouverte, et au retour sur l'onglet
 setInterval(() => { if (typeof view !== "undefined" && view === "edt" && !document.hidden && !document.querySelector(".edt-why:not(.hidden)")) edtRender(); }, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && typeof view !== "undefined" && view === "edt") edtRender(); });
