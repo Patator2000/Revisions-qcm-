@@ -446,6 +446,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .notes-avg{margin-left:auto;font-weight:700;color:var(--notes);font-variant-numeric:tabular-nums}
 .notes-ue-h .small{white-space:nowrap}
 .edt-ev.fini{opacity:.35;filter:grayscale(1)}.edt-pmore{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.edt-pmore summary{cursor:pointer;font-weight:600;font-size:.92em;padding:4px 0}.edt-pb{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line)}.edt-pb b{min-width:92px;font-size:.9em}.edt-pb .edt-ban{display:inline-block;margin:0}
+.edt-train.sel{outline:2px solid var(--muted)}.edt-train span{font-size:.72rem}.edt-tr input,.edt-tr select{font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit}.edt-tr .edt-dbtn{display:flex;flex-wrap:wrap;gap:6px}.edt-len{display:inline-flex;gap:4px}
+.edt-miss{color:#b4234f;background:color-mix(in srgb,#d6336c 9%,var(--surface));border-radius:6px;padding:4px 8px;margin:4px 0}.edt-pb .edt-miss{padding:1px 6px;margin:0}
+.edt-det{flex-wrap:wrap}.edt-det .edt-dbtn{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}#edtTrAdd{white-space:nowrap;padding:4px 8px}.edt-nav{flex-wrap:wrap;row-gap:4px}#edtUnpin{padding:4px 8px}
 .rendu-c summary{cursor:pointer;color:var(--muted)}.rendu-c ul{margin:6px 0 2px;padding-left:18px}.rendu-c li{font-size:.86em;line-height:1.45;margin:3px 0}
 .notes-mean{display:flex;gap:14px;align-items:center;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:var(--notes-soft)}
 .notes-year{margin:4px 0 8px}.notes-year summary{cursor:pointer;color:var(--muted)}
@@ -472,7 +475,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .edt-bans{display:flex;flex-direction:column;gap:3px;padding-bottom:4px}.edt-bans.m{margin-bottom:6px}
 .edt-ban{font-size:.74em;font-weight:600;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--ec,#868e96) 22%,var(--surface));border-left:3px solid var(--ec,#868e96)}
 .edt-ban.rendu{--ec:#868e96}
-.edt-train{position:absolute;left:2px;right:2px;border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface2) 0 6px,transparent 6px 12px);border:1px solid var(--line);font-size:.72em;color:var(--muted);padding:3px 6px}
+.edt-train{position:absolute;left:2px;right:2px;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:flex-start;border-radius:6px;background:repeating-linear-gradient(135deg,var(--surface2) 0 6px,transparent 6px 12px);border:1px solid var(--line);font-size:.72em;color:var(--muted);padding:3px 6px}
 .edt-ev.sm span{display:none}
 .edt-ev.drag{touch-action:none;cursor:grab}.edt-ev.dragging{cursor:grabbing;z-index:5;opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .edt-ev.swap{outline:2px dashed var(--ec)}.edt-ev.pinned{border-style:solid}
@@ -4859,23 +4862,24 @@ function edtMonday(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(
 // ===== Programme : où caser les révisions et les dossiers dans les trous de l'emploi du temps =====
 // Révisions : l'objectif du jour de chaque contrôle (Objectif du jour), converti en minutes, jusqu'au contrôle.
 // Dossiers : l'effort estimé (RENDUS.effort, en heures) réparti sur les jours qui restent avant la date limite.
-// Rythme de Thomas : entraînement du lundi au vendredi de 18 h à minuit, pas de réveil avant 10 h (sauf cours plus tôt),
+// Rythme de Thomas : entraînement du lundi au vendredi de 18 h à minuit par défaut (modifiable, voir edtTrain), pas de réveil avant 10 h (sauf cours plus tôt),
 // coucher à 3 h au plus tard, et quand c'est possible 9 h 30 de sommeil : la soirée s'arrête 9 h 30 + 1 h de préparation
 // avant le premier cours du lendemain, et après une soirée tardive, la journée suivante commence 9 h 30 après le coucher.
-// Créneaux : en semaine 10 h-12 h, 13 h 30-17 h 45, puis après l'entraînement de 0 h 15 jusqu'à l'heure du coucher ;
-// le week-end 10 h-12 h 30, 14 h-19 h, 20 h 30 jusqu'à l'heure du coucher. Hors cours, avec 15 min de marge.
+// Créneaux : en semaine 10 h-12 h, 13 h 30-19 h, 20 h 30 jusqu'à l'heure du coucher ; le week-end 10 h-12 h 30, 14 h-19 h,
+// 20 h 30 jusqu'à l'heure du coucher ; moins l'entraînement du jour (avec 15 min de marge), comme un cours. Hors cours, avec 15 min de marge.
 // Blocs de 90 min au plus, 15 min de pause entre deux, le plus urgent d'abord.
 function edtTasks(){
   const T = [], now = Date.now();
   (typeof planData === "function" ? planData() : []).forEach((p, i) => {
     const sec = typeof planSec === "function" ? planSec(p.x.id, p.bestFmt) : 20, m = String(p.t.where || "").match(/(\d{1,2})\s*h\s*(\d{2})?/);
-    const end = new Date(p.t.date + "T" + (m ? m[1].padStart(2, "0") + ":" + (m[2] || "00") : "08:00") + ":00").getTime();
+    // contrôle « dans la semaine du » sans jour précis : passé en TD, donc le jeudi pour Thomas (TD d'anatomie et de physio)
+    const end = new Date(p.t.date + "T" + (m ? m[1].padStart(2, "0") + ":" + (m[2] || "00") : "08:00") + ":00").getTime() + (p.t.week ? 3 * 864e5 : 0);
     const q = m => Math.min(180, Math.max(0, Math.round(m / 15) * 15)); // au quart d'heure, 3 h max par jour et par matière
-    const perDay = q((p.next || p.goal) * sec / 60), today = p.skip ? 0 : q((p.goal - p.doneToday) * sec / 60);
+    const raw = (p.next || p.goal) * sec / 60, perDay = q(raw), today = p.skip ? 0 : q((p.goal - p.doneToday) * sec / 60);
     if (perDay < 10) return;
     // plusieurs contrôles de la même matière (CCI 2 puis 2e chance) : une seule tâche, qui suit le contrôle le plus proche,
     // puis le suivant une fois le premier passé (les jours entre les deux préparent le second)
-    const seg = {p, end, why: `${p.t.label} ${p.x.name.toLowerCase()}`, min: d => d === 0 ? today : perDay};
+    const seg = {p, end, raw, why: `${p.t.label} ${p.x.name.toLowerCase()}`, min: d => d === 0 ? today : perDay};
     const o = T.find(x => x.kind === "rev" && x.sub === p.x.id);
     if (o) { o.segs.push(seg); o.segs.sort((a, b) => a.end - b.end); Object.assign(o, o.segs[0]); return; }
     T.push({kind: "rev", t: "Réviser " + p.x.name.toLowerCase(), sub: p.x.id, segs: [seg], ...seg});
@@ -4938,6 +4942,23 @@ function edtWakeHtml(){
   const h = t => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
   return `<p class="small muted edt-wake">Dernière activité sur le site vers ${h(o.bed)} : 12 h de sommeil, le programme commence à ${h(w)}.</p>`;
 }
+// Entraînements : par défaut du lundi au vendredi, 18 h - minuit. Modifiables dans l'emploi du temps (clic sur le bloc) :
+// « trainw|jour|début|fin » (chaque semaine ce jour-là, 0 = dimanche) ou « traind|AAAA-MM-JJ|début|fin » (ce jour-là seulement),
+// en minutes depuis minuit (fin jusqu'à 1 620, soit 3 h du matin) ; début = fin : pas d'entraînement.
+const edtYmd = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+function edtTrainRule(d){
+  edtLoad(); const k = edtYmd(d); let w = null, o = null;
+  [...EDT.off].forEach(id => { const a = id.split("|");
+    if (a[0] === "traind" && a[1] === k) o = [+a[2], +a[3], "d"];
+    if (a[0] === "trainw" && +a[1] === new Date(d).getDay()) w = [+a[2], +a[3], "w"]; });
+  return o || w || (new Date(d).getDay() >= 1 && new Date(d).getDay() <= 5 ? [1080, 1440, "def"] : [0, 0, "def"]);
+}
+function edtTrain(d){ const r = edtTrainRule(d), z = new Date(d).setHours(0, 0, 0, 0); return r[1] > r[0] ? {s: z + r[0] * 6e4, e: z + r[1] * 6e4, day: d, train: true} : null; }
+function edtTrainSet(d, a, b, every){
+  edtLoad(); const k = edtYmd(d), wd = new Date(d).getDay();
+  [...EDT.off].filter(id => every ? id.startsWith("trainw|" + wd + "|") || (id.startsWith("traind|") && new Date(id.split("|")[1] + "T12:00:00").getDay() === wd) : id.startsWith("traind|" + k + "|")).forEach(id => EDT.off.delete(id));
+  edtToggle(every ? `trainw|${wd}|${a}|${b}` : `traind|${k}|${a}|${b}`, true);
+}
 function edtProgram(days, busy){
   const now = Date.now(), T = edtTasks(), out = new Map(), t0 = new Date(now); t0.setHours(0, 0, 0, 0);
   const OFF = edtProgOff();
@@ -4949,11 +4970,13 @@ function edtProgram(days, busy){
     const first = busy.filter(e => sameD(e.s, d)).reduce((m, e) => Math.min(m, e.s), Infinity);
     const nd = new Date(d); nd.setDate(nd.getDate() + 1);
     const firstNext = busy.filter(e => sameD(e.s, nd)).reduce((m, e) => Math.min(m, e.s), Infinity);
+    const tr = edtTrain(d);
     const SLEEP = 9.5 * 36e5;
     const bed = Math.min(at(d, 27, 0), firstNext - SLEEP - 36e5);   // 3 h au plus tard, et 9 h 30 de sommeil + 1 h avant le premier cours
     const up = Math.min(Math.max(at(d, 10, 0), lastBed ? lastBed + SLEEP : 0), first - 15 * 6e4); // pas avant 10 h ni avant 9 h 30 de sommeil, sauf cours plus tôt
+    // créneaux de la journée (repas compris), puis on enlève l'entraînement comme un cours
     let free = (wk ? [[up, at(d, 12, 30)], [at(d, 14, 0), at(d, 19, 0)], [at(d, 20, 30), bed]]
-                   : [[up, at(d, 12, 0)], [at(d, 13, 30), at(d, 17, 45)], [at(d, 24, 15), bed]]);
+                   : [[up, at(d, 12, 0)], [at(d, 13, 30), at(d, 19, 0)], [at(d, 20, 30), bed]]);
     const wake = di === 0 ? edtWake() : null;
     const start = di === 0 ? Math.max(Math.ceil(now / 9e5) * 9e5, wake ? Math.ceil(wake / 9e5) * 9e5 : 0) : 0; // aujourd'hui : pas avant maintenant ni avant le réveil (coucher + 12 h)
     // réveil dans un trou (pendant la pause de midi par exemple) : on commence vraiment à cette heure-là
@@ -4967,7 +4990,7 @@ function edtProgram(days, busy){
     const TD = T.map(t => { if (!t.segs) return t; const g = t.segs.find(z => z.end > at(d, 5, 0)); return g ? {...t, ...g} : null; }).filter(Boolean);
     const pinD = OFF.pins.filter(x => x.s >= at(d, 5, 0) && x.s < at(d, 29, 0) && x.e > now && !OFF.skip.has(d.toDateString() + "|" + x.t)
       && TD.some(t => t.t === x.t && t.min(di) > 0));
-    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e})), pinD).forEach(e => {
+    busy.filter(e => sameD(e.s, d) || (sameD(e.s, nd) && e.s < at(d, 27, 0))).concat(awayD.map(x => ({s: x.s, e: x.e})), pinD, tr ? [tr] : []).forEach(e => {
       const a0 = e.s - 15 * 6e4, b0 = e.e + 15 * 6e4;
       free = free.flatMap(([a, b]) => b <= a0 || a >= b0 ? [[a, b]] : [[a, a0], [b0, b]].filter(([x, y]) => y - x >= 30 * 6e4));
     });
@@ -4983,11 +5006,11 @@ function edtProgram(days, busy){
           left -= len; a += (len + 15) * 6e4; free[k][0] = a;
         }
       }
-      if (dayEnd < task.end && left >= 15) blocks.miss = (blocks.miss || 0) + left;
+      if (dayEnd < task.end && left >= 15) { blocks.miss = (blocks.miss || 0) + left; (blocks.missT = blocks.missT || []).push(task.t.replace(/^Réviser /, "")); }
     });
     out.set(d.toDateString(), blocks);
     const late = blocks.filter(b => b.e > at(d, 22, 0)).reduce((m, b) => Math.max(m, b.e), 0);
-    lastBed = Math.max(late, wk ? at(d, 23, 0) : at(d, 24, 0));
+    lastBed = Math.max(late, tr ? Math.max(tr.e, at(d, 23, 0)) : at(d, 23, 0));
   });
   return out;
 }
@@ -5023,7 +5046,7 @@ function edtRender(){
   const prog = edtProgram(shown, vis.concat(extra)), sugs = [].concat(...shown.map(d => prog.get(d.toDateString()) || []));
   // entraînements (lundi-vendredi 18 h-minuit), affichés en gris
   const d0 = d => new Date(d).setHours(0, 0, 0, 0);
-  const train = shown.filter(d => d.getDay() >= 1 && d.getDay() <= 5).map(d => ({s: d0(d) + 18 * 36e5, e: d0(d) + 24 * 36e5, day: d}));
+  const train = shown.map(d => edtTrain(d)).filter(Boolean);
   const rel = (t, d) => (t - d0(d)) / 36e5; // heures depuis minuit du jour de la colonne (au-delà de 24 = nuit suivante)
   const all = evs.map(e => ({...e, day: new Date(e.s)})).concat(sugs, train);
   const H0 = Math.min(8, ...all.map(e => Math.floor(rel(e.s, e.day)))), H1 = Math.max(18, ...all.map(e => Math.ceil(rel(e.e, e.day))));
@@ -5033,6 +5056,7 @@ function edtRender(){
   const nav = `<div class="edt-nav"><button class="mail-ico" id="edtPrev" aria-label="Semaine précédente" ${EDT_UI.week <= 0 ? "disabled" : ""}>‹</button>
     <b>${esc(title)}</b><button class="mail-ico" id="edtNext" aria-label="Semaine suivante" ${(EDT_UI.week + 1) * 7 >= work.length ? "disabled" : ""}>›</button>
     <span class="edt-st small muted">${EDT.busy ? "Mise à jour…" : EDT.err ? esc(EDT.err) : ""}</span>
+    <button class="btn small ghost" id="edtTrAdd" title="Ajouter ou modifier un entraînement">+ Entraîn.</button>
     <button class="mail-ico${EDT.busy ? " spin" : ""}" id="edtRefresh" title="Actualiser" aria-label="Actualiser"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>`;
   const tabs = mob ? `<div class="edt-tabs">${cols.map((d, i) => `<button data-eday="${i}" class="${i === EDT_UI.day ? "on" : ""}${d.toDateString() === new Date(now).toDateString() ? " today" : ""}">${d.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "")}<br><b>${d.getDate()}</b></button>`).join("")}</div>` : "";
   const hours = [...Array(H1 - H0 + 1)].map((_, i) => `<div class="edt-h" style="top:${i * PX}px">${(H0 + i) % 24} h</div>`).join("");
@@ -5042,7 +5066,7 @@ function edtRender(){
     ${banners.size ? `<div></div>${shown.map(d => `<div class="edt-bans">${(banners.get(d.toDateString()) || []).map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}</div>`).join("")}` : ""}
     <div class="edt-hours" style="height:${(H1 - H0) * PX}px">${hours}</div>
     ${shown.map(d => `<div class="edt-col" style="height:${(H1 - H0) * PX}px">${[...Array(H1 - H0)].map((_, i) => `<i style="top:${i * PX}px"></i>`).join("")}${nowLine(d)}
-      ${train.filter(t => t.day === d).map(t => `<div class="edt-train" style="top:${topD(t.s, d)}px;height:${topD(t.e, d) - topD(t.s, d) - 2}px"><span>Entraînement</span></div>`).join("")}
+      ${train.filter(t => t.day === d).map(t => `<button class="edt-train${EDT_UI.sel === "train|" + d.toDateString() ? " sel" : ""}" data-etrain="${d.toDateString()}" style="top:${topD(t.s, d)}px;height:${topD(t.e, d) - topD(t.s, d) - 2}px"><span>Entraînement · ${edtH(t.s)} - ${edtH(t.e)}</span></button>`).join("")}
       ${edtLanes(evs.filter(e => inDay(e, d))).map(e => { const x = e.exam || badge.get(edtId(e));
         return `<button class="edt-ev${e.e <= now ? " past" : ""}${edtFini(e) ? " fini" : ""}${x ? " exam" : ""}${EDT_UI.sel === edtId(e) ? " sel" : ""}" data-eid="${esc(edtId(e))}" style="top:${topD(e.s, d)}px;height:${Math.max(20, topD(e.e, d) - topD(e.s, d) - 2)}px;${e.ln > 1 ? `left:calc(${e.li * 100 / e.ln}% + 2px);right:auto;width:calc(${100 / e.ln}% - 4px);` : ""}--ec:${e.exam ? `var(--${e.exam.sub})` : edtColor(e.t)}">
         ${x ? `<em>${esc(x.t)}</em>` : ""}${e.exam ? "" : `<b>${esc(e.t.replace(/\s*-\s*B\d+$/, ""))}</b>`}<span>${edtH(x && x.s ? x.s : e.s)} · ${esc(edtRoom(e.l) || "salle à venir")}</span></button>`; }).join("")}
@@ -5053,8 +5077,13 @@ function edtRender(){
   const det = s ? `<div class="edt-det" style="--ec:${edtColor(s.t)}"><div>${sx ? `<b class="edt-x">${esc(sx.t)}${sx.s ? " à " + edtH(sx.s) : ""}</b><br>` : ""}${s.exam ? "" : `<b>${esc(s.t)}</b><br>`}<span class="small">${edtDay(s.s)}, ${edtH(s.s)} - ${edtH(s.e)}</span><br><span class="small muted">${esc(edtRoom(s.l) || "salle à venir")}${s.p ? " · " + esc(s.p.toLowerCase().replace(/(^|[\s,-])\S/g, c => c.toUpperCase())) : ""}</span></div>
     ${s.exam ? "" : `<button class="btn small ghost" id="edtOff">Retirer ce cours</button>`}</div>` : "";
   const gdet = g ? `<div class="edt-det" style="--ec:${edtSugColor(g)}"><div><b>${esc(g.t)}</b><br><span class="small">${edtDay(g.s)}, ${edtH(g.s)} - ${edtH(g.e)} (${edtDur((g.e - g.s) / 6e4)})</span><br><span class="small muted">pour ${esc(g.sug.why)}</span></div>
-    <span class="edt-dbtn">${g.sug.kind === "rev" ? `<button class="btn small primary" id="edtGo">Réviser</button>` : ""}<button class="btn small ghost" id="edtSugOff">Retirer</button></span></div>
+    <span class="edt-dbtn"><span class="edt-len"><button class="btn small ghost" id="edtShort" aria-label="15 minutes de moins">−15</button><button class="btn small ghost" id="edtLong" aria-label="15 minutes de plus">+15</button></span>${g.sug.kind === "rev" ? `<button class="btn small primary" id="edtGo">Réviser</button>` : ""}<button class="btn small ghost" id="edtSugOff">Retirer</button></span></div>
     <div class="edt-why hidden" id="edtWhy"><span class="small">Pourquoi tu le retires ?</span><button class="btn small" id="edtSkip">Pas besoin de le faire aujourd'hui<br><span class="small muted">le reste de la journée se décale</span></button><button class="btn small" id="edtAway">Pas dispo à cette heure<br><span class="small muted">rien d'autre ne bouge</span></button></div>` : "";
+  const trSel = EDT_UI.sel && EDT_UI.sel.startsWith("train|") ? shown.find(d => "train|" + d.toDateString() === EDT_UI.sel) : null;
+  const trR = trSel ? edtTrainRule(trSel) : null, hm = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const tdet = trSel ? `<div class="edt-det edt-tr" style="--ec:var(--muted)"><div><b>Entraînement</b> · <select id="trDayS">${shown.map(d => `<option value="${d.toDateString()}"${d === trSel ? " selected" : ""}>${edtDay(d.getTime())}</option>`).join("")}</select><br>
+    <label class="small">de <input type="time" step="900" id="trA" value="${hm(trR[1] > trR[0] ? trR[0] : 1080)}"></label> <label class="small">à <input type="time" step="900" id="trB" value="${hm(trR[1] > trR[0] ? trR[1] : 1440)}"></label></div>
+    <span class="edt-dbtn"><button class="btn small primary" id="trDay">Ce jour</button><button class="btn small" id="trWeek">Tous les ${trSel.toLocaleDateString("fr-FR", {weekday: "long"})}s</button><button class="btn small ghost" id="trNone">Pas d'entraînement ce jour</button></span></div>` : "";
   const pOff = [...EDT.off].filter(id => /^(skip|away)\|/.test(id)).map(id => { const a = id.split("|");
     return a[0] === "skip" ? {id, when: new Date(a[1]).getTime() + 864e5 - 1, txt: `${a.slice(2).join("|")}, ${edtDay(new Date(a[1]).getTime()).toLowerCase()}`}
       : {id, when: +a[2], txt: `${a.slice(3).join("|")}, ${edtDay(+a[1]).toLowerCase()} ${edtH(+a[1])}`}; }).filter(x => x.when > now);
@@ -5067,7 +5096,7 @@ function edtRender(){
   const modes = `<div class="edt-modes"><button class="${EDT_UI.mode === "grid" ? "on" : ""}" data-emode="grid">Emploi du temps</button><button class="${EDT_UI.mode === "prog" ? "on" : ""}" data-emode="prog">Programme</button></div>`;
   if (EDT_UI.mode === "prog") {
     box.innerHTML = modes + edtWakeHtml() + edtProgHtml(visP, extra, now) + back;
-  } else box.innerHTML = modes + nav + tabs + det + gdet + mban + grid + back;
+  } else box.innerHTML = modes + nav + tabs + det + gdet + tdet + mban + grid + back;
   box.querySelectorAll("[data-emode]").forEach(b => b.onclick = () => { EDT_UI.mode = b.dataset.emode; EDT_UI.sel = null; edtRender(); });
   box.querySelectorAll("[data-pon]").forEach(b => b.onclick = () => edtToggle(b.dataset.pon, false));
   box.querySelectorAll("[data-pgo]").forEach(b => b.onclick = () => { const t = edtTasks().find(x => x.kind === "rev" && x.p.x.id === b.dataset.pgo); if (t) planLaunch(t.p, +b.dataset.pmin || 0); });
@@ -5080,6 +5109,25 @@ function edtRender(){
   });
   if (EDT_UI.mode === "prog") { box.querySelectorAll("[data-eon]").forEach(b => b.onclick = () => { const e = EDT.list.find(x => edtId(x) === b.dataset.eon); if (e) EDT.off.delete(e.s + "|" + e.t); edtToggle(b.dataset.eon, false); }); return; }
   const go2 = $("edtGo"); if (go2) go2.onclick = () => planLaunch(g.sug.p, (g.e - g.s) / 6e4);
+  // durée d'un bloc proposé : ±15 min (le bloc est épinglé ; le reste de la matière se recale ailleurs pour tenir l'objectif)
+  const resize = dm => {
+    const e2 = g.e + dm * 6e4; if (e2 - g.s < 15 * 6e4) return;
+    const block = evs.filter(e => inDay(e, g.day)).concat(train.filter(t => t.day === g.day), sugs.filter(x => x.pin && x !== g && x.day === g.day));
+    const st = box.querySelector(".edt-st");
+    if (dm > 0 && (e2 > d0(g.day) + 27 * 36e5 || block.some(x => e2 + 15 * 6e4 > x.s && g.s < x.e + 15 * 6e4))) { if (st) st.textContent = "Pas de place pour allonger"; return; }
+    if (g.pin) EDT.off.delete(g.pin);
+    const id = "pin|" + g.s + "|" + e2 + "|" + g.t; EDT_UI.sel = "sug|" + g.t + "|" + g.s; edtToggle(id, true);
+  };
+  if ($("edtShort")) { $("edtShort").onclick = () => resize(-15); $("edtLong").onclick = () => resize(15); }
+  box.querySelectorAll("[data-etrain]").forEach(b => b.onclick = () => { const k = "train|" + b.dataset.etrain; EDT_UI.sel = EDT_UI.sel === k ? null : k; edtRender(); });
+  $("edtTrAdd").onclick = () => { const d = shown.find(x => !edtTrain(x)) || shown[0]; EDT_UI.sel = EDT_UI.sel && EDT_UI.sel.startsWith("train|") ? null : "train|" + (mob ? shown[0] : d).toDateString(); edtRender(); };
+  if (trSel) {
+    $("trDayS").onchange = e => { EDT_UI.sel = "train|" + e.target.value; edtRender(); };
+    const mins = id => { const [h, m] = ($(id).value || "0:0").split(":").map(Number); return h * 60 + m; };
+    const save = every => { let a = mins("trA"), b = mins("trB"); if (b <= a) b += 1440; if (b > 1620) b = 1620; if (b - a < 15) return; EDT_UI.sel = null; edtTrainSet(trSel, a, b, every); };
+    $("trDay").onclick = () => save(false); $("trWeek").onclick = () => save(true);
+    $("trNone").onclick = () => { EDT_UI.sel = null; edtTrainSet(trSel, 0, 0, false); };
+  }
   edtDrag(box, {shown, d0, H0, PX, busyOf: d => evs.filter(e => inDay(e, d)).concat(train.filter(t => t.day === d)), sugs});
   const pinsHere = sugs.filter(x => x.pin);
   if (pinsHere.length) { box.querySelector(".edt-nav").insertAdjacentHTML("beforeend", `<button class="btn small ghost" id="edtUnpin" title="Annuler les déplacements faits à la main">Réinitialiser</button>`);
@@ -5106,19 +5154,22 @@ function edtProgHtml(vis, extra, now){
   const EX = edtExams(), allEx = EX.filter(x => x.s !== null && !vis.some(e => e.s <= x.s && x.s < e.e)).map(x => ({s: x.s, e: x.s + 90 * 60e3, t: x.t}));
   const prog = edtProgram(days, vis.concat(allEx)), same = (a, d) => new Date(a).toDateString() === d.toDateString();
   const brief = []; // jours au-delà des 3 premiers : une ligne chacun
+  // objectif qui demanderait plus de 3 h par jour dans une matière : le programme plafonne, on le dit
+  const over = edtTasks().filter(t => t.kind === "rev").flatMap(t => (t.segs || [t]).filter(z => z.raw > 190).map(z => `${t.t.replace(/^Réviser /, "")} (${z.why}) : il faudrait ${edtDur(Math.round(z.raw / 15) * 15)} par jour, le programme en place 3 h au plus. Baisse l'objectif ou ajoute du temps.`));
   const full = `<div class="edt-prog">${days.map((d, i) => {
     const c = vis.filter(e => same(e.s, d)), ex = EX.filter(x => x.day.toDateString() === d.toDateString()), g = prog.get(d.toDateString()) || [];
     const tot = {}; g.forEach(b => { tot[b.t] = tot[b.t] || {m: 0, b}; tot[b.t].m += (b.e - b.s) / 6e4; });
     // aujourd'hui : où tu en es de chaque objectif du jour (mis à jour à chaque réponse)
     const done = same(now, d) ? edtTasks().filter(t => t.kind === "rev" && !t.p.skip).map(t => ({t: t.t, a: t.p.doneToday, g: t.p.goal, sub: t.sub})) : [];
     if (!c.length && !ex.length && !g.length && !done.length) return "";
-    if (i >= 3) { brief.push(`<div class="edt-pb"><b>${edtDay(d.getTime())}</b>${ex.map(x => `<span class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</span>`).join("")}<span class="small muted">${Object.values(tot).map(o => `${esc(o.b.t.replace(/^Réviser /, "").replace(/^Dossier CT1 /, "dossier "))} ${edtDur(o.m)}`).join(" · ") || "rien de prévu"}</span></div>`); return ""; }
+    if (i >= 3) { brief.push(`<div class="edt-pb"><b>${edtDay(d.getTime())}</b>${g.miss ? `<span class="edt-miss small">il manque ${edtDur(g.miss)}</span>` : ""}${ex.map(x => `<span class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</span>`).join("")}<span class="small muted">${Object.values(tot).map(o => `${esc(o.b.t.replace(/^Réviser /, "").replace(/^Dossier CT1 /, "dossier "))} ${edtDur(o.m)}`).join(" · ") || "rien de prévu"}</span></div>`); return ""; }
     return `<div class="edt-pd${same(now, d) ? " today" : ""}"><div class="edt-pdh"><b>${edtDay(d.getTime())}</b><span class="small muted">${c.length ? `${c.length} cours, ${edtH(c[0].s)} - ${edtH(c[c.length - 1].e)}` : ""}</span></div>
       ${ex.map(x => `<div class="edt-ban ${x.kind}"${x.sub ? ` style="--ec:var(--${x.sub})"` : ""}>${esc(x.t)}${x.s ? " à " + edtH(x.s) : x.week ? " (semaine)" : ""}${x.h ? ` · avant ${esc(x.h)}` : ""}</div>`).join("")}
+      ${g.miss ? `<div class="edt-miss small">Il manque ${edtDur(g.miss)} (${esc([...new Set(g.missT)].join(", "))}) : pas assez de créneaux libres ce jour-là.</div>` : ""}
       ${done.length ? `<div class="edt-done"><span class="small muted">Réponses du jour :</span>${done.map(x => `<span class="${x.a >= x.g ? "ok" : ""}" style="--ec:var(--${x.sub})">${esc(x.t.replace("Réviser ", ""))} ${x.a >= x.g ? "✓" : `${x.a}/${x.g}`}</span>`).join("")}</div>` : ""}
       ${Object.values(tot).map(o => `<div class="edt-pt" style="--ec:${edtSugColor(o.b)}"><span>${esc(o.b.t)}</span><span class="small muted">${edtDur(o.m)} · ${g.filter(b => b.t === o.b.t).map(b => edtH(b.s)).join(", ")}</span><span class="edt-pbtn">${o.b.sug.kind === "rev" && same(now, d) ? `<button class="btn small primary" data-pgo="${o.b.sug.p.x.id}" data-pmin="${Math.round(o.m)}">Réviser</button>` : ""}<button class="plan-x" data-pskip="${esc(d.toDateString() + "|" + o.b.t)}" data-paway="${escHtml(JSON.stringify(g.filter(b => b.t === o.b.t).map(b => "away|" + b.s + "|" + b.e + "|" + b.t)))}" title="Retirer">×</button></span></div>`).join("")}
     </div>`; }).join("")}</div>`;
-  return full + (brief.length ? `<details class="edt-pmore"><summary>Les ${brief.length} jours suivants</summary>${brief.join("")}</details>` : "")
+  return (over.length ? `<div class="edt-miss small">${over.map(esc).join("<br>")}</div>` : "") + full + (brief.length ? `<details class="edt-pmore"><summary>Les ${brief.length} jours suivants</summary>${brief.join("")}</details>` : "")
     + `<p class="small muted edt-pn">Hors cours et entraînements, entre 10 h et 3 h.</p>`;
 }
 // UE finies (plus d'épreuve à passer) : leurs cours restent dans l'emploi du temps, grisés, sans compter dans le programme
