@@ -4902,7 +4902,11 @@ function edtProgOff(){
 // Réveil d'après la dernière activité sur le site : le dernier clic (ou touche) avant une pause d'au moins 4 h
 // est pris comme l'heure du coucher, et la journée commence 12 h plus tard.
 // Gardé sur l'appareil et dans la base (« last|heure » : dernière activité, « bed|heure » : coucher), pour tous les appareils.
+// Une pause ne compte comme une nuit que si elle commence le soir ou la nuit (19 h - 10 h) et qu'on revient entre 5 h et 17 h :
+// 4 h d'absence l'après-midi puis un retour à 2 h du matin, ce n'est pas une nuit de sommeil.
 const EDT_GAP = 4 * 36e5, EDT_SLEEP = 12 * 36e5;
+const edtBedOk = t => { const h = new Date(t).getHours(); return h >= 19 || h < 10; };
+const edtUpOk = t => { const h = new Date(t).getHours(); return h >= 5 && h < 17; };
 function edtSeenKey(){ return "kinesis-seen-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"); }
 function edtSeenGet(){
   let L = {}; try { L = JSON.parse(localStorage.getItem(edtSeenKey())) || {}; } catch(e) {}
@@ -4912,7 +4916,7 @@ function edtSeenGet(){
 function edtSeen(){
   const now = Date.now(), o = edtSeenGet();
   if (o.last && now - o.last < 60e3) return; // au plus une fois par minute
-  const bedNew = o.last && now - o.last >= EDT_GAP && o.last > o.bed;
+  const bedNew = o.last && now - o.last >= EDT_GAP && o.last > o.bed && edtBedOk(o.last) && edtUpOk(now);
   if (bedNew) o.bed = o.last;
   o.last = now;
   const sync = bedNew || now - o.sync >= 10 * 60e3; if (sync) o.sync = now;
@@ -4927,7 +4931,7 @@ function edtSeen(){
 // Heure de réveil d'aujourd'hui : coucher de la nuit dernière + 12 h (rien si pas de coucher connu depuis moins de 20 h)
 function edtWake(){
   const o = edtSeenGet(), now = Date.now();
-  return o.bed && now - o.bed < 20 * 36e5 ? o.bed + EDT_SLEEP : null;
+  return o.bed && now - o.bed < 20 * 36e5 && edtBedOk(o.bed) ? o.bed + EDT_SLEEP : null;
 }
 function edtWakeHtml(){
   const w = edtWake(), o = edtSeenGet(); if (!w || w <= Date.now()) return "";
