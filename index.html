@@ -4904,11 +4904,11 @@ function edtProgOff(){
   return {skip, away, pins};
 }
 // Réveil d'après la dernière activité sur le site : le dernier clic (ou touche) avant une pause d'au moins 4 h
-// est pris comme l'heure du coucher, et la journée commence 12 h plus tard.
+// est pris comme l'heure du coucher, et la journée commence 11 h plus tard.
 // Gardé sur l'appareil et dans la base (« last|heure » : dernière activité, « bed|heure » : coucher), pour tous les appareils.
 // Une pause ne compte comme une nuit que si elle commence le soir ou la nuit (22 h - 10 h) et qu'on revient entre 5 h et 17 h :
 // 4 h d'absence l'après-midi puis un retour à 2 h du matin, ce n'est pas une nuit de sommeil.
-const EDT_GAP = 4 * 36e5, EDT_SLEEP = 12 * 36e5;
+const EDT_GAP = 4 * 36e5, EDT_SLEEP = 11 * 36e5;
 const edtBedOk = t => { const h = new Date(t).getHours(); return h >= 22 || h < 10; };
 const edtUpOk = t => { const h = new Date(t).getHours(); return h >= 5 && h < 17; };
 function edtSeenKey(){ return "kinesis-seen-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"); }
@@ -4932,17 +4932,17 @@ function edtSeen(){
   if (bedNew && view === "edt") edtRender();
 }
 ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { try { edtSeen(); } catch(e) {} }, {capture: true, passive: true}));
-// Heure de réveil d'aujourd'hui : coucher de la nuit dernière + 12 h (rien si pas de coucher connu depuis moins de 20 h)
+// Heure de réveil d'aujourd'hui : coucher de la nuit dernière + 11 h (rien si pas de coucher connu depuis moins de 20 h)
 function edtWake(){
   const o = edtSeenGet(), now = Date.now();
-  // encore debout après minuit : la journée qui commence démarre 12 h après le dernier clic, recalculé à chaque clic
+  // encore debout après minuit : la journée qui commence démarre 11 h après le dernier clic, recalculé à chaque clic
   if (new Date(now).getHours() < 5 && o.last && now - o.last < 36e5) return o.last + EDT_SLEEP;
   return o.bed && now - o.bed < 20 * 36e5 && edtBedOk(o.bed) ? o.bed + EDT_SLEEP : null;
 }
 function edtWakeHtml(){
   const w = edtWake(), o = edtSeenGet(); if (!w || w <= Date.now()) return "";
   const h = t => { const d = new Date(t); return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0"); };
-  return `<p class="small muted edt-wake">Dernière activité sur le site vers ${h(w - EDT_SLEEP)} : 12 h de sommeil, le programme commence à ${h(w)}.</p>`;
+  return `<p class="small muted edt-wake">Dernière activité sur le site vers ${h(w - EDT_SLEEP)} : 11 h de sommeil, le programme commence à ${h(w)}.</p>`;
 }
 // Entraînements : par défaut du lundi au vendredi, 18 h - minuit. Modifiables dans l'emploi du temps (clic sur le bloc) :
 // « trainw|jour|début|fin » (chaque semaine ce jour-là, 0 = dimanche) ou « traind|AAAA-MM-JJ|début|fin » (ce jour-là seulement),
@@ -4980,7 +4980,7 @@ function edtProgram(days, busy){
     let free = (wk ? [[up, at(d, 12, 30)], [at(d, 14, 0), at(d, 19, 0)], [at(d, 20, 30), bed]]
                    : [[up, at(d, 12, 0)], [at(d, 13, 30), at(d, 19, 0)], [at(d, 20, 30), bed]]);
     const wake = di === 0 ? edtWake() : null;
-    const start = di === 0 ? Math.max(Math.ceil(now / 9e5) * 9e5, wake ? Math.ceil(wake / 9e5) * 9e5 : 0) : 0; // aujourd'hui : pas avant maintenant ni avant le réveil (coucher + 12 h)
+    const start = di === 0 ? Math.max(Math.ceil(now / 9e5) * 9e5, wake ? Math.ceil(wake / 9e5) * 9e5 : 0) : 0; // aujourd'hui : pas avant maintenant ni avant le réveil (coucher + 11 h)
     // réveil dans un trou (pendant la pause de midi par exemple) : on commence vraiment à cette heure-là
     const st0 = wake && wake > now ? Math.ceil(wake / 9e5) * 9e5 : null;
     if (st0) { const w = free.find(([a, b]) => a > st0); if (w && !free.some(([a, b]) => a <= st0 && st0 < b)) w[0] = st0; }
