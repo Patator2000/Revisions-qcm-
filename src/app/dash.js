@@ -370,7 +370,8 @@ function planData(){
 }
 // Dossiers à rendre (pas de questions de révision) : affichés avec leur compte à rebours sous les examens
 const RENDUS = [
-  {label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 8, sub: "histoire", note: "un PDF sur Moodle, avant 12 h",
+  // effort : heures de travail pour tout le dossier ; pct : part déjà faite (estimée d'après les conversations, modifiable sur le site)
+  {id: "hist", label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 15, pct: 35, pctWhy: "21 archives vérifiées et plan fait ; reste la rédaction (2 000 mots), le tableau des sources de l'intro, les notes et la relecture", sub: "histoire", note: "un PDF sur Moodle, avant 12 h",
     consignes: [
       "2 000 mots (± 10 %), sans compter la page de titre ni les notes de bas de page ; quelques illustrations possibles, légendées et référencées.",
       "Plan : introduction (termes du sujet, fil conducteur, présentation des sources : mots-clés, nombre de résultats, journaux choisis), développement en 2 parties, conclusion qui résume les évolutions.",
@@ -380,7 +381,7 @@ const RENDUS = [
       "Barème : au-dessus de 14, les évolutions, continuités et ruptures structurent le plan, le contexte des CM explique, les faits sont précis. Consignes non respectées : directement entre 0 et 5.",
       "Dépôt : un seul PDF dans la zone « Groupe TD B03 » du cours d'histoire. Hors délai, pas évalué. Pour un DA : même épreuve."
     ]},
-  {label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 12, sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
+  {id: "c3p", label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 18, pct: 15, pctWhy: "mise en page prête, questionnaire des valeurs fait, BFI en cours, tableau commencé ; restent 5 questionnaires, les 2 entretiens, leur retranscription et les attestations, les 2 synthèses, le CV et la lettre", sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
     consignes: [
       "Dépôt du lun. 14 déc. 0 h au ven. 18 déc. 20 h, en un seul PDF nommé nom_prénom_ct1. Word, plusieurs dépôts ou mauvais nom : 1 à 4 points de pénalité. Rien déposé : défaillant, l'année est invalidée.",
       "Partie 1 (note de CMP) : pourquoi ces deux professionnels, retranscription verbatim des deux entretiens, synthèse de 1 à 2 pages sur « En quoi les entretiens ont-ils fait évoluer mon projet ? », attestations tamponnées et signées, tableau « Mon parcours de formation ».",
@@ -391,6 +392,9 @@ const RENDUS = [
       "Session 2 si besoin : le dossier révisé se redépose du lun. 7 au ven. 11 juin, avec 2 pages qui expliquent les modifications."
     ]}
 ];
+// avancement d'un dossier : celui choisi sur le site (« dos|id|pct », gardé avec l'emploi du temps), sinon l'estimation de départ
+function renduPct(r){ if (typeof edtLoad === "function") edtLoad(); const k = [...(typeof EDT !== "undefined" ? EDT.off : [])].filter(x => x.startsWith("dos|" + r.id + "|")).pop(); return k ? +k.split("|")[2] : (r.pct || 0); }
+function renduLeft(r){ return r.effort * (1 - renduPct(r) / 100); }
 function rendusData(){
   if (!Object.values(SUBJECTS).some(x => fmtList(x).length && modOn(x.id))) return [];
   return RENDUS.map(r => ({r, d: daysTo(r.date)})).filter(o => o.d >= 0).sort((a, b) => a.d - b.d);
@@ -418,6 +422,7 @@ function planHtml(P){
   const offs = planOffs(), back = offs.length ? `<div class="plan-off small muted">Retiré${offs.length > 1 ? "s" : ""} : ${offs.map((o, i) => `<button class="plan-back" data-back="${i}" title="Remettre dans les objectifs">${esc(o.t.label)} ${esc(o.x.name.toLowerCase())} ↺</button>`).join(" ")}</div>` : "";
   const rendus = RD.map(o => `<div class="plan-row rendu">
       <div class="plan-h"><b>${esc(o.r.label)}</b><span class="plan-d">${day(o.r.date)}, ${o.r.h} · ${o.d === 0 ? "aujourd'hui" : "J-" + o.d}</span></div>
+      ${o.r.effort ? `<div class="plan-bar" title="${esc(o.r.pctWhy || "Avancement")}"><i style="width:${renduPct(o.r)}%"></i></div><div class="plan-f"><span>Fait : <select class="rendu-pct" data-dos="${o.r.id}">${[0,10,20,30,40,50,60,70,80,90,100].concat(renduPct(o.r) % 10 ? [renduPct(o.r)] : []).sort((a, b) => a - b).map(v => `<option value="${v}"${v === renduPct(o.r) ? " selected" : ""}>${v} %</option>`).join("")}</select> · reste ≈ ${Math.round(renduLeft(o.r))} h</span></div>` : ""}
       ${o.r.consignes ? `<details class="rendu-c"><summary class="small">Consignes</summary><ul>${o.r.consignes.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}
     </div>`).join("");
   return `<div class="card plan">${P.length ? `<div class="plan-top"><span class="plan-t">Objectif du jour</span>
@@ -505,6 +510,10 @@ function renderPlan(){
   // « Réviser » lance tout de suite une série : entraînement, le nombre de réponses qu'il reste pour l'objectif du jour,
   // tirage par priorité (questions pas vues depuis 24 h d'abord), réponse à l'oral (sauf questions ouvertes)
   box.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planLaunch(P[+b.dataset.plan]));
+  box.querySelectorAll("select.rendu-pct").forEach(sel => sel.onchange = () => {
+    edtLoad(); [...EDT.off].filter(x => x.startsWith("dos|" + sel.dataset.dos + "|")).forEach(x => EDT.off.delete(x));
+    edtToggle("dos|" + sel.dataset.dos + "|" + sel.value, true); renderView();
+  });
   box.querySelectorAll("[data-blanc]").forEach(b => b.onclick = () => { const p = P[+b.dataset.blanc]; blancLaunch(p.x, p.t); });
 }
 // Lance la série du jour d'un objectif (bouton Réviser, et blocs du programme dans « Cours »)

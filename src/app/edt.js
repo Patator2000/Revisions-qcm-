@@ -88,6 +88,10 @@ function edtColor(t){
 const EDT_UI = {week: 0, day: null, sel: null, mode: null};
 // Contrôles (toutes les matières) et dossiers à rendre, pour les placer dans l'emploi du temps
 const EDT_SUBJ = {anat: /anat/i, physio: /physio/i, natation: /natation/i, lutte: /lutte/i};
+// Rendez-vous obligatoires hors emploi du temps de la fac (comptent comme des cours dans le programme)
+const EDT_EXTRA = [{s: "2026-12-09T15:45", e: "2026-12-09T17:15", t: "Table ronde C3P (obligatoire, -2 pts si absent)", l: "Amphi Thémis 11"}];
+function edtExtra(){ return EDT_EXTRA.map(x => ({s: new Date(x.s + ":00").getTime(), e: new Date(x.e + ":00").getTime(), t: x.t, l: x.l, u: "extra|" + x.s}))
+  .filter(x => !EDT.list.some(e => e.s < x.e && x.s < e.e && /table/i.test(e.t))); }
 function edtExams(){
   const at = (date, txt) => { const d = new Date(date + "T00:00:00"), m = String(txt || "").match(/(\d{1,2})\s*h\s*(\d{2})?/);
     return {day: d, s: m ? new Date(date + "T" + m[1].padStart(2, "0") + ":" + (m[2] || "00") + ":00").getTime() : null}; };
@@ -135,7 +139,9 @@ function edtTasks(){
   (typeof RENDUS !== "undefined" ? RENDUS : []).forEach(r => {
     const end = new Date(r.date + "T" + (String(r.h || "").match(/\d+/) || ["20"])[0].padStart(2, "0") + ":00:00").getTime();
     if (end <= now || !r.effort) return;
-    const days = Math.max(1, Math.ceil((end - now) / 864e5)), per = Math.max(45, Math.min(180, Math.round(r.effort * 60 / days / 15) * 15));
+    // ce qui reste du dossier (effort x part non faite), réparti jusqu'à la date limite ; dossier fini : plus de bloc
+    const left = typeof renduLeft === "function" ? renduLeft(r) : r.effort; if (left <= 0.1) return;
+    const days = Math.max(1, Math.ceil((end - now) / 864e5)), per = Math.max(30, Math.min(180, Math.round(left * 60 / days / 15) * 15));
     T.push({kind: "dos", t: r.label, sub: r.sub, end, min: () => per, why: `à rendre ${edtDay(end).toLowerCase()} avant ${r.h}`});
   });
   return T.sort((a, b) => a.end - b.end);
@@ -272,7 +278,7 @@ function edtRender(){
   if (typeof SB_USER === "undefined" || !SB_USER) { box.innerHTML = `<p class="muted">Connecte-toi à ton profil pour voir tes cours.</p>`; return; }
   const now = Date.now(), mob = window.innerWidth <= 700;
   const inDay = (e, d) => new Date(e.s).toDateString() === d.toDateString();
-  const vis = EDT.list.filter(e => !edtHidden(e)), hid = EDT.list.filter(e => edtHidden(e) && e.e > now);
+  const vis = EDT.list.concat(edtExtra()).filter(e => !edtHidden(e)), hid = EDT.list.filter(e => edtHidden(e) && e.e > now);
   const visP = vis.filter(e => !edtFini(e));
   // 7 jours à partir d'aujourd'hui, week-end compris (les jours passés laissent la place à ceux de la semaine suivante)
   const work = [...Array(35)].map((_, i) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
