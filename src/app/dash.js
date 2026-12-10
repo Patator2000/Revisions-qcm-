@@ -440,15 +440,21 @@ function planTime(p){
 // Score estimé à un CCI (QCM et vrai/faux) : chance de réussir chaque question d'après son niveau
 // (jamais vue 40 %, ratée la dernière fois 35 %, puis 60, 80, 90, 95 % selon les bonnes réponses d'affilée), moyenne sur les thèmes.
 // Pour atteindre l'objectif, on reprend d'abord les questions les plus faibles : une question revue monte à 85 % en 1,5 réponse en moyenne.
-function scoreData(x, t, th){
+// raw = true : estimation brute d'après les niveaux, sans le recalage par l'examen blanc
+function scoreData(x, t, th, raw){
   const P = l => l === null ? 0.4 : [0.35, 0.6, 0.8, 0.9, 0.95, 0.95][Math.min(5, l)], ps = [], perF = {};
   ["qcm", "vf"].filter(f => (x.F[f] || []).length).forEach(f => x.F[f].forEach((q, i) => {
     if (!th.has(q[1]) || qLocked(q)) return; const v = P(levelK(x, x.K[f][i])); ps.push(v); if (v < 0.85) perF[f] = (perF[f] || 0) + 1; }));
-  const n = ps.length || 1, est = ps.reduce((a, b) => a + b, 0) / n * 100, goal = t.score;
+  const n = ps.length || 1, goal = t.score; let est = ps.reduce((a, b) => a + b, 0) / n * 100;
+  // examen blanc fait : c'est la meilleure mesure du niveau réel. L'estimation est recalée de l'écart constaté le jour du blanc,
+  // puis elle remonte au fil des révisions.
+  const B = !raw && typeof blancSum === "function" ? (blancSum(x, t.id) || blancSum(x, "")) : null;
+  const cal = B && B.done ? (B.est0 !== undefined && B.est0 !== null ? B.pct - B.est0 : B.pct - est) : null;
+  if (cal !== null) est = Math.max(0, Math.min(100, est + Math.min(0, cal) + Math.max(0, cal) * 0.5)); // un blanc meilleur que prévu compte à moitié (part de chance)
   let gap = (goal - est) / 100 * n, k = 0;
   for (const v of ps.sort((a, b) => a - b)) { if (gap <= 0) break; gap -= Math.max(0, 0.85 - v); k++; }
   const fmt = Object.keys(perF).sort((a, b) => perF[b] - perF[a])[0] || "qcm";
-  return {est, goal, need: est >= goal ? 0 : Math.ceil(k * 1.5), fmt};
+  return {est, goal, need: est >= goal ? 0 : Math.ceil(k * 1.5), fmt, blanc: B};
 }
 function scoreRow(p, n, day){
   const S = p.Sc, ok = S.est >= S.goal, sec = planSec(p.x.id, p.bestFmt), mins = Math.round(S.need * sec / 60);
@@ -483,9 +489,12 @@ function planOffs(){
 }
 // À 3 jours ou moins du contrôle : bouton « Examen blanc » (toutes les questions des QCM d'entraînement, mélangées)
 function planBlanc(p, n){
-  if (p.d > 3 || typeof blancConfig !== "function") return "";
-  const c = blancConfig(p.x, p.t); if (!c) return "";
-  return ` <button class="btn small ghost" data-blanc="${n}" title="${esc(c.txt)}">Examen blanc</button>`;
+  const B = typeof blancSum === "function" ? (blancSum(p.x, p.t.id) || (p.t.score ? blancSum(p.x, "") : null)) : null;
+  const info = B ? `<div class="plan-bl small">Examen blanc${B.done < B.parts ? ` (${B.done}/${B.parts} parties)` : ""} : <b>${Math.round(B.pct)} %</b>${B.rec ? " (reconstitué)" : ""}${B.wrong.length ? ` · ${B.wrong.length} erreur${B.wrong.length > 1 ? "s" : ""}` : ""}</div>` : "";
+  const err = B && B.wrong.length ? ` <button class="btn small${p.d <= 1 ? " primary" : " ghost"}" data-blerr="${n}" title="Les questions ratées à l'examen blanc">Mes erreurs (${B.wrong.length})</button>` : "";
+  const c = p.d <= 3 && typeof blancConfig === "function" ? blancConfig(p.x, p.t) : null;
+  const bl = c ? `<button class="btn small ghost" data-blanc="${n}" title="${esc(c.txt)}">Examen blanc</button>` : "";
+  return (bl || err ? `<div class="plan-more">${bl}${err}</div>` : "") + info;
 }
 function renderPlan(){
   const box = $("plan"); if (!box) return;
@@ -515,6 +524,7 @@ function renderPlan(){
     edtToggle("dos|" + sel.dataset.dos + "|" + sel.value, true); renderView();
   });
   box.querySelectorAll("[data-blanc]").forEach(b => b.onclick = () => { const p = P[+b.dataset.blanc]; blancLaunch(p.x, p.t); });
+  box.querySelectorAll("[data-blerr]").forEach(b => b.onclick = () => { const p = P[+b.dataset.blerr]; blancErrors(p.x, blancSum(p.x, p.t.id) ? p.t.id : ""); });
 }
 // Lance la série du jour d'un objectif (bouton Réviser, et blocs du programme dans « Cours »)
 function planLaunch(p, mins){ {

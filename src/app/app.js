@@ -397,6 +397,44 @@ function blancConfig(x, t, pref){
 function blancKey(x, tid){ return "kinesis-blanc-" + x.id + "-" + (tid || "libre") + "-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"); }
 function blancGet(x, tid){ try { return JSON.parse(localStorage.getItem(blancKey(x, tid))); } catch(e) { return null; } }
 function blancNext(x, t, n, parts){ const st = blancGet(x, t ? t.id : ""); return st && st.n === n && st.parts === parts && st.next < parts ? st.next : 0; }
+// ---- Résultats des examens blancs, pour toutes les matières : gardés dans mem._b (synchronisé comme le reste) ----
+// mem._b = {t, [tid]: {n, parts, at, est0, rec, res: {numéro de partie: {pts, max, wrong: [clés des questions ratées], at}}}}
+// Le pourcentage obtenu sert à recaler l'objectif du contrôle, et les erreurs à une série « erreurs de l'examen blanc ».
+function blancStore(x){ if (!x.mem._b || typeof x.mem._b !== "object") x.mem._b = {t: 0}; return x.mem._b; }
+function blancRecord(x, tid, k, parts, n, pts, max, wrong, est0){
+  const B = blancStore(x), id = tid || "libre", now = Date.now();
+  let r = B[id]; if (!r || k === 0 || r.n !== n || r.parts !== parts || r.rec) r = {n, parts, res: {}}; // partie 1 : nouvel examen blanc
+  r.res[k] = {pts: Math.round(pts * 100) / 100, max, wrong, at: now}; r.at = now; if (est0 !== null && est0 !== undefined) r.est0 = est0;
+  B[id] = r; B.t = now;
+}
+// examen blanc fait avant que le site garde les résultats : reconstitué d'après l'ordre des parties et les dernières réponses
+function blancRebuild(x, id){
+  let st = null; try { st = JSON.parse(localStorage.getItem("kinesis-blanc-" + x.id + "-" + id + "-" + (typeof SB_USER !== "undefined" && SB_USER ? SB_USER.id : "local"))); } catch(e) {}
+  if (!st || !st.order || !st.next) return null;
+  const pn = Math.ceil(st.n / st.parts), res = {};
+  for (let k = 0; k < Math.min(st.next, st.parts); k++) {
+    const ks = st.order.slice(k * pn, (k + 1) * pn), wrong = ks.filter(q => { const m = x.mem[q]; return !m || m.l === 0 || (m.l <= 1 && (m.k || m.n)); });
+    res[k] = {pts: ks.length - wrong.length, max: ks.length, wrong, at: Date.now()};
+  }
+  const B = blancStore(x); B[id] = {n: st.n, parts: st.parts, res, at: Date.now(), rec: true}; B.t = Date.now();
+  if (typeof scheduleSave === "function") scheduleSave(x);
+  return B[id];
+}
+// bilan d'un examen blanc : pourcentage sur toutes les parties faites, erreurs, nombre de parties
+function blancSum(x, tid){
+  const id = tid || "libre", B = x.mem && x.mem._b;
+  const r = (B && B[id] && B[id].res) ? B[id] : blancRebuild(x, id); if (!r) return null;
+  const P = Object.values(r.res); if (!P.length) return null;
+  const pts = P.reduce((a, b) => a + b.pts, 0), max = P.reduce((a, b) => a + b.max, 0);
+  return {pct: max ? Math.max(0, pts / max * 100) : 0, done: P.length, parts: r.parts, wrong: [...new Set(P.flatMap(z => z.wrong))], est0: r.est0, at: r.at, rec: !!r.rec};
+}
+// série d'entraînement sur les erreurs de l'examen blanc
+function blancErrors(x, tid){
+  const B = blancSum(x, tid); if (!B || !B.wrong.length) return;
+  S = x; let f = null, list = [];
+  for (const ff of ["qcm", "vf", "open"].filter(ff => x.F[ff] && x.F[ff].length)) { const L = x.K[ff].map((k, i) => B.wrong.includes(k) ? i : -1).filter(i => i >= 0); if (L.length > list.length) { list = L; f = ff; } }
+  if (!f) return; fmt = S.fmt = f; sim = null; go("subject"); start(shuffle(list), null);
+}
 // examen blanc lancé depuis un objectif (à l'approche du contrôle)
 function blancLaunch(x, t){
   S = x; S.target = t.id; fmt = S.fmt = (blancConfig(x, t) || {}).fmt || fmt; go("subject"); $("simStart").click();
@@ -491,7 +529,7 @@ $("simStart").onclick = () => {
     try { localStorage.setItem(blancKey(S, cfg.tid), JSON.stringify(st)); } catch(e) {}
     list = st.order.slice(cfg.k * cfg.pn, (cfg.k + 1) * cfg.pn).map(k => byK.get(k));
   }
-  sim = {label: cfg.label, blanc: cfg.p1 && cfg.parts > 1 ? {tid: cfg.tid, k: cfg.k, parts: cfg.parts} : null};
+  sim = {label: cfg.label, blanc: cfg.p1 ? {tid: cfg.tid, k: cfg.k, parts: cfg.parts, n: cfg.n} : null};
   start(list, cfg.sec);
 };
 // ---- chronomètre (mode examen et simulations uniquement)
@@ -859,7 +897,14 @@ function finish(timeUp){
   $("redoErr").onclick = () => { sim = null; start(shuffle(redo.slice()), (fmt !== "open" && opts.mode === "exam") ? redo.length * S.RATE[fmt] : null); };
   // examen blanc en parties : la partie est faite, on passe à la suivante (ou on remélange après la dernière)
   const bl = sim && sim.blanc, nb = $("blancNext");
-  if (bl) { const st = blancGet(S, bl.tid); if (st && st.next === bl.k) { st.next = bl.k + 1; try { localStorage.setItem(blancKey(S, bl.tid), JSON.stringify(st)); } catch(e) {} } }
+  if (bl) { const st = blancGet(S, bl.tid); if (st && st.next === bl.k) { st.next = bl.k + 1; try { localStorage.setItem(blancKey(S, bl.tid), JSON.stringify(st)); } catch(e) {} }
+    // résultat de la partie : pour recaler l'objectif et revoir les erreurs (toutes les matières)
+    const tg = S.TARGETS.find(x => x.id === bl.tid), all = Object.keys(S.THEMES);
+    const est0 = tg && tg.score && typeof scoreData === "function" ? scoreData(S, tg, new Set(tg.themes === "all" ? all : tg.themes.filter(z => all.includes(z))), true).est : null;
+    blancRecord(S, bl.tid, bl.k, bl.parts, bl.n || deck.length, Math.max(0, pts), mxAll, review.map(i => keys()[deck[i]]), est0);
+    const B = blancSum(S, bl.tid);
+    if (B && B.done > 1) $("scoreDetail").textContent += ` · Examen blanc, ${B.done} partie${B.done > 1 ? "s" : ""} sur ${B.parts} : ${Math.round(B.pct)} % au total`;
+  }
   nb.classList.toggle("hidden", !(bl && bl.k + 1 < bl.parts));
   if (bl && bl.k + 1 < bl.parts) { nb.textContent = `Partie ${bl.k + 2}/${bl.parts}`; nb.onclick = () => { const t = S.TARGETS.find(x => x.id === bl.tid); S.target = bl.tid || null; sim = null; go("subject"); $("simStart").click(); }; }
   flush(S); go("result");
