@@ -17,12 +17,12 @@ const SUBJECTS = {
     F: {vf: ANAT_Q, qcm: [], open: []}, THEMES: ANAT_THEMES, PARTS: ANAT_PARTS,
     FOCUS: ["Q5","Q6","T5","T6","C5","C6"], doc: "qcm-anat-A", ls: "qcm-anat-A-progress-v1",
     RATE: {vf: 37.5, qcm: 60},
-    exam: "2 CCI (Partie A), 40 questions en 25 min : CCI 1 (CM et TD 1 à 3), CCI 2 (CM et TD 1 à 6) la semaine du 30 novembre, rattrapage la semaine du 7 décembre. Pas de CCI 3. CCI 2e chance sur les CM et TD 1 à 6, semaine du 14 décembre ou du 4 janvier.",
+    exam: "2 CCI (Partie A), 40 questions en 25 min : CCI 1 (CM et TD 1 à 3), CCI 2 (CM et TD 1 à 6) la semaine du 30 novembre, rattrapage la semaine du 7 décembre. Pas de CCI 3. CCI 2e chance facultatif sur les CM et TD 1 à 6 (100 questions en 45 min), semaine du 4 janvier.",
     SCOPE: ["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"],
     TARGETS: [
       {id:"cci1", label:"CCI 1", date:"2026-10-05", desc:"CM et TD 1 à 3", themes:["Q1","Q2","Q3","T1","T2","T3","C1","C2","C3"], sim:{n:40, sec:1500}},
       {id:"cci2r", label:"CCI 2", score: 85, desc:"CM et TD 1 à 6 · annulé le 8 décembre, nouvelle date à venir", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:40, sec:1500}},
-      {id:"second", label:"CCI 2e chance", date:"2026-12-14", week:true, score: 85, desc:"CM et TD 1 à 6", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
+      {id:"second2", label:"CCI 2e chance", date:"2027-01-04", week:true, score: 85, desc:"CM et TD 1 à 6, 100 questions en 45 min, facultatif (remplace la moins bonne note de CCI si meilleure) · semaine du 4 janvier, jour exact à venir", themes:["Q1","Q2","Q3","Q4","Q5","Q6","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5","C6"], sim:{n:100, sec:2700}}
     ]
   },
   physio: {
