@@ -68,6 +68,7 @@ for (const id in SUBJECTS) {
   const S = SUBJECTS[id];
   S.id = id; S.FOCUSSET = new Set(S.FOCUS);
   S.K = {}; for (const f in S.F) S.K[f] = S.F[f].map(q => qLocked(q) ? q[2].lock : (f === "vf" ? "" : PREFIX[f]) + hkey(q[2]));
+  if (S.F.qcm) S.F.qcm.forEach(q => { if (!qLocked(q)) mixMCQ(q); });
   S.mem = {}; S.ref = null; S.saving = false; S.dirty = false; S.timer = null;
   S.sel = new Set(Object.keys(S.THEMES)); S.fmt = (S.FMT0 && S.F[S.FMT0] && S.F[S.FMT0].length) ? S.FMT0 : ["vf","qcm","open"].find(f => S.F[f] && S.F[f].length) || "vf"; S.target = null; S.sess = null;
   S.TARGETS = S.TARGETS || []; S.RATE = S.RATE || {vf: 30, qcm: 60};
@@ -75,6 +76,21 @@ for (const id in SUBJECTS) {
 // Question Kinésis+ pas encore chargée : [partie, thème, {lock: clé}] (voir tools/contenu.js)
 function qImg(q){ const v = fmt === "vf" ? q[5] : fmt === "qcm" ? q[6] : null; return typeof v === "string" && /^img\//.test(v) ? v : ""; }
 function qLocked(q){ return !!q && q[2] !== null && typeof q[2] === "object" && !Array.isArray(q[2]); }
+// Mélange des propositions de QCM : ordre stable dans la journée (une session reprise garde ses cases), différent chaque jour.
+// « Aucune des propositions » reste en dernier ; les lettres citées dans l'explication suivent le mélange.
+function mixMCQ(q){
+  const n = q[3].length; if (n < 2 || !Array.isArray(q[4])) return;
+  const last = /^(aucune|toutes les)/i.test(q[3][n - 1]) ? n - 1 : n;
+  const idx = [...Array(last).keys()];
+  let r = parseInt(hkey(new Date().toISOString().slice(0, 10) + q[2]).slice(1), 36) || 1;
+  const rnd = () => { r = (r * 1103515245 + 12345) >>> 0; return r / 4294967296; };
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  if (last < n) idx.push(n - 1);
+  const pos = []; idx.forEach((o, k) => pos[o] = k);
+  q[3] = idx.map(o => q[3][o]); q[4] = q[4].map(o => pos[o]).sort((a, b) => a - b);
+  if (typeof q[5] === "string") q[5] = q[5].replace(/(^|[\s(;,.])([A-E])(?=(\s*(:|\)|est |et [A-E]|ou [A-E]|vrai|faux|décrit|caractérise|sont|surlign))|(?<=(et|ou|seule|seules|les|propositions?) [A-E])\b)/g,
+    (m, pre, L) => pre + "ABCDE"[pos["ABCDE".indexOf(L)]]);
+}
 function hkey(s){ let h = 5381; for (let i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0; return "q" + h.toString(36); }
 
 const $ = id => document.getElementById(id);
