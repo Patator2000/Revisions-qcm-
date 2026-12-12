@@ -182,11 +182,19 @@ function setSave(){
     : storeMode === "local" ? "Sauvegarde du compte indisponible : progression gardée dans ce navigateur uniquement."
     : storeMode === "none" ? "Aucune sauvegarde possible ici : progression perdue en fermant la page." : "";
 }
+// Remise à zéro ponctuelle (une seule fois par compte, synchronisée) : questions réécrites, l'ancienne maîtrise ne vaut plus.
+const MEM_RESET = {physio: {id: "_r1", keys: ["mq1gfzd66","mqymx046","mqwudjhf","mqwqync","mqy3nyup","mq4er1if","mq1flwouv","mqrf2f07","mq1srgklh","mqxwsdag","mqvnd6sa","mq1uzk74o","mq1s34l03","mq65gff2","mqybjx54","mqt9uq6m","mqg1ldue","mq9pgxwb","mq4sx2x5","mq1766aob","mq75wdjr","mq1321r8n","mq17ndya1","mq1jvuy5l","mq1rijeq8","mqtmnuve","mq40b1pl","mqoqg39r","mq7c1k3c","mq18js7dr","mqjloj20","mq10rs1av","mqswvg3x","mqagirk0","mqujnm7b","mq1cjarxx","mqhcoi5i","mqk71scy","mq13ko2wa","mq6419h1","mq1rsduly","mqkhj0wp","mq1f0or7t","mq1owc47i","mq2pzgfc","mq121nm09","mqnbuhmu","mqy4oz9r","mq1nzkyo3","mqss0sos","mq1yrzrzz","mq1pwxu1s","mq1qeas7f","mqubavip","mq1q737kw","mqst19f4","mq1lv6oj6","mq1ehgukm","mq1fpk8s","mq1j7rl39","mq1f35jdh","mq1tohg7","mq1s0fh0s","mq1263h05","mq1u54tkn","mq1coqrin","mq174f4kk","mq4iywp8","mq1d9001a","mq9sgnks","mq8ivrmn","mq1egzvyy","mq134qbvj","mq1jfajk7","mq1n14rnw","mqml91rn","mqqvon5v","mq1mjphkg","mq1fsa4bm","mqw7845a","mqclsvki","mqi19rw0","mq1glhr04","mq17szqou","mq1d5sgfh","mq1w3qk63","mq163a6o6","mq5usm32","mq12f71up","mq1ys1d4z","mqz248b6","mq1ffyknn","mqj2982r","mq10spg55","mq1vo8nti","mq1qyf46u","mq5x44bw","mqpgrzoo","mq12112m2","mq1xannsg"]}};
+function memReset(x){
+  const R = MEM_RESET[x.id]; if (!R || !x.mem || x.mem[R.id]) return false;
+  const t = Date.now(); let n = 0;
+  for (const k of R.keys) { const m = x.mem[k]; if (m && m.l >= 4) { x.mem[k] = Object.assign({}, m, {l: 0, t}); n++; } }
+  x.mem[R.id] = {t, n}; return true;
+}
 async function initStore(){
   const live = Object.values(SUBJECTS).filter(x => fmtList(x).length);
   const locals = {}; live.forEach(x => locals[x.id] = lsLoad(x));
   if (window.SUPA_URL && typeof supaStart === "function") {
-    if (await supaStart(live, locals)) { storeMode = "account"; live.forEach(lsSave); storeReady = true; setSave(); renderView(); return; }
+    if (await supaStart(live, locals)) { storeMode = "account"; live.forEach(x => { if (memReset(x)) scheduleSave(x); }); live.forEach(lsSave); storeReady = true; setSave(); renderView(); return; }
   }
   let timer; const timeout = new Promise(r => { timer = setTimeout(() => r("timeout"), 10000); });
   try {
@@ -213,6 +221,7 @@ async function initStore(){
     for (const x of live) { if (locals[x.id]) x.mem = locals[x.id]; x.sess = lsLoadSess(x); }
     storeMode = lsSave(live[0]) ? "local" : "none";
   }
+  live.forEach(x => { if (memReset(x) && storeMode === "account") scheduleSave(x); });
   live.forEach(lsSave);
   storeReady = true; setSave(); renderView();
 }
