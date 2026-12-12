@@ -14,13 +14,13 @@
 :root{
   --bg:#f5f6f8;--surface:#ffffff;--surface2:#f0f2f5;--ink:#15181d;--muted:#667080;--line:#e2e5ea;
   --accent:#2f5fd0;--accent-soft:#e8eefc;--ok:#1b7f4b;--ok-soft:#e5f5ec;--ko:#c0352b;--ko-soft:#fcebea;--warn:#9a6a00;--warn-soft:#fdf4dc;
-  --anat:#2f5fd0;--anat-soft:#e8eefc;--physio:#0f8a7e;--physio-soft:#e1f4f1;--natation:#7a4fd6;--natation-soft:#f0eafc;--lutte:#b8326a;--lutte-soft:#fbe8f0;--mails:#d9480f;--mails-soft:#fdeee6;--notes:#2b8a3e;--notes-soft:#e6f4ea;--edt:#0b7285;--edt-soft:#e3f4f7;
+  --anat:#2f5fd0;--anat-soft:#e8eefc;--physio:#0f8a7e;--physio-soft:#e1f4f1;--natation:#7a4fd6;--natation-soft:#f0eafc;--lutte:#b8326a;--lutte-soft:#fbe8f0;--mails:#d9480f;--mails-soft:#fdeee6;--notes:#2b8a3e;--notes-soft:#e6f4ea;--edt:#0b7285;--edt-soft:#e3f4f7;--sport:#c2410c;--sport-soft:#fdeee4;
   --r:14px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#111317;--surface:#1a1d23;--surface2:#22262d;--ink:#e9ebef;--muted:#99a1ad;--line:#2d323a;
   --accent:#7ea2ff;--accent-soft:#1f2a44;--ok:#5ccf8f;--ok-soft:#16301f;--ko:#ff8b80;--ko-soft:#3a1e1c;--warn:#e7c063;--warn-soft:#352c14;
-  --anat:#7ea2ff;--anat-soft:#1f2a44;--physio:#4fd1c0;--physio-soft:#143330;--natation:#b79cff;--natation-soft:#2a2044;--lutte:#ff7fb0;--lutte-soft:#3d1a2a;--mails:#ff9a62;--mails-soft:#3a2417;--notes:#69db7c;--notes-soft:#16301d;--edt:#66d9e8;--edt-soft:#123036;--shadow:none}
+  --anat:#7ea2ff;--anat-soft:#1f2a44;--physio:#4fd1c0;--physio-soft:#143330;--natation:#b79cff;--natation-soft:#2a2044;--lutte:#ff7fb0;--lutte-soft:#3d1a2a;--mails:#ff9a62;--mails-soft:#3a2417;--notes:#69db7c;--notes-soft:#16301d;--edt:#66d9e8;--edt-soft:#123036;--sport:#fb923c;--sport-soft:#3a2214;--shadow:none}
   .btn.primary{color:#0b1220}}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -434,6 +434,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 @media (prefers-color-scheme:dark){.copie-f{color:#ffb070}}
 .fiche-att{margin:4px 0 2px}
 .plan-note{position:relative}
+.sp-sec{padding:12px 0;border-top:1px solid var(--line,#e5e7eb)}.sp-sec:first-child{border-top:0}.sp-sec h4{margin:0 0 6px}.sp-sec p{margin:6px 0}
+.sp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.sp-kpi>div{background:var(--sport-soft);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.sp-kpi b{font-size:1.15em;color:var(--sport)}.sp-kpi span{font-size:.85em}.sp-rk{opacity:.75}
+.sp-tab{width:100%;border-collapse:collapse;font-size:.9em}.sp-tab th,.sp-tab td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line,#e5e7eb)}
 .subj.notes-new{box-shadow:0 0 0 2px var(--notes)}
 .notes-head{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 6px}
 .notes-ue{padding:10px 0;border-top:1px solid var(--line)}
@@ -582,6 +586,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 </section>
 
 <!-- Notes TOMUSS -->
+<section id="v-sport" class="hidden">
+  <div class="card"><div class="mail-title"><span>Sport · natation</span></div><div id="sportBody"></div></div>
+</section>
+
 <section id="v-notes" class="hidden">
   <div class="card"><div class="mail-title"><span>Notes</span></div><div id="notesBody"></div></div>
 </section>
@@ -3159,12 +3167,13 @@ async function flush(Sx){
 // ================= Navigation =================
 function go(v){ view = v; renderView(); window.scrollTo(0,0); saveRoute(); }
 function renderView(){
-  ["home","mails","notes","edt","subject","quiz","result"].forEach(v => $("v-"+v).classList.toggle("hidden", v !== view));
+  ["home","mails","notes","edt","sport","subject","quiz","result"].forEach(v => $("v-"+v).classList.toggle("hidden", v !== view));
   const c = $("crumb");
   const parts = [`<button data-go="home"><span class="cr-long">Tableau de bord</span><span class="cr-short">Accueil</span></button>`];
   if (view === "mails") parts.push(`<span class="sep">/</span><span class="here">Mails</span>`);
   else if (view === "notes") parts.push(`<span class="sep">/</span><span class="here">Notes</span>`);
   else if (view === "edt") parts.push(`<span class="sep">/</span><span class="here">Cours</span>`);
+  else if (view === "sport") parts.push(`<span class="sep">/</span><span class="here">Sport</span>`);
   else if (view !== "home" && S) parts.push(`<span class="sep">/</span>`, view === "subject" ? `<span class="here">${S.name}</span>` : `<button data-go="subject">${S.name}</button>`);
   if (view === "quiz") parts.push(`<span class="sep">/</span><span class="here">${sim ? sim.label : fmtName(fmt)}</span>`);
   if (view === "result") parts.push(`<span class="sep">/</span><span class="here">Bilan</span>`);
@@ -3178,6 +3187,7 @@ function renderView(){
   if (view === "subject") renderSubject();
   if (view === "notes" && typeof notesOnView === "function") notesOnView();
   if (view === "edt" && typeof edtOnView === "function") edtOnView();
+  if (view === "sport" && typeof sportOnView === "function") sportOnView();
 }
 
 // ================= Accueil =================
@@ -3185,7 +3195,7 @@ function renderHome(){
   try { renderDash(); } catch(e) { console.warn("dash", e); }
   if (typeof renderPlan === "function") renderPlan();
   const mine = Object.values(SUBJECTS).filter(x => fmtList(x).length && modOn(x.id));
-  $("homeEmpty").classList.toggle("hidden", mine.length > 0 || modOn("mails") || modOn("notes") || modOn("edt"));
+  $("homeEmpty").classList.toggle("hidden", mine.length > 0 || modOn("mails") || modOn("notes") || modOn("edt") || modOn("sport"));
   $("dash").classList.toggle("hidden", !mine.length); $("dashH2").classList.add("hidden");
   $("modPanelBox").innerHTML = modPanelOpen ? modulesPanel() : ""; bindModulesPanel($("modPanelBox"));
   $("subjects").innerHTML = mine.map(x => {
@@ -3199,11 +3209,12 @@ function renderHome(){
       <div class="foot"><span class="q-n">${sm.total} questions</span><span title="maîtrisé">${storeReady ? `${pct} %` : "..."}</span></div>
 ` : ""}
     </button>`;
-  }).join("") + (modOn("edt") ? edtCard() : "") + (modOn("notes") ? notesCard() : "") + (modOn("mails") ? mailsCard() : "");
+  }).join("") + (modOn("sport") ? sportCard() : "") + (modOn("edt") ? edtCard() : "") + (modOn("notes") ? notesCard() : "") + (modOn("mails") ? mailsCard() : "");
   $("homeEmptyBtn").onclick = () => { modPanelOpen = true; renderHome(); };
   const mc = $("subjects").querySelector('[data-mod-open="mails"]'); if (mc) mc.onclick = () => go("mails");
   if (modOn("notes")) { bindNotesCard(); notesFetch(false); }
   if (modOn("edt")) { bindEdtCard(); edtFetch(false); }
+  if (modOn("sport")) bindSportCard();
   if (typeof mailOnHome === "function") mailOnHome();
   $("subjects").querySelectorAll(".subj[data-s]").forEach(b => b.onclick = () => {
     const x = SUBJECTS[b.dataset.s]; if (!fmtList(x).length) return;
@@ -4274,7 +4285,7 @@ let routeRestoring = false;
 function saveRoute(){ if (routeRestoring) return; try { localStorage.setItem("qcm-route", JSON.stringify({v: view, s: S ? S.id : null, at: Date.now()})); } catch(e) {} }
 function restoreRoute(){
   let r = null; try { r = JSON.parse(localStorage.getItem("qcm-route") || "null"); } catch(e) {}
-  if (!r || !r.s || !SUBJECTS[r.s] || r.v === "home" || r.v === "mails" || r.v === "notes" || r.v === "edt") return;
+  if (!r || !r.s || !SUBJECTS[r.s] || r.v === "home" || r.v === "mails" || r.v === "notes" || r.v === "edt" || r.v === "sport") return;
   if (Date.now() - (r.at || 0) > 12 * 3600e3) return; // trop ancien : on repart de l'accueil
   const x = SUBJECTS[r.s]; if (!fmtList(x).length) return;
   routeRestoring = true;
@@ -5435,6 +5446,86 @@ function edtDrag(box, G){
   });
 }
 function edtOnView(){ edtRender(); edtFetch(false); }
+
+// ================= Module « Sport » : tests de natation analysés =================
+// Données : les temps de Thomas (fichiers de tests du groupe) et, pour le groupe, seulement des repères anonymes
+// (nombre de nageurs, médiane, meilleur, rang de Thomas), calculés une fois à partir des fichiers. Aucun nom d'un autre nageur ici.
+MODULE_EXTRA.sport = {id: "sport", name: "Sport", desc: "Tes tests de natation analysés : vitesse critique, allures d'entraînement, résistance à la fatigue, comparaison au groupe.",
+  icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="6" r="2"/><path d="M3 18c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/><path d="m6 14 4-4 3 2 3-3"/></svg>'};
+const SPORT = {
+  tests: [
+    {d: "2026-11-05", k: "15", label: "4 x 15 m, récup 60 s", t: [8.2, 8.3, 8.4, 8.4]},
+    {d: "2026-11-05", k: "50x4", label: "4 x 50 m, récup 30 s", t: [29.4, 31.6, 33.6, 33.6]},
+    {d: "2026-11-19", k: "25x6", label: "6 x 25 m, départ 40 s", t: [13.05, 13.70, 14.24, 14.42, 14.29, 14.70]},
+    {d: "2026-12-07", k: "50", label: "50 m", t: [28.34]},
+    {d: "2026-12-07", k: "100", label: "100 m (passage 31,39)", t: [64.55], p: 31.39},
+    {d: "2026-12-10", k: "200", label: "200 m (par 50)", t: [142], s: [32, 36, 38, 36]}
+  ],
+  // repères du groupe : v = Thomas, med = médiane, best = meilleur, n = nageurs, rank = rang de Thomas (1 = meilleur)
+  grp: {"cs":{"med":1.318,"best":1.419,"n":9,"rank":6},"dp":{"med":13.413,"best":15.757,"n":9,"rank":4},"t400":{"med":293.724,"best":272.558,"n":9,"rank":5},"res":{"med":1.341,"best":1.395,"n":9,"rank":5},"f50x4":{"med":8.804,"best":1.329,"n":14,"rank":11},"f25x6":{"med":11.094,"best":1.499,"n":11,"rank":9},"f15":{"med":1.117,"best":-6.25,"n":14,"rank":10},"ps":{"med":7,"best":0,"n":9,"rank":2},"cv":{"med":7.756,"best":4.791,"n":9,"rank":3},"t200":{"med":142,"best":132,"n":9,"rank":5},"t100":{"med":64.55,"best":60.12,"n":11,"rank":6},"t50":{"med":29.03,"best":26.51,"n":11,"rank":5},"d100":{"med":3.565,"best":1.77,"n":10,"rank":1}},
+  hevy: 0 // séances de salle trouvées sur le compte Hevy connecté (aucune au 13 déc.)
+};
+function spT(s){ s = Math.round(s * 10) / 10; const m = Math.floor(s / 60), r = s - m * 60; const rs = r.toFixed(Math.abs(r % 1) > 0.04 ? 1 : 0).replace(".", ","); return m ? `${m}'${r < 10 ? "0" : ""}${rs}` : rs + " s"; }
+function spN(x, d){ return (Math.round(x * 10 ** (d || 0)) / 10 ** (d || 0)).toString().replace(".", ","); }
+function spGet(k){ return SPORT.tests.find(t => t.k === k); }
+function sportCalc(){
+  const t50 = spGet("50").t[0], t100 = spGet("100").t[0], t200 = spGet("200").t[0];
+  const T = [t50, t100, t200], X = [50, 100, 200], mt = T.reduce((a, b) => a + b) / 3, mx = X.reduce((a, b) => a + b) / 3;
+  const cs = T.reduce((a, t, i) => a + (t - mt) * (X[i] - mx), 0) / T.reduce((a, t) => a + (t - mt) ** 2, 0), dp = mx - cs * mt;
+  const drop = k => { const a = spGet(k).t; return (a[a.length - 1] - a[0]) / a[0] * 100; };
+  const s = spGet("200").s, mean = s.reduce((a, b) => a + b) / 4;
+  const cv = Math.sqrt(s.reduce((a, x) => a + (x - mean) ** 2, 0) / 4) / mean * 100;
+  return {cs, dp, p100: 100 / cs, t400: (400 - dp) / cs, t800: (800 - dp) / cs, res: (50 / t50) / cs,
+    f50x4: drop("50x4"), f25x6: drop("25x6"), f15: drop("15"), ps: (s[2] + s[3]) - (s[0] + s[1]), cv, s, mean,
+    d100: (t100 - spGet("100").p) - spGet("100").p, t50, t100, t200};
+}
+function spRank(k, low, dg){ const g = SPORT.grp[k]; if (!g) return ""; return `<span class="sp-rk">${g.rank}<sup>${g.rank === 1 ? "er" : "e"}</sup> sur ${g.n} · médiane ${low === "t" ? spT(g.med) : spN(g.med, dg === undefined ? 1 : dg)}${low === "%" ? " %" : ""}</span>`; }
+function sportCard(){
+  const c = sportCalc();
+  return `<button class="subj" data-mod-open="sport" style="--c:var(--sport);--cs:var(--sport-soft)">
+    <div class="ico">${MODULE_EXTRA.sport.icon}</div><h3>Sport</h3>
+    <div class="foot"><span>seuil ${spT(c.p100)} /100</span><span>400 ≈ ${spT(c.t400)}</span></div></button>`;
+}
+function bindSportCard(){ const c = $("subjects").querySelector('[data-mod-open="sport"]'); if (c) c.onclick = () => go("sport"); }
+function sportRender(){
+  const box = $("sportBody"); if (!box || view !== "sport") return;
+  const c = sportCalc(), P = c.p100;
+  const z = (a, b) => `${spT(P + a)} à ${spT(P + b)}`;
+  const fGoal = 29.4 * (1 + SPORT.grp.f50x4.med / 100);
+  box.innerHTML = `
+  <div class="sp-sec"><h4>Ton moteur aérobie : la vitesse critique</h4>
+    <p>À partir de ton 50, ton 100 et ton 200, on trace la distance en fonction du temps : la pente donne la vitesse que tu peux tenir longtemps sans exploser (proche de ton seuil), et l'ordonnée ta « réserve » de distance au-dessus.</p>
+    <div class="sp-kpi"><div><b>${spN(c.cs, 2)} m/s</b><span>vitesse critique, soit ${spT(P)} au 100</span>${spRank("cs", "", 2)}</div>
+    <div><b>${spN(c.dp, 1)} m</b><span>réserve anaérobie (D')</span>${spRank("dp")}</div>
+    <div><b>${spT(c.t400)}</b><span>400 m prédit</span>${spRank("t400", "t")}</div>
+    <div><b>${spT(c.t800)}</b><span>800 m prédit (indicatif)</span></div></div>
+    <p class="muted small">Calcul sur 3 tests de jours différents (7 et 10 déc.) : c'est une estimation, à refaire avec un 400 m réel pour vérifier. Le meilleur du groupe est à ${spN(SPORT.grp.cs.best, 2)} m/s, soit ${spT(100 / SPORT.grp.cs.best)} au 100.</p></div>
+  <div class="sp-sec"><h4>Tes allures d'entraînement</h4>
+    <table class="sp-tab"><tr><th>Zone</th><th>Allure au 100</th><th>Exemple de série</th></tr>
+    <tr><td>Récupération, technique</td><td>${z(12, 16)}</td><td>400 souple entre les séries</td></tr>
+    <tr><td>Endurance de base</td><td>${z(6, 9)}</td><td>4 x 300, 20 s de récup</td></tr>
+    <tr><td>Seuil (vitesse critique)</td><td>${z(-1, 1)}</td><td>8 x 100, départ ${spT(Math.ceil((P + 15) / 5) * 5)}</td></tr>
+    <tr><td>VO2max</td><td>${z(-5, -3)}</td><td>6 x 100, récup 30 à 40 s</td></tr>
+    <tr><td>Vitesse</td><td>50 en ${spT(c.t50 + 0.6)} à ${spT(c.t50 + 1.5)}</td><td>8 x 25 vite, récup 40 s</td></tr></table>
+    <p class="muted small">Repères classiques autour de la vitesse critique, à adapter avec ton coach.</p></div>
+  <div class="sp-sec"><h4>Résistance à la répétition des efforts</h4>
+    <p>Combien tu perds entre la première et la dernière répétition quand la récup est courte.</p>
+    <div class="sp-kpi"><div><b>+${spN(c.f50x4, 1)} %</b><span>4 x 50 récup 30 s (29,4 puis 33,6)</span>${spRank("f50x4", "%")}</div>
+    <div><b>+${spN(c.f25x6, 1)} %</b><span>6 x 25 départ 40 s</span>${spRank("f25x6", "%")}</div>
+    <div><b>+${spN(c.f15, 1)} %</b><span>4 x 15 récup 60 s</span>${spRank("f15", "%")}</div></div>
+    <p>C'est ton point faible le plus net : avec une récup longue (15 m, 60 s) tu ne perds presque rien, avec une récup courte tu perds beaucoup plus que la moyenne. Pour rejoindre la médiane du groupe sur le 4 x 50, ton dernier 50 devrait tomber vers ${spT(fGoal)} au lieu de 33,6. Ça se travaille avec des séries courtes à récup incomplète (ex. 8 à 12 x 50 récup 20 s) et en montant la vitesse critique.</p></div>
+  <div class="sp-sec"><h4>Gestion de course</h4>
+    <div class="sp-kpi"><div><b>+${spN(c.ps, 0)} s</b><span>2e 100 du 200 moins le 1er (${c.s.join(" / ")})</span>${spRank("ps")}</div>
+    <div><b>${spN(c.cv, 1)} %</b><span>irrégularité des 50 sur le 200</span>${spRank("cv", "%")}</div>
+    <div><b>${spN(c.d100, 1)} s</b><span>écart entre les deux 50 du 100</span>${spRank("d100", "", 1)}</div>
+    <div><b>${spN(c.res, 2)}</b><span>vitesse sur 50 / vitesse critique</span>${spRank("res", "", 2)}</div></div>
+    <p>Sur une seule distance, tu gères bien ton effort (2<sup>e</sup> du groupe pour l'écart entre les deux moitiés du 200, 1<sup>er</sup> sur le 100). Ce qui te coûte du temps, c'est le moteur aérobie et la récupération entre efforts, pas la gestion de course. Un rapport de ${spN(c.res, 2)} veut dire que ton 50 est ${spN((c.res - 1) * 100, 0)} % plus rapide que ton allure seuil : profil équilibré, dans la moyenne du groupe.</p></div>
+  <div class="sp-sec"><h4>Salle</h4><p>${SPORT.hevy ? "" : "Le compte Hevy connecté ne contient encore aucune séance : dès qu'il y en aura, on pourra ajouter la charge de travail par semaine, les records estimés (1RM) et le lien avec tes temps dans l'eau."}</p></div>
+  <div class="sp-sec"><h4>Tes tests</h4><table class="sp-tab"><tr><th>Date</th><th>Test</th><th>Temps</th></tr>
+    ${SPORT.tests.map(t => `<tr><td>${new Date(t.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</td><td>${t.label}</td><td>${(t.s || t.t).map(x => spN(x, 2)).join(" / ")}${t.s ? " = " + spT(t.t[0]) : ""}</td></tr>`).join("")}</table>
+    <p class="muted small">Le groupe n'apparaît ici qu'en repères anonymes (rang, médiane, meilleur).</p></div>`;
+}
+function sportOnView(){ sportRender(); }
 
 // ================= Poser une question (Claude + liens Google) =================
 let sampleFn = null, sampleOff = false, sampleReady = false;

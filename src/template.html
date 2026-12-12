@@ -9,13 +9,13 @@
 :root{
   --bg:#f5f6f8;--surface:#ffffff;--surface2:#f0f2f5;--ink:#15181d;--muted:#667080;--line:#e2e5ea;
   --accent:#2f5fd0;--accent-soft:#e8eefc;--ok:#1b7f4b;--ok-soft:#e5f5ec;--ko:#c0352b;--ko-soft:#fcebea;--warn:#9a6a00;--warn-soft:#fdf4dc;
-  --anat:#2f5fd0;--anat-soft:#e8eefc;--physio:#0f8a7e;--physio-soft:#e1f4f1;--natation:#7a4fd6;--natation-soft:#f0eafc;--lutte:#b8326a;--lutte-soft:#fbe8f0;--mails:#d9480f;--mails-soft:#fdeee6;--notes:#2b8a3e;--notes-soft:#e6f4ea;--edt:#0b7285;--edt-soft:#e3f4f7;
+  --anat:#2f5fd0;--anat-soft:#e8eefc;--physio:#0f8a7e;--physio-soft:#e1f4f1;--natation:#7a4fd6;--natation-soft:#f0eafc;--lutte:#b8326a;--lutte-soft:#fbe8f0;--mails:#d9480f;--mails-soft:#fdeee6;--notes:#2b8a3e;--notes-soft:#e6f4ea;--edt:#0b7285;--edt-soft:#e3f4f7;--sport:#c2410c;--sport-soft:#fdeee4;
   --r:14px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#111317;--surface:#1a1d23;--surface2:#22262d;--ink:#e9ebef;--muted:#99a1ad;--line:#2d323a;
   --accent:#7ea2ff;--accent-soft:#1f2a44;--ok:#5ccf8f;--ok-soft:#16301f;--ko:#ff8b80;--ko-soft:#3a1e1c;--warn:#e7c063;--warn-soft:#352c14;
-  --anat:#7ea2ff;--anat-soft:#1f2a44;--physio:#4fd1c0;--physio-soft:#143330;--natation:#b79cff;--natation-soft:#2a2044;--lutte:#ff7fb0;--lutte-soft:#3d1a2a;--mails:#ff9a62;--mails-soft:#3a2417;--notes:#69db7c;--notes-soft:#16301d;--edt:#66d9e8;--edt-soft:#123036;--shadow:none}
+  --anat:#7ea2ff;--anat-soft:#1f2a44;--physio:#4fd1c0;--physio-soft:#143330;--natation:#b79cff;--natation-soft:#2a2044;--lutte:#ff7fb0;--lutte-soft:#3d1a2a;--mails:#ff9a62;--mails-soft:#3a2417;--notes:#69db7c;--notes-soft:#16301d;--edt:#66d9e8;--edt-soft:#123036;--sport:#fb923c;--sport-soft:#3a2214;--shadow:none}
   .btn.primary{color:#0b1220}}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -429,6 +429,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 @media (prefers-color-scheme:dark){.copie-f{color:#ffb070}}
 .fiche-att{margin:4px 0 2px}
 .plan-note{position:relative}
+.sp-sec{padding:12px 0;border-top:1px solid var(--line,#e5e7eb)}.sp-sec:first-child{border-top:0}.sp-sec h4{margin:0 0 6px}.sp-sec p{margin:6px 0}
+.sp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.sp-kpi>div{background:var(--sport-soft);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.sp-kpi b{font-size:1.15em;color:var(--sport)}.sp-kpi span{font-size:.85em}.sp-rk{opacity:.75}
+.sp-tab{width:100%;border-collapse:collapse;font-size:.9em}.sp-tab th,.sp-tab td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line,#e5e7eb)}
 .subj.notes-new{box-shadow:0 0 0 2px var(--notes)}
 .notes-head{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 6px}
 .notes-ue{padding:10px 0;border-top:1px solid var(--line)}
@@ -577,6 +581,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 </section>
 
 <!-- Notes TOMUSS -->
+<section id="v-sport" class="hidden">
+  <div class="card"><div class="mail-title"><span>Sport · natation</span></div><div id="sportBody"></div></div>
+</section>
+
 <section id="v-notes" class="hidden">
   <div class="card"><div class="mail-title"><span>Notes</span></div><div id="notesBody"></div></div>
 </section>

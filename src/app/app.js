@@ -242,12 +242,13 @@ async function flush(Sx){
 // ================= Navigation =================
 function go(v){ view = v; renderView(); window.scrollTo(0,0); saveRoute(); }
 function renderView(){
-  ["home","mails","notes","edt","subject","quiz","result"].forEach(v => $("v-"+v).classList.toggle("hidden", v !== view));
+  ["home","mails","notes","edt","sport","subject","quiz","result"].forEach(v => $("v-"+v).classList.toggle("hidden", v !== view));
   const c = $("crumb");
   const parts = [`<button data-go="home"><span class="cr-long">Tableau de bord</span><span class="cr-short">Accueil</span></button>`];
   if (view === "mails") parts.push(`<span class="sep">/</span><span class="here">Mails</span>`);
   else if (view === "notes") parts.push(`<span class="sep">/</span><span class="here">Notes</span>`);
   else if (view === "edt") parts.push(`<span class="sep">/</span><span class="here">Cours</span>`);
+  else if (view === "sport") parts.push(`<span class="sep">/</span><span class="here">Sport</span>`);
   else if (view !== "home" && S) parts.push(`<span class="sep">/</span>`, view === "subject" ? `<span class="here">${S.name}</span>` : `<button data-go="subject">${S.name}</button>`);
   if (view === "quiz") parts.push(`<span class="sep">/</span><span class="here">${sim ? sim.label : fmtName(fmt)}</span>`);
   if (view === "result") parts.push(`<span class="sep">/</span><span class="here">Bilan</span>`);
@@ -261,6 +262,7 @@ function renderView(){
   if (view === "subject") renderSubject();
   if (view === "notes" && typeof notesOnView === "function") notesOnView();
   if (view === "edt" && typeof edtOnView === "function") edtOnView();
+  if (view === "sport" && typeof sportOnView === "function") sportOnView();
 }
 
 // ================= Accueil =================
@@ -268,7 +270,7 @@ function renderHome(){
   try { renderDash(); } catch(e) { console.warn("dash", e); }
   if (typeof renderPlan === "function") renderPlan();
   const mine = Object.values(SUBJECTS).filter(x => fmtList(x).length && modOn(x.id));
-  $("homeEmpty").classList.toggle("hidden", mine.length > 0 || modOn("mails") || modOn("notes") || modOn("edt"));
+  $("homeEmpty").classList.toggle("hidden", mine.length > 0 || modOn("mails") || modOn("notes") || modOn("edt") || modOn("sport"));
   $("dash").classList.toggle("hidden", !mine.length); $("dashH2").classList.add("hidden");
   $("modPanelBox").innerHTML = modPanelOpen ? modulesPanel() : ""; bindModulesPanel($("modPanelBox"));
   $("subjects").innerHTML = mine.map(x => {
@@ -282,11 +284,12 @@ function renderHome(){
       <div class="foot"><span class="q-n">${sm.total} questions</span><span title="maîtrisé">${storeReady ? `${pct} %` : "..."}</span></div>
 ` : ""}
     </button>`;
-  }).join("") + (modOn("edt") ? edtCard() : "") + (modOn("notes") ? notesCard() : "") + (modOn("mails") ? mailsCard() : "");
+  }).join("") + (modOn("sport") ? sportCard() : "") + (modOn("edt") ? edtCard() : "") + (modOn("notes") ? notesCard() : "") + (modOn("mails") ? mailsCard() : "");
   $("homeEmptyBtn").onclick = () => { modPanelOpen = true; renderHome(); };
   const mc = $("subjects").querySelector('[data-mod-open="mails"]'); if (mc) mc.onclick = () => go("mails");
   if (modOn("notes")) { bindNotesCard(); notesFetch(false); }
   if (modOn("edt")) { bindEdtCard(); edtFetch(false); }
+  if (modOn("sport")) bindSportCard();
   if (typeof mailOnHome === "function") mailOnHome();
   $("subjects").querySelectorAll(".subj[data-s]").forEach(b => b.onclick = () => {
     const x = SUBJECTS[b.dataset.s]; if (!fmtList(x).length) return;
