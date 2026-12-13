@@ -91,6 +91,13 @@ function mixMCQ(q){
   if (typeof q[5] === "string") q[5] = q[5].replace(/(^|[\s(;,.])([A-E])(?=(\s*(:|\)|est |et [A-E]|ou [A-E]|vrai|faux|décrit|caractérise|sont|surlign))|(?<=(et|ou|seule|seules|les|propositions?) [A-E])\b)/g,
     (m, pre, L) => pre + "ABCDE"[pos["ABCDE".indexOf(L)]]);
 }
+// D'où vient la question : QCM posé par le prof sur Slido, lot assemblé à partir des vrai/faux du cours, ou rédigée par Kinésis
+function qSource(q){
+  if (q.src === "lot") return "Kinésis : lot d'affirmations vrai/faux du cours regroupées en QCM";
+  if (/^Q\d/.test(q[1]) && /QCM/.test((S.THEMES[q[1]] || ""))) return "QCM d'entraînement du prof (Slido)";
+  if (S.id === "anat" && /^K/.test(q[1])) return "CCI 2 corrigé et variantes";
+  return "Rédigée par Kinésis d'après le cours";
+}
 function hkey(s){ let h = 5381; for (let i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0; return "q" + h.toString(36); }
 
 const $ = id => document.getElementById(id);
@@ -635,6 +642,7 @@ function render(){
   $("qtheme").textContent = S.THEMES[q[1]];
   $("prog").style.width = ((cur+1)/deck.length*100) + "%";
   $("qtext").textContent = q[2];
+  { const so = $("qsrc"); if (so) so.textContent = qSource(q); }
   { const im = $("qimg"), src = qImg(q); im.classList.toggle("hidden", !src); if (src) im.src = src; else im.removeAttribute("src"); }
   $("askBox").innerHTML = ""; $("fb").innerHTML = "";
   if (fmt === "vf") renderVF(q); else if (fmt === "qcm") renderMCQ(q); else renderOpen(q);

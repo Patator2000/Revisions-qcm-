@@ -132,7 +132,7 @@ const PHYSIO_Q = [
 ["P3","C4","Lors de la diffusion, les molécules vont de la zone la moins concentrée vers la plus concentrée.",0,"De la zone la PLUS concentrée vers la MOINS concentrée : elles suivent leur gradient."],
 ["P3","C4","O2, CO2, graisses et alcool diffusent directement à travers la bicouche lipidique.",1,"Substances non polaires et liposolubles."],
 ["P3","C4","L'eau traverse facilement la bicouche lipidique sans passer par des pores.",0,"L'eau est très polaire : elle passe par des pores, les AQUAPORINES."],
-["P3","C4","L'osmolarité est la concentration totale de toutes les particules d'une solution.",1,"CM."],
+["P3","C4","L'osmolarité est la concentration totale de toutes les particules d'une solution.",1,"Vrai. L'osmolarité est une CONCENTRATION (particules dissoutes par litre). L'osmose, elle, est le DÉPLACEMENT de l'eau à travers une membrane, du milieu à faible osmolarité vers le milieu à forte osmolarité : c'est l'osmolarité qui décide du sens de l'osmose."],
 ["P3","C4","Le glucose entre dans la cellule par diffusion facilitée, grâce à des transporteurs spécifiques (GLUT).",1,"Il est trop volumineux et non liposoluble pour passer par la bicouche ou les pores."],
 ["P3","C4","Le transport actif déplace les solutés contre leur gradient de concentration.",1,"Avec consommation d'ATP, par des pompes."],
 ["P3","C4","L'exocytose fait sortir des substances de la cellule ; l'endocytose fait entrer des macromolécules.",1,"Transport par vésicules."],

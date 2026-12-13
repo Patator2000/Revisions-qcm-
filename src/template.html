@@ -598,6 +598,7 @@ input,select,textarea{background:var(--surface2);color:var(--ink);border:1px sol
 .sp-split-bar em{font-style:normal;font-size:.78em;font-weight:650;color:#2a1607;white-space:nowrap}.sp-split-bar i.s1 em{color:var(--ink)}
 .sp-split-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;border-radius:2px}
 .sp-tab th,.sp-tab td{border-bottom:1px solid var(--line)}
+.qsrc{font-size:.76em;color:var(--muted);margin:-4px 0 10px}
 .rp-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surface3);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:.9em;z-index:50;max-width:90vw}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -721,7 +722,7 @@ input,select,textarea{background:var(--surface2);color:var(--ink);border:1px sol
     <div class="bloc hidden" id="bloc"></div>
     <div class="qhead"><span id="qnum"></span><span class="row" style="gap:8px"><button class="btn ghost small" id="pauseBtn" type="button">Pause</button><span class="clock hidden" id="clock"></span><span class="qtag" id="qtheme"></span></span></div>
     <div class="bar"><i id="prog"></i></div>
-    <div class="qtext" id="qtext"></div>
+    <div class="qtext" id="qtext"></div><div class="qsrc" id="qsrc"></div>
     <img class="qimg hidden" id="qimg" alt="Schéma de la question">
     <div class="answers" id="answers"></div>
     <div class="luck" id="luckRow"><button id="luckBtn" type="button">Je réponds au pif</button><span class="small muted" id="luckNote"></span></div>
