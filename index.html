@@ -5465,7 +5465,7 @@ const SPORT = {
   // repères du groupe : v = Thomas, med = médiane, best = meilleur, n = nageurs, rank = rang de Thomas (1 = meilleur)
   grp: {"cs":{"med":1.318,"best":1.419,"n":9,"rank":6},"dp":{"med":13.413,"best":15.757,"n":9,"rank":4},"t400":{"med":293.724,"best":272.558,"n":9,"rank":5},"res":{"med":1.341,"best":1.395,"n":9,"rank":5},"f50x4":{"med":8.804,"best":1.329,"n":14,"rank":11},"f25x6":{"med":11.094,"best":1.499,"n":11,"rank":9},"f15":{"med":1.117,"best":-6.25,"n":14,"rank":10},"ps":{"med":7,"best":0,"n":9,"rank":2},"cv":{"med":7.756,"best":4.791,"n":9,"rank":3},"t200":{"med":142,"best":132,"n":9,"rank":5},"t100":{"med":64.55,"best":60.12,"n":11,"rank":6},"t50":{"med":29.03,"best":26.51,"n":11,"rank":5},"d100":{"med":3.565,"best":1.77,"n":10,"rank":1}},
   // Salle (Hevy, relevé du 13 déc. 2026) : meilleur 1RM estimé par mois (Epley, kg ; tractions = charge ajoutée), séances par mois
-  gym: {at: "2026-12-13",
+  gym: {at: "2026-12-13", bw: 62.3, height: 180, // poids de corps (kg) et taille (cm) donnés par Thomas le 13 déc.
     bench: {"2025-12":77.3,"2026-01":71.5,"2026-02":75.2,"2026-03":81,"2026-04":77.5,"2026-05":80,"2026-06":76.7,"2026-07":76,"2026-08":78,"2026-09":80,"2026-10":78,"2026-11":76},
     pull: {"2025-12":18,"2026-01":20,"2026-02":34,"2026-03":24,"2026-04":40,"2026-05":6.7,"2026-06":6.5,"2026-07":20,"2026-08":20,"2026-09":33,"2026-10":32.5,"2026-11":35,"2026-12":19},
     n: {"2025-12":5,"2026-01":5,"2026-02":8,"2026-03":6,"2026-04":6,"2026-05":5,"2026-06":4,"2026-07":6,"2026-08":4,"2026-09":7,"2026-10":4,"2026-11":5}}
@@ -5530,6 +5530,21 @@ function sportRender(){
     ${SPORT.tests.map(t => `<tr><td>${new Date(t.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</td><td>${t.label}</td><td>${(t.s || t.t).map(x => spN(x, 2)).join(" / ")}${t.s ? " = " + spT(t.t[0]) : ""}</td></tr>`).join("")}</table>
     <p class="muted small">Le groupe n'apparaît ici qu'en repères anonymes (rang, médiane, meilleur).</p></div>`;
 }
+// Phrases calculées à partir des données : la tâche planifiée n'a qu'à remplacer SPORT.gym
+function gymTrend(G){
+  const ks = Object.keys(G.bench), last = ks.slice(-3), before = ks.slice(0, -3);
+  if (!before.length) return "Pas encore assez de mois pour dégager une tendance.";
+  const lmax = Math.max(...last.map(k => G.bench[k])), lmin = Math.min(...last.map(k => G.bench[k]));
+  const pk = before.reduce((a, k) => G.bench[k] > G.bench[a] ? k : a, before[0]), pmax = G.bench[pk];
+  const per = Object.values(G.n).reduce((a, b) => a + b, 0) / Object.keys(G.n).length * 12 / 52;
+  const mo = k => new Date(k + "-15").toLocaleDateString("fr-FR", {month: "long"});
+  if (lmax > pmax + 2) return `Ça progresse : sur les 3 derniers mois, ton 1RM estimé au développé couché monte à ${spN(lmax, 0)} kg, au-dessus de ton ancien record (${spN(pmax, 0)} kg en ${mo(pk)}). Garde la même logique tant que la charge monte.`;
+  return `Ce que ça montre : depuis ${mo(pk)} (${spN(pmax, 0)} kg), ton développé couché ne progresse plus (entre ${spN(lmin, 0)} et ${spN(lmax, 0)} kg sur les 3 derniers mois). ${per < 1.8 ? `Avec environ ${spN(per, 1)} séance par semaine qui mélange beaucoup d'exercices, c'est logique : tu ne répètes pas assez le même mouvement pour progresser en force. Deux pistes : passer à 2 séances par semaine, ou suivre un cycle de 4 à 6 semaines sur le développé couché et les tractions lestées (même exercice, charge qui monte un peu chaque semaine), puis retester.` : "Change de stimulus : un cycle de 4 à 6 semaines avec charge qui monte chaque semaine, puis une semaine plus légère avant de retester."}`;
+}
+function gymRel(G, b, p){
+  const rb = b / G.bw, rp = (G.bw + p) / G.bw, bmi = G.height ? G.bw / (G.height / 100) ** 2 : 0;
+  return `Rapporté à ton poids (${spN(G.bw, 1)} kg${G.height ? ", " + (G.height / 100).toFixed(2).replace(".", ",") + " m" : ""}), ta traction est ton point fort : tirer ${spN(rp, 2)} fois ton poids de corps, c'est un niveau élevé. Au développé couché, ${spN(rb, 2)} fois ton poids, c'est correct sans plus${rb < 1.5 ? ` : pour atteindre 1,5 fois ton poids il faudrait environ ${spN(1.5 * G.bw, 0)} kg` : ""}. ${bmi && bmi < 20 ? `Avec un IMC de ${spN(bmi, 1)}, tu es léger pour ta taille : une partie du gain en force passera aussi par la prise de masse musculaire (manger assez les jours d'entraînement).` : ""}`;
+}
 function sportGym(){
   const G = SPORT.gym; if (!G) return "";
   const ms = Object.keys(G.n), per = ms.reduce((a, m) => a + G.n[m], 0) / ms.length * 12 / 52;
@@ -5542,11 +5557,14 @@ function sportGym(){
     <div class="sp-kpi"><div><b>${spN(per, 1)} / semaine</b><span>séances en moyenne depuis déc. 2025</span></div>
     <div><b>${spN(bB[1], 0)} kg</b><span>meilleur 1RM estimé au développé couché (${mo(bB[0])})</span></div>
     <div><b>+${spN(bP[1], 0)} kg</b><span>meilleure charge ajoutée aux tractions (${mo(bP[0])})</span></div>
-    <div><b>${spN(Math.max(...last3) - first, 0)} kg</b><span>gain au développé couché en un an (3 derniers mois vs déc. 2025)</span></div></div>
+    <div><b>${spN(Math.max(...last3) - first, 0)} kg</b><span>gain au développé couché depuis ${mo(Object.keys(G.bench)[0])} (meilleur des 3 derniers mois)</span></div>
+    ${G.bw ? `<div><b>${spN(bB[1] / G.bw, 2)} x</b><span>ton poids de corps au développé couché</span></div>
+    <div><b>${spN((G.bw + bP[1]) / G.bw, 2)} x</b><span>ton poids de corps soulevé aux tractions lestées</span></div>` : ""}</div>
+    ${G.bw ? `<p>${gymRel(G, bB[1], bP[1])}</p>` : ""}
     <p>Développé couché, meilleur 1RM estimé par mois (formule d'Epley à partir de tes séries) :</p>${bar(G.bench, 85)}
-    <p>Ce que ça montre : tu es bloqué autour de 76 à 80 kg depuis mars. Avec environ une séance par semaine qui mélange tout, c'est normal : il n'y a pas assez de répétitions du même mouvement pour progresser en force. Deux pistes simples : passer à 2 séances par semaine, ou garder une séance mais suivre un cycle sur 4 à 6 semaines pour le développé couché et les tractions lestées (même exercice, charge qui monte un peu chaque semaine), puis retester.</p>
+    <p>${gymTrend(G)}</p>
     <p>Pour le water-polo, la force du haut du corps compte, mais tes tests dans l'eau montrent que ce qui te limite, c'est la récupération entre les efforts. Une séance de salle en plus ne doit pas prendre la place d'une séance d'endurance dans l'eau.</p>
-    <p class="muted small">Relevé fait le ${new Date(G.at).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}. 1RM estimé = charge x (1 + répétitions / 30). Sans ton poids de corps, je ne peux pas calculer ta force relative.</p></div>`;
+    <p class="muted small">Relevé fait le ${new Date(G.at).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}. 1RM estimé = charge x (1 + répétitions / 30). Force relative = 1RM estimé / poids de corps (tractions : (poids de corps + charge ajoutée) / poids de corps).</p></div>`;
 }
 function sportOnView(){ sportRender(); }
 
