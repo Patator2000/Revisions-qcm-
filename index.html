@@ -437,6 +437,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .sp-sec{padding:12px 0;border-top:1px solid var(--line,#e5e7eb)}.sp-sec:first-child{border-top:0}.sp-sec h4{margin:0 0 6px}.sp-sec p{margin:6px 0}
 .sp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.sp-kpi>div{background:var(--sport-soft);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
 .sp-kpi b{font-size:1.15em;color:var(--sport)}.sp-kpi span{font-size:.85em}.sp-rk{opacity:.75}
+.sp-bar{display:grid;grid-template-columns:56px 1fr 34px;align-items:center;gap:6px;font-size:.85em;margin:2px 0}.sp-bar i{display:block;height:10px;border-radius:5px;background:var(--sport)}.sp-bar b{text-align:right}
 .sp-tab{width:100%;border-collapse:collapse;font-size:.9em}.sp-tab th,.sp-tab td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line,#e5e7eb)}
 .subj.notes-new{box-shadow:0 0 0 2px var(--notes)}
 .notes-head{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 6px}
@@ -5463,7 +5464,11 @@ const SPORT = {
   ],
   // repères du groupe : v = Thomas, med = médiane, best = meilleur, n = nageurs, rank = rang de Thomas (1 = meilleur)
   grp: {"cs":{"med":1.318,"best":1.419,"n":9,"rank":6},"dp":{"med":13.413,"best":15.757,"n":9,"rank":4},"t400":{"med":293.724,"best":272.558,"n":9,"rank":5},"res":{"med":1.341,"best":1.395,"n":9,"rank":5},"f50x4":{"med":8.804,"best":1.329,"n":14,"rank":11},"f25x6":{"med":11.094,"best":1.499,"n":11,"rank":9},"f15":{"med":1.117,"best":-6.25,"n":14,"rank":10},"ps":{"med":7,"best":0,"n":9,"rank":2},"cv":{"med":7.756,"best":4.791,"n":9,"rank":3},"t200":{"med":142,"best":132,"n":9,"rank":5},"t100":{"med":64.55,"best":60.12,"n":11,"rank":6},"t50":{"med":29.03,"best":26.51,"n":11,"rank":5},"d100":{"med":3.565,"best":1.77,"n":10,"rank":1}},
-  hevy: 0 // séances de salle trouvées sur le compte Hevy connecté (aucune au 13 déc.)
+  // Salle (Hevy, relevé du 13 déc. 2026) : meilleur 1RM estimé par mois (Epley, kg ; tractions = charge ajoutée), séances par mois
+  gym: {at: "2026-12-13",
+    bench: {"2025-12":77.3,"2026-01":71.5,"2026-02":75.2,"2026-03":81,"2026-04":77.5,"2026-05":80,"2026-06":76.7,"2026-07":76,"2026-08":78,"2026-09":80,"2026-10":78,"2026-11":76},
+    pull: {"2025-12":18,"2026-01":20,"2026-02":34,"2026-03":24,"2026-04":40,"2026-05":6.7,"2026-06":6.5,"2026-07":20,"2026-08":20,"2026-09":33,"2026-10":32.5,"2026-11":35,"2026-12":19},
+    n: {"2025-12":5,"2026-01":5,"2026-02":8,"2026-03":6,"2026-04":6,"2026-05":5,"2026-06":4,"2026-07":6,"2026-08":4,"2026-09":7,"2026-10":4,"2026-11":5}}
 };
 function spT(s){ s = Math.round(s * 10) / 10; const m = Math.floor(s / 60), r = s - m * 60; const rs = r.toFixed(Math.abs(r % 1) > 0.04 ? 1 : 0).replace(".", ","); return m ? `${m}'${r < 10 ? "0" : ""}${rs}` : rs + " s"; }
 function spN(x, d){ return (Math.round(x * 10 ** (d || 0)) / 10 ** (d || 0)).toString().replace(".", ","); }
@@ -5520,10 +5525,28 @@ function sportRender(){
     <div><b>${spN(c.d100, 1)} s</b><span>écart entre les deux 50 du 100</span>${spRank("d100", "", 1)}</div>
     <div><b>${spN(c.res, 2)}</b><span>vitesse sur 50 / vitesse critique</span>${spRank("res", "", 2)}</div></div>
     <p>Sur une seule distance, tu gères bien ton effort (2<sup>e</sup> du groupe pour l'écart entre les deux moitiés du 200, 1<sup>er</sup> sur le 100). Ce qui te coûte du temps, c'est le moteur aérobie et la récupération entre efforts, pas la gestion de course. Un rapport de ${spN(c.res, 2)} veut dire que ton 50 est ${spN((c.res - 1) * 100, 0)} % plus rapide que ton allure seuil : profil équilibré, dans la moyenne du groupe.</p></div>
-  <div class="sp-sec"><h4>Salle</h4><p>${SPORT.hevy ? "" : "Le compte Hevy connecté ne contient encore aucune séance : dès qu'il y en aura, on pourra ajouter la charge de travail par semaine, les records estimés (1RM) et le lien avec tes temps dans l'eau."}</p></div>
+  ${sportGym()}
   <div class="sp-sec"><h4>Tes tests</h4><table class="sp-tab"><tr><th>Date</th><th>Test</th><th>Temps</th></tr>
     ${SPORT.tests.map(t => `<tr><td>${new Date(t.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</td><td>${t.label}</td><td>${(t.s || t.t).map(x => spN(x, 2)).join(" / ")}${t.s ? " = " + spT(t.t[0]) : ""}</td></tr>`).join("")}</table>
     <p class="muted small">Le groupe n'apparaît ici qu'en repères anonymes (rang, médiane, meilleur).</p></div>`;
+}
+function sportGym(){
+  const G = SPORT.gym; if (!G) return "";
+  const ms = Object.keys(G.n), per = ms.reduce((a, m) => a + G.n[m], 0) / ms.length * 12 / 52;
+  const best = o => Object.entries(o).reduce((a, e) => e[1] > a[1] ? e : a);
+  const bB = best(G.bench), bP = best(G.pull);
+  const first = G.bench[Object.keys(G.bench)[0]], last3 = Object.keys(G.bench).slice(-3).map(k => G.bench[k]);
+  const mo = k => new Date(k + "-15").toLocaleDateString("fr-FR", {month: "short", year: "2-digit"});
+  const bar = (o, mx) => Object.entries(o).map(([k, v]) => `<div class="sp-bar"><span>${mo(k)}</span><i style="width:${Math.max(3, v / mx * 100)}%"></i><b>${spN(v, 0)}</b></div>`).join("");
+  return `<div class="sp-sec"><h4>Salle (Hevy)</h4>
+    <div class="sp-kpi"><div><b>${spN(per, 1)} / semaine</b><span>séances en moyenne depuis déc. 2025</span></div>
+    <div><b>${spN(bB[1], 0)} kg</b><span>meilleur 1RM estimé au développé couché (${mo(bB[0])})</span></div>
+    <div><b>+${spN(bP[1], 0)} kg</b><span>meilleure charge ajoutée aux tractions (${mo(bP[0])})</span></div>
+    <div><b>${spN(Math.max(...last3) - first, 0)} kg</b><span>gain au développé couché en un an (3 derniers mois vs déc. 2025)</span></div></div>
+    <p>Développé couché, meilleur 1RM estimé par mois (formule d'Epley à partir de tes séries) :</p>${bar(G.bench, 85)}
+    <p>Ce que ça montre : tu es bloqué autour de 76 à 80 kg depuis mars. Avec environ une séance par semaine qui mélange tout, c'est normal : il n'y a pas assez de répétitions du même mouvement pour progresser en force. Deux pistes simples : passer à 2 séances par semaine, ou garder une séance mais suivre un cycle sur 4 à 6 semaines pour le développé couché et les tractions lestées (même exercice, charge qui monte un peu chaque semaine), puis retester.</p>
+    <p>Pour le water-polo, la force du haut du corps compte, mais tes tests dans l'eau montrent que ce qui te limite, c'est la récupération entre les efforts. Une séance de salle en plus ne doit pas prendre la place d'une séance d'endurance dans l'eau.</p>
+    <p class="muted small">Relevé fait le ${new Date(G.at).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}. 1RM estimé = charge x (1 + répétitions / 30). Sans ton poids de corps, je ne peux pas calculer ta force relative.</p></div>`;
 }
 function sportOnView(){ sportRender(); }
 
