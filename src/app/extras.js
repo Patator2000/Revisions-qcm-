@@ -28,15 +28,47 @@ function openReport(qi, id){
     const btn = box.querySelector(".rp-send"); btn.disabled = true;
     let online = false;
     if (DB) { try { await DB.collection("reports").add(r); online = true; } catch(e) { online = false; } }
-    lsAddReport(r);
+    r.sent = online; lsAddReport(r);
     const msg = window.PROFILE_ADMIN
-      ? (online ? "Signalement enregistré. Il apparaît dans « Signalements à traiter » (menu du profil)." : "Pas de connexion : signalement gardé dans ce navigateur, il n'a pas pu être envoyé.")
-      : (online ? "Merci, ton signalement a bien été envoyé. La question sera vérifiée et corrigée si besoin." : (DB ? "Merci ! Pas de connexion pour l'instant : ton signalement n'a pas pu être envoyé, réessaie plus tard." : "Merci ! Connecte-toi à un profil pour que ton signalement soit envoyé."));
+      ? (online ? "Signalement enregistré. Il apparaît dans « Signalements à traiter » (menu du profil)." : "Pas de connexion : signalement gardé dans ce navigateur, il sera envoyé tout seul au retour du réseau.")
+      : (online ? "Merci, ton signalement a bien été envoyé. La question sera vérifiée et corrigée si besoin." : (DB ? "Merci ! Pas de connexion pour l'instant : ton signalement sera envoyé tout seul au retour du réseau." : "Merci ! Connecte-toi à un profil pour que ton signalement soit envoyé."));
     box.innerHTML = `<p class="small ok-t">${msg}</p>`;
     reportOpenFor = id;
     renderReports();
   };
 }
+// Renvoi des signalements faits hors connexion : dès que le réseau revient (et à l'ouverture du site).
+// Les anciens signalements sans marque « sent » ne sont renvoyés que pour l'admin, après vérification
+// qu'ils ne sont pas déjà sur le serveur (on compare la date de création).
+let rpFlushing = false;
+function rpToast(t){ const d = document.createElement("div"); d.className = "rp-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
+async function flushReports(){
+  if (rpFlushing || !DB || !navigator.onLine) return;
+  const list = lsReports(), admin = !!window.PROFILE_ADMIN;
+  const todo = list.filter(r => r.sent === false || (r.sent === undefined && admin));
+  if (!todo.length) return;
+  rpFlushing = true;
+  try {
+    let known = null;
+    if (admin && typeof SB !== "undefined" && SB) {
+      const since = new Date(Math.min(...todo.map(r => +new Date(r.date || 0))) - 864e5).toISOString();
+      const q = await SB.from("reports").select("data").gte("created_at", since);
+      if (!q.error) known = new Set((q.data || []).map(x => x.data && x.data.date));
+    }
+    let sent = 0;
+    for (const r of todo) {
+      if (r.sent === undefined && !known) continue; // impossible de vérifier : on ne risque pas un doublon
+      if (known && known.has(r.date)) { r.sent = true; continue; }
+      try { const {sent: _s, ...d} = r; await DB.collection("reports").add(d); r.sent = true; sent++; } catch(e) { break; }
+    }
+    try { localStorage.setItem(RP_KEY, JSON.stringify(list)); } catch(e) {}
+    if (sent) rpToast(`${sent} signalement${sent > 1 ? "s" : ""} fait${sent > 1 ? "s" : ""} hors connexion envoyé${sent > 1 ? "s" : ""}.`);
+    if (sent && typeof adminCount === "function") adminCount();
+  } finally { rpFlushing = false; }
+}
+window.addEventListener("online", () => setTimeout(flushReports, 1500));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(flushReports, 1500); });
+setTimeout(function rpTry(){ if (typeof storeReady !== "undefined" && storeReady) flushReports(); else setTimeout(rpTry, 2000); }, 3000);
 function renderReports(){
   const mine = () => lsReports().filter(r => !S || r.matiere === S.name); // seulement ceux de la matière ouverte
   const n = mine().length, row = $("reportsRow"); if (!row) return;

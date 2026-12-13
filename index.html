@@ -603,6 +603,7 @@ input,select,textarea{background:var(--surface2);color:var(--ink);border:1px sol
 .sp-split-bar em{font-style:normal;font-size:.78em;font-weight:650;color:#2a1607;white-space:nowrap}.sp-split-bar i.s1 em{color:var(--ink)}
 .sp-split-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;border-radius:2px}
 .sp-tab th,.sp-tab td{border-bottom:1px solid var(--line)}
+.rp-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surface3);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:.9em;z-index:50;max-width:90vw}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f7cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314b88a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16.00%201.50%20L28.56%208.75%20L28.56%2023.25%20L16.00%2030.50%20L3.44%2023.25%20L3.44%208.75Z%22%20fill%3D%22url%28%23lg%29%22%20stroke%3D%22url%28%23lg%29%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.5%2017.2h4.6l2.2-5.6%203.6%2010%202.6-7.2%201.6%202.8h6.4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
@@ -3968,15 +3969,47 @@ function openReport(qi, id){
     const btn = box.querySelector(".rp-send"); btn.disabled = true;
     let online = false;
     if (DB) { try { await DB.collection("reports").add(r); online = true; } catch(e) { online = false; } }
-    lsAddReport(r);
+    r.sent = online; lsAddReport(r);
     const msg = window.PROFILE_ADMIN
-      ? (online ? "Signalement enregistré. Il apparaît dans « Signalements à traiter » (menu du profil)." : "Pas de connexion : signalement gardé dans ce navigateur, il n'a pas pu être envoyé.")
-      : (online ? "Merci, ton signalement a bien été envoyé. La question sera vérifiée et corrigée si besoin." : (DB ? "Merci ! Pas de connexion pour l'instant : ton signalement n'a pas pu être envoyé, réessaie plus tard." : "Merci ! Connecte-toi à un profil pour que ton signalement soit envoyé."));
+      ? (online ? "Signalement enregistré. Il apparaît dans « Signalements à traiter » (menu du profil)." : "Pas de connexion : signalement gardé dans ce navigateur, il sera envoyé tout seul au retour du réseau.")
+      : (online ? "Merci, ton signalement a bien été envoyé. La question sera vérifiée et corrigée si besoin." : (DB ? "Merci ! Pas de connexion pour l'instant : ton signalement sera envoyé tout seul au retour du réseau." : "Merci ! Connecte-toi à un profil pour que ton signalement soit envoyé."));
     box.innerHTML = `<p class="small ok-t">${msg}</p>`;
     reportOpenFor = id;
     renderReports();
   };
 }
+// Renvoi des signalements faits hors connexion : dès que le réseau revient (et à l'ouverture du site).
+// Les anciens signalements sans marque « sent » ne sont renvoyés que pour l'admin, après vérification
+// qu'ils ne sont pas déjà sur le serveur (on compare la date de création).
+let rpFlushing = false;
+function rpToast(t){ const d = document.createElement("div"); d.className = "rp-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
+async function flushReports(){
+  if (rpFlushing || !DB || !navigator.onLine) return;
+  const list = lsReports(), admin = !!window.PROFILE_ADMIN;
+  const todo = list.filter(r => r.sent === false || (r.sent === undefined && admin));
+  if (!todo.length) return;
+  rpFlushing = true;
+  try {
+    let known = null;
+    if (admin && typeof SB !== "undefined" && SB) {
+      const since = new Date(Math.min(...todo.map(r => +new Date(r.date || 0))) - 864e5).toISOString();
+      const q = await SB.from("reports").select("data").gte("created_at", since);
+      if (!q.error) known = new Set((q.data || []).map(x => x.data && x.data.date));
+    }
+    let sent = 0;
+    for (const r of todo) {
+      if (r.sent === undefined && !known) continue; // impossible de vérifier : on ne risque pas un doublon
+      if (known && known.has(r.date)) { r.sent = true; continue; }
+      try { const {sent: _s, ...d} = r; await DB.collection("reports").add(d); r.sent = true; sent++; } catch(e) { break; }
+    }
+    try { localStorage.setItem(RP_KEY, JSON.stringify(list)); } catch(e) {}
+    if (sent) rpToast(`${sent} signalement${sent > 1 ? "s" : ""} fait${sent > 1 ? "s" : ""} hors connexion envoyé${sent > 1 ? "s" : ""}.`);
+    if (sent && typeof adminCount === "function") adminCount();
+  } finally { rpFlushing = false; }
+}
+window.addEventListener("online", () => setTimeout(flushReports, 1500));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(flushReports, 1500); });
+setTimeout(function rpTry(){ if (typeof storeReady !== "undefined" && storeReady) flushReports(); else setTimeout(rpTry, 2000); }, 3000);
 function renderReports(){
   const mine = () => lsReports().filter(r => !S || r.matiere === S.name); // seulement ceux de la matière ouverte
   const n = mine().length, row = $("reportsRow"); if (!row) return;
