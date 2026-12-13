@@ -68,19 +68,17 @@ function sportSwim(){
   const dive = [0.7, 1.0], pcDive = [(h1 - dive[1]) / (c.t100 - dive[1]) * 100, (h1 - dive[0]) / (c.t100 - dive[0]) * 100];
   const s200 = c.s, sum = c.t200, gap50 = h1 - c.t50;
   const x = T.free, vF = 25 / x.t, ampGoal = x.ref.amp[0], tGoal = 25 / (ampGoal * x.f / 60);
+  const split = (l, parts, ref) => `<div class="sp-split"><div class="sp-split-h"><span>${l}</span><b>${parts.map(p => spN(p.v / parts.reduce((a, q) => a + q.v, 0) * 100, 1) + " %").join(" / ")}</b></div>
+    <div class="sp-split-bar">${parts.map((p, i) => `<i style="flex:${p.v}" class="s${i % 2}"><em>${p.t}</em></i>`).join("")}${ref ? `<u style="left:${ref}%"></u>` : ""}</div></div>`;
   return spBox("Répartition de ton effort", `
-    <p>Part de chaque moitié dans le temps total. Les meilleurs nageurs de 100 m partent un peu plus vite qu'ils ne finissent : 1<sup>er</sup> 50 autour de ${R.first[0]} à ${R.first[1]} % du temps, 2<sup>e</sup> 50 environ ${spN(R.gap[0], 1)} à ${R.gap[1]} s plus lent. Eux partent plongés ; toi, toujours dans l'eau, ce qui pénalise ton 1<sup>er</sup> 50 d'environ ${spN(dive[0], 1)} à ${spN(dive[1], 1)} s.</p>
-    ${spBars([
-      {l: "100 m : 1er 50", v: pc1, txt: `${spN(pc1, 1)} % (${spN(h1, 2)})`},
-      {l: "100 m : 2e 50", v: 100 - pc1, txt: `${spN(100 - pc1, 1)} % (${spN(h2, 2)})`},
-      {l: "Haut niveau", v: 47.5, txt: `${R.first[0]} à ${R.first[1]} % / ${100 - R.first[1]} à ${100 - R.first[0]} %`, ref: 1},
-      {l: "200 m : 1er 100", v: (s200[0] + s200[1]) / sum * 100, txt: `${spN((s200[0] + s200[1]) / sum * 100, 1)} % (${s200[0] + s200[1]} s)`},
-      {l: "200 m : 2e 100", v: (s200[2] + s200[3]) / sum * 100, txt: `${spN((s200[2] + s200[3]) / sum * 100, 1)} % (${s200[2] + s200[3]} s)`},
-      {l: "50 m 2 nages", v: T.fly.t / (T.fly.t + T.free.t) * 100, txt: `${spN(T.fly.t / (T.fly.t + T.free.t) * 100, 1)} % pap. / ${spN(T.free.t / (T.fly.t + T.free.t) * 100, 1)} % crawl`}], 60)}
-    <p>Sur ton 100, tu es à ${spN(pc1, 1)} / ${spN(100 - pc1, 1)} avec un écart de ${spN(h2 - h1, 1)} s entre les deux 50 : c'est déjà le profil du haut niveau. Corrigé du départ dans l'eau, ton 1<sup>er</sup> 50 « plongé » vaudrait ${spN(pcDive[0], 1)} à ${spN(pcDive[1], 1)} % : tu es dans la fourchette, pas trop prudent ni trop rapide.</p>
-    <p>Par contre, ton 1<sup>er</sup> 50 du 100 (${spN(h1, 2)}) est ${spN(gap50, 1)} s plus lent que ton 50 seul (${spN(c.t50, 2)}). D'habitude, cet écart est plutôt de 1 à 2 s (ordre de grandeur, à vérifier avec ton coach). Ça confirme le reste : ton problème n'est pas la répartition, c'est de pouvoir partir plus vite sans exploser, donc ta capacité à répéter et tenir la vitesse.</p>
-    ${spBars(s200.map((v, i) => ({l: `200 m : ${i + 1}<sup>e</sup> 50`.replace("1<sup>e</sup>", "1<sup>er</sup>"), v: v / sum * 100, txt: `${spN(v / sum * 100, 1)} % (${v} s)`})), 30)}`,
-    "Repères haut niveau d'après des analyses de finales internationales (100 m nage libre). L'avantage du départ plongé est un ordre de grandeur : à mesurer toi-même (un 50 départ plongé et un 50 départ dans l'eau, même séance).")
+    <p>Chaque barre est une course coupée en morceaux, proportionnels au temps passé. Le trait blanc marque la répartition du haut niveau sur 100 m (1<sup>er</sup> 50 à ${R.first[0]}-${R.first[1]} % du temps, départ plongé).</p>
+    ${split("100 m", [{v: h1, t: spN(h1, 2)}, {v: h2, t: spN(h2, 2)}], 47.5)}
+    ${split("200 m par 100", [{v: s200[0] + s200[1], t: (s200[0] + s200[1]) + " s"}, {v: s200[2] + s200[3], t: (s200[2] + s200[3]) + " s"}])}
+    ${split("200 m par 50", s200.map(v => ({v, t: v + " s"})))}
+    ${split("50 m papillon puis crawl", [{v: T.fly.t, t: spN(T.fly.t, 2)}, {v: T.free.t, t: spN(T.free.t, 2)}])}
+    <p>Sur 100 m tu es à ${spN(pc1, 1)} / ${spN(100 - pc1, 1)}, avec ${spN(h2 - h1, 1)} s d'écart entre les deux 50. Comme tu pars dans l'eau (environ ${spN(dive[0], 1)} à ${spN(dive[1], 1)} s perdues sur le 1<sup>er</sup> 50), ça équivaut à ${spN(pcDive[0], 1)}-${spN(pcDive[1], 1)} % en départ plongé : le profil du haut niveau. Ta répartition est bonne.</p>
+    <p>Ce qui coince : ton 1<sup>er</sup> 50 du 100 (${spN(h1, 2)}) est ${spN(gap50, 1)} s plus lent que ton 50 seul (${spN(c.t50, 2)}), alors qu'on voit plutôt 1 à 2 s d'habitude. Tu ne peux pas partir plus vite sans le payer ensuite : c'est encore la répétition des efforts.</p>`,
+    "Repères tirés d'analyses de finales internationales de 100 m nage libre. L'effet du départ plongé est un ordre de grandeur : mesure-le (un 50 plongé, un 50 dans l'eau, même séance).")
   + spBox(`Technique en crawl (fiche du ${new Date(T.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})})`, `
     ${spBars([
       {l: "Amplitude", v: x.amp / x.ref.amp[1] * 100, txt: `${spN(x.amp, 2)} m/cycle (réf. ${spN(x.ref.amp[0], 1)} à ${spN(x.ref.amp[1], 1)})`},

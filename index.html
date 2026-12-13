@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kinésis">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#171a21">
 <meta name="author" content="Thomas">
 <title>Kinésis</title>
 <style>
@@ -550,48 +550,59 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .mail-rules textarea,.mail-rules select{width:100%;margin-top:4px;font:inherit;font-size:.9em;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .mail-rules select{width:auto}
 
-/* ===== Thème sombre façon Apple (iOS), toujours actif ===== */
+/* ===== Thème Kinésis : ardoise bleutée, une seule famille de couleurs douces ===== */
 :root,:root:not(.x){
   color-scheme:dark;
-  --bg:#000000;--surface:#1c1c1e;--surface2:#2c2c2e;--surface3:#3a3a3c;--ink:#ffffff;--muted:#98989f;--line:#38383a;
-  --accent:#0a84ff;--on-accent:#ffffff;--accent-soft:#0a2a4d;--ok:#30d158;--ok-soft:#0c3318;--ko:#ff453a;--ko-soft:#3d1210;--warn:#ffd60a;--warn-soft:#3d3303;
-  --anat:#0a84ff;--anat-soft:#0a2a4d;--physio:#40c8e0;--physio-soft:#0d3239;--natation:#bf5af2;--natation-soft:#33173f;--lutte:#ff375f;--lutte-soft:#40101a;
-  --mails:#ff9f0a;--mails-soft:#402703;--notes:#30d158;--notes-soft:#0c3318;--edt:#64d2ff;--edt-soft:#10303f;--sport:#ff9f0a;--sport-soft:#402703;
-  --r:14px;--shadow:none;
+  --bg:#171a21;--surface:#1f232c;--surface2:#282d38;--surface3:#323845;--ink:#e6e8ee;--muted:#9097a6;--line:#2e3441;
+  --accent:#8fa8ff;--on-accent:#111a3a;
+  --ok:#86d49a;--ko:#f0a29b;--warn:#efcd73;
+  --anat:#8fa8ff;--physio:#6fd0c0;--natation:#b9a2ff;--lutte:#f29bb8;--mails:#f2b36b;--notes:#86d49a;--edt:#7cc8e8;--sport:#f4a56f;
+  --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface));--ok-soft:color-mix(in srgb,var(--ok) 15%,var(--surface));--ko-soft:color-mix(in srgb,var(--ko) 15%,var(--surface));--warn-soft:color-mix(in srgb,var(--warn) 14%,var(--surface));
+  --anat-soft:color-mix(in srgb,var(--anat) 16%,var(--surface));--physio-soft:color-mix(in srgb,var(--physio) 16%,var(--surface));--natation-soft:color-mix(in srgb,var(--natation) 16%,var(--surface));--lutte-soft:color-mix(in srgb,var(--lutte) 16%,var(--surface));
+  --mails-soft:color-mix(in srgb,var(--mails) 16%,var(--surface));--notes-soft:color-mix(in srgb,var(--notes) 16%,var(--surface));--edt-soft:color-mix(in srgb,var(--edt) 16%,var(--surface));--sport-soft:color-mix(in srgb,var(--sport) 16%,var(--surface));
+  --r:16px;--shadow:none;
 }
-body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;font-size:15px;letter-spacing:-.01em}
-h1{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
-h2,h3,h4,.subj h3{font-weight:600;letter-spacing:-.01em}
-.subj h3{font-size:1.02rem}
-.top{background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
-.crumb button{border-radius:8px;padding:4px 8px;color:var(--accent)}
-.card{background:var(--surface);border:0;border-radius:var(--r);padding:16px;box-shadow:none}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;letter-spacing:-.005em}
+h1{font-size:1.55rem;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+h2,h3,h4{font-weight:600}
+.top{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.crumb button{border-radius:8px;padding:4px 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:none}
 .subjects{gap:10px}
-.subj{background:var(--surface);border:0;border-radius:14px;padding:14px;box-shadow:none;transition:background .15s}
-.subj:hover:not(.off){transform:none;background:var(--surface2)}
-.subj .ico{width:40px;height:40px;border-radius:10px;margin-bottom:10px}.subj .ico svg{width:24px;height:24px}
+.subj{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:none;transition:border-color .15s,background .15s}
+.subj:hover:not(.off){transform:none;border-color:color-mix(in srgb,var(--c) 55%,var(--line));background:color-mix(in srgb,var(--c) 5%,var(--surface))}
+.subj h3{font-size:1rem}
+.subj .ico{width:38px;height:38px;border-radius:10px;margin-bottom:10px}.subj .ico svg{width:22px;height:22px}
 .subj .meter{height:4px;background:var(--surface3)}
-.btn{border:0;background:var(--surface2);border-radius:10px;padding:8px 16px;font-weight:600;color:var(--accent)}
-.btn:hover:not(:disabled){background:var(--surface3)}
-.btn.primary{background:var(--accent);color:#fff}
-.btn.primary:hover:not(:disabled){background:#409cff}
-.btn.ghost{background:transparent}
+.btn{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:8px 15px;font-weight:550}
+.btn:hover:not(:disabled){border-color:var(--surface3);background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:hover:not(:disabled){background:#a5b9ff;border-color:#a5b9ff}
+.btn.ghost{background:transparent;border-color:transparent}
 .btn:focus-visible,.subj:focus-visible,.chip:focus-visible,.prop:focus-visible,.sp-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.chip{border:0;background:var(--surface2);border-radius:999px}
-.prop{border:0;border-radius:12px;background:var(--surface2)}
-.prop .box{border-radius:50%}
-input,select,textarea{background:var(--surface2);color:var(--ink);border:0;border-radius:10px}
-.sp-sec{border-top:0;background:var(--surface);border-radius:14px;padding:14px 16px;margin:10px 0}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px}
+.prop{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.prop .box{border-radius:8px}
+.prop.sel .box{color:var(--on-accent)}
+input,select,textarea{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.pm-title,.dash-k,.dash-week-h{text-transform:none;letter-spacing:0;font-size:.85rem;font-weight:600;color:var(--muted)}
+/* Sport */
+#v-sport>.card{background:transparent;border:0;padding:0}
+.sp-tabs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}
+.sp-tabs button{border:0;border-radius:9px;color:var(--muted);font-weight:600;padding:7px}
+.sp-tabs button.on{background:var(--surface3);color:var(--ink)}
+.sp-sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 10px}
+.sp-sec h4{font-size:.98rem}
+.sp-sec p{font-size:.92em;line-height:1.5;color:#c9cdd6}.sp-sec p.muted{color:var(--muted);font-size:.8em}
 .sp-kpi>div{background:var(--surface2);border-radius:12px}
-.sp-kpi b{color:var(--ink);font-weight:700;font-size:1.15em}
-.sp-tabs{background:var(--surface2);border-radius:9px;padding:2px;gap:2px}
-.sp-tabs button{border:0;border-radius:7px;color:var(--ink);font-weight:600;padding:6px}
-.sp-tabs button.on{background:#636366;color:#fff}
+.sp-kpi b{color:var(--sport);font-weight:650;font-size:1.12em}
 .sp-bar i{height:6px;border-radius:999px}
-.sp-tab th,.sp-tab td{border-bottom:.5px solid var(--line)}
-#v-sport>.card{background:transparent;padding:0}
-.sp-sec p{font-size:.92em;line-height:1.45;color:#ebebf5}
-.pm-title,.dash-k,.dash-week-h{text-transform:none;letter-spacing:-.01em;font-size:.82rem;font-weight:600}
+.sp-split{margin:12px 0}.sp-split-h{display:flex;justify-content:space-between;gap:8px;font-size:.88em;margin-bottom:5px}.sp-split-h b{font-weight:600}
+.sp-split-bar{position:relative;display:flex;gap:2px;height:26px;border-radius:8px;overflow:hidden}
+.sp-split-bar i{display:flex;align-items:center;justify-content:center;min-width:0}.sp-split-bar i.s0{background:var(--sport)}.sp-split-bar i.s1{background:color-mix(in srgb,var(--sport) 45%,var(--surface2))}
+.sp-split-bar em{font-style:normal;font-size:.78em;font-weight:650;color:#2a1607;white-space:nowrap}.sp-split-bar i.s1 em{color:var(--ink)}
+.sp-split-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;border-radius:2px}
+.sp-tab th,.sp-tab td{border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f7cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314b88a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16.00%201.50%20L28.56%208.75%20L28.56%2023.25%20L16.00%2030.50%20L3.44%2023.25%20L3.44%208.75Z%22%20fill%3D%22url%28%23lg%29%22%20stroke%3D%22url%28%23lg%29%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.5%2017.2h4.6l2.2-5.6%203.6%2010%202.6-7.2%201.6%202.8h6.4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
@@ -5565,19 +5576,17 @@ function sportSwim(){
   const dive = [0.7, 1.0], pcDive = [(h1 - dive[1]) / (c.t100 - dive[1]) * 100, (h1 - dive[0]) / (c.t100 - dive[0]) * 100];
   const s200 = c.s, sum = c.t200, gap50 = h1 - c.t50;
   const x = T.free, vF = 25 / x.t, ampGoal = x.ref.amp[0], tGoal = 25 / (ampGoal * x.f / 60);
+  const split = (l, parts, ref) => `<div class="sp-split"><div class="sp-split-h"><span>${l}</span><b>${parts.map(p => spN(p.v / parts.reduce((a, q) => a + q.v, 0) * 100, 1) + " %").join(" / ")}</b></div>
+    <div class="sp-split-bar">${parts.map((p, i) => `<i style="flex:${p.v}" class="s${i % 2}"><em>${p.t}</em></i>`).join("")}${ref ? `<u style="left:${ref}%"></u>` : ""}</div></div>`;
   return spBox("Répartition de ton effort", `
-    <p>Part de chaque moitié dans le temps total. Les meilleurs nageurs de 100 m partent un peu plus vite qu'ils ne finissent : 1<sup>er</sup> 50 autour de ${R.first[0]} à ${R.first[1]} % du temps, 2<sup>e</sup> 50 environ ${spN(R.gap[0], 1)} à ${R.gap[1]} s plus lent. Eux partent plongés ; toi, toujours dans l'eau, ce qui pénalise ton 1<sup>er</sup> 50 d'environ ${spN(dive[0], 1)} à ${spN(dive[1], 1)} s.</p>
-    ${spBars([
-      {l: "100 m : 1er 50", v: pc1, txt: `${spN(pc1, 1)} % (${spN(h1, 2)})`},
-      {l: "100 m : 2e 50", v: 100 - pc1, txt: `${spN(100 - pc1, 1)} % (${spN(h2, 2)})`},
-      {l: "Haut niveau", v: 47.5, txt: `${R.first[0]} à ${R.first[1]} % / ${100 - R.first[1]} à ${100 - R.first[0]} %`, ref: 1},
-      {l: "200 m : 1er 100", v: (s200[0] + s200[1]) / sum * 100, txt: `${spN((s200[0] + s200[1]) / sum * 100, 1)} % (${s200[0] + s200[1]} s)`},
-      {l: "200 m : 2e 100", v: (s200[2] + s200[3]) / sum * 100, txt: `${spN((s200[2] + s200[3]) / sum * 100, 1)} % (${s200[2] + s200[3]} s)`},
-      {l: "50 m 2 nages", v: T.fly.t / (T.fly.t + T.free.t) * 100, txt: `${spN(T.fly.t / (T.fly.t + T.free.t) * 100, 1)} % pap. / ${spN(T.free.t / (T.fly.t + T.free.t) * 100, 1)} % crawl`}], 60)}
-    <p>Sur ton 100, tu es à ${spN(pc1, 1)} / ${spN(100 - pc1, 1)} avec un écart de ${spN(h2 - h1, 1)} s entre les deux 50 : c'est déjà le profil du haut niveau. Corrigé du départ dans l'eau, ton 1<sup>er</sup> 50 « plongé » vaudrait ${spN(pcDive[0], 1)} à ${spN(pcDive[1], 1)} % : tu es dans la fourchette, pas trop prudent ni trop rapide.</p>
-    <p>Par contre, ton 1<sup>er</sup> 50 du 100 (${spN(h1, 2)}) est ${spN(gap50, 1)} s plus lent que ton 50 seul (${spN(c.t50, 2)}). D'habitude, cet écart est plutôt de 1 à 2 s (ordre de grandeur, à vérifier avec ton coach). Ça confirme le reste : ton problème n'est pas la répartition, c'est de pouvoir partir plus vite sans exploser, donc ta capacité à répéter et tenir la vitesse.</p>
-    ${spBars(s200.map((v, i) => ({l: `200 m : ${i + 1}<sup>e</sup> 50`.replace("1<sup>e</sup>", "1<sup>er</sup>"), v: v / sum * 100, txt: `${spN(v / sum * 100, 1)} % (${v} s)`})), 30)}`,
-    "Repères haut niveau d'après des analyses de finales internationales (100 m nage libre). L'avantage du départ plongé est un ordre de grandeur : à mesurer toi-même (un 50 départ plongé et un 50 départ dans l'eau, même séance).")
+    <p>Chaque barre est une course coupée en morceaux, proportionnels au temps passé. Le trait blanc marque la répartition du haut niveau sur 100 m (1<sup>er</sup> 50 à ${R.first[0]}-${R.first[1]} % du temps, départ plongé).</p>
+    ${split("100 m", [{v: h1, t: spN(h1, 2)}, {v: h2, t: spN(h2, 2)}], 47.5)}
+    ${split("200 m par 100", [{v: s200[0] + s200[1], t: (s200[0] + s200[1]) + " s"}, {v: s200[2] + s200[3], t: (s200[2] + s200[3]) + " s"}])}
+    ${split("200 m par 50", s200.map(v => ({v, t: v + " s"})))}
+    ${split("50 m papillon puis crawl", [{v: T.fly.t, t: spN(T.fly.t, 2)}, {v: T.free.t, t: spN(T.free.t, 2)}])}
+    <p>Sur 100 m tu es à ${spN(pc1, 1)} / ${spN(100 - pc1, 1)}, avec ${spN(h2 - h1, 1)} s d'écart entre les deux 50. Comme tu pars dans l'eau (environ ${spN(dive[0], 1)} à ${spN(dive[1], 1)} s perdues sur le 1<sup>er</sup> 50), ça équivaut à ${spN(pcDive[0], 1)}-${spN(pcDive[1], 1)} % en départ plongé : le profil du haut niveau. Ta répartition est bonne.</p>
+    <p>Ce qui coince : ton 1<sup>er</sup> 50 du 100 (${spN(h1, 2)}) est ${spN(gap50, 1)} s plus lent que ton 50 seul (${spN(c.t50, 2)}), alors qu'on voit plutôt 1 à 2 s d'habitude. Tu ne peux pas partir plus vite sans le payer ensuite : c'est encore la répétition des efforts.</p>`,
+    "Repères tirés d'analyses de finales internationales de 100 m nage libre. L'effet du départ plongé est un ordre de grandeur : mesure-le (un 50 plongé, un 50 dans l'eau, même séance).")
   + spBox(`Technique en crawl (fiche du ${new Date(T.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})})`, `
     ${spBars([
       {l: "Amplitude", v: x.amp / x.ref.amp[1] * 100, txt: `${spN(x.amp, 2)} m/cycle (réf. ${spN(x.ref.amp[0], 1)} à ${spN(x.ref.amp[1], 1)})`},
