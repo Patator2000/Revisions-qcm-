@@ -1,4 +1,4 @@
-// Physio : on ne révise plus en vrai/faux mais en QCM type CT (5 propositions, 1 point par question, -0,33 par proposition fausse cochée).
+// Physio : on ne révise plus en vrai/faux mais en QCM type CT (5 propositions, 1 point par question, -1 / (nombre de fausses) par proposition fausse cochée).
 // Les vrais/faux de la banque sont regroupés ici, par thème (et par schéma), en QCM « Sont des propositions exactes ».
 // Les justes sont répartis entre les questions pour qu'il y en ait au moins un par question.
 (function(){

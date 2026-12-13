@@ -2174,7 +2174,7 @@ PHYSIO_MCQ.push(
 ["P1","Q1","Sont des propositions exactes (QCM du prof, CM 4) :",["Les tubules T sont des réservoirs à calcium","Les tubules T sont fonctionnellement liés au motoneurone","Le réticulum sarcoplasmique entoure les myofibrilles","Le sarcoplasme contient du glucose","Le sarcoplasme contient de l'ADN"],[1,2,3],"Corrigé du prof. A : faux. Le réservoir de calcium est le RÉTICULUM SARCOPLASMIQUE ; les tubules T conduisent en profondeur le potentiel d'action venu du motoneurone. B : vrai. Ils conduisent le PA venu du motoneurone vers l'intérieur de la fibre. C : vrai. Il forme un réseau autour d'elles. D : vrai. Le glucose y est utilisé pour produire de l'ATP. E : faux. L'ADN est dans les noyaux, pas dans le sarcoplasme."]
 );
 
-// Physio : on ne révise plus en vrai/faux mais en QCM type CT (5 propositions, 1 point par question, -0,33 par proposition fausse cochée).
+// Physio : on ne révise plus en vrai/faux mais en QCM type CT (5 propositions, 1 point par question, -1 / (nombre de fausses) par proposition fausse cochée).
 // Les vrais/faux de la banque sont regroupés ici, par thème (et par schéma), en QCM « Sont des propositions exactes ».
 // Les justes sont répartis entre les questions pour qu'il y en ait au moins un par question.
 (function(){
@@ -3006,7 +3006,7 @@ const ICONS = {
 const FMT_LABEL = {vf: "Vrai / Faux", qcm: "QCM type CT", open: "Questions ouvertes type CP"};
 const FMT_HELP = {
   vf: "Révision rapide : une affirmation, VRAI ou FAUX.",
-  qcm: "Comme au CT : 5 propositions, une ou plusieurs justes. Chaque bonne réponse cochée vaut 1 / (nombre de bonnes réponses), chaque mauvaise cochée -0,33.",
+  qcm: "Comme au CT : 5 propositions, une ou plusieurs justes. Chaque bonne réponse cochée vaut 1 / (nombre de bonnes réponses), chaque mauvaise cochée enlève 1 / (nombre de mauvaises réponses).",
   open: "Comme au CP : tu rédiges ta réponse, puis tu la fais corriger par Claude ou tu la compares au corrigé type."
 };
 const SUBJECTS = {
@@ -3160,7 +3160,7 @@ function summary(Sx, f){
     total++; const l = levelK(Sx,k); if (l===null) u++; else if (l>=4) m++; else if (l>=2) p++; else w++; });
   return {m,p,w,u,total};
 }
-// Barème QCM : par défaut celui du CT de physio (question sur 1 point, -0,33 par proposition fausse) ;
+// Barème QCM : par défaut celui du CT de physio (question sur 1 point, -1 / (nombre de fausses) par proposition fausse cochée) ;
 // une matière peut avoir le sien (S.QCM = {ok, ko} : points par proposition juste / fausse cochée)
 // Barème propre à un examen (ex. 2e chance natation : 0,6 point par question entièrement juste, rien sinon)
 function qcmPerQ(){ const t = S && S.TARGETS && S.TARGETS.find(x => x.id === S.target); return t && t.perQ ? t.perQ : 0; }
@@ -3168,7 +3168,7 @@ function copieHtml(q){ const c = q[4]; if (!c || !c.ecrit) return "";
   return `<div class="copie"><div><b>Sur ta copie</b>${c.note ? ` <span class="copie-n">${esc(c.note)}</span>` : ""}</div><div class="copie-e">« ${esc(c.ecrit)} »</div><div class="copie-f">${esc(c.faux)}</div></div>`; }
 function mcqExact(q, sel){ return sel.length === q[4].length && sel.every(j => q[4].includes(j)); }
 function mcqScore(q, sel){ const P = qcmPerQ(); if (P) return mcqExact(q, sel) ? P : 0;
-  const n = q[4].length, B = S && S.QCM; let s = 0; for (const j of sel) s += q[4].includes(j) ? (B ? B.ok : 1/n) : (B ? -B.ko : -0.33); return Math.round(s * 1000) / 1000; }
+  const n = q[4].length, B = S && S.QCM; let s = 0; const nf = Math.max(1, q[3].length - n); for (const j of sel) s += q[4].includes(j) ? (B ? B.ok : 1/n) : (B ? -B.ko : -1/nf); return Math.round(s * 1000) / 1000; }
 function mcqPositive(q, sel){ const P = qcmPerQ(); if (P) return mcqExact(q, sel) ? P : 0; const n = q[4].length, B = S && S.QCM; const c = sel.filter(j => q[4].includes(j)).length; return B ? c * B.ok : c / n; }
 function mcqMax(q){ const P = qcmPerQ(); if (P) return P; const B = S && S.QCM; return B ? q[4].length * B.ok : 1; }
 function fmtName(f, x){ x = x || S; return (x && x.FMT_LABEL && x.FMT_LABEL[f]) || FMT_LABEL[f]; }
