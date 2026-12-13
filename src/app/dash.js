@@ -371,7 +371,7 @@ function planData(){
 // Dossiers à rendre (pas de questions de révision) : affichés avec leur compte à rebours sous les examens
 const RENDUS = [
   // effort : heures de travail pour tout le dossier ; pct : part déjà faite (estimée d'après les conversations, modifiable sur le site)
-  {id: "hist", label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", effort: 15, pct: 35, pctWhy: "21 archives vérifiées et plan fait ; reste la rédaction (2 000 mots), le tableau des sources de l'intro, les notes et la relecture", sub: "histoire", note: "un PDF sur Moodle, avant 12 h",
+  {id: "hist", label: "Dossier CT1 histoire", date: "2026-12-14", h: "12 h", rendu: "2026-12-13", effort: 15, pct: 35, pctWhy: "21 archives vérifiées et plan fait ; reste la rédaction (2 000 mots), le tableau des sources de l'intro, les notes et la relecture", sub: "histoire", note: "un PDF sur Moodle, avant 12 h",
     consignes: [
       "2 000 mots (± 10 %), sans compter la page de titre ni les notes de bas de page ; quelques illustrations possibles, légendées et référencées.",
       "Plan : introduction (termes du sujet, fil conducteur, présentation des sources : mots-clés, nombre de résultats, journaux choisis), développement en 2 parties, conclusion qui résume les évolutions.",
@@ -381,9 +381,9 @@ const RENDUS = [
       "Barème : au-dessus de 14, les évolutions, continuités et ruptures structurent le plan, le contexte des CM explique, les faits sont précis. Consignes non respectées : directement entre 0 et 5.",
       "Dépôt : un seul PDF dans la zone « Groupe TD B03 » du cours d'histoire. Hors délai, pas évalué. Pour un DA : même épreuve."
     ]},
-  {id: "c3p", label: "Dossier CT1 C3P", date: "2026-12-18", h: "20 h", effort: 18, pct: 15, pctWhy: "mise en page prête, questionnaire des valeurs fait, BFI en cours, tableau commencé ; restent 5 questionnaires, les 2 entretiens, leur retranscription et les attestations, les 2 synthèses, le CV et la lettre", sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
+  {id: "c3p", label: "Dossier CT1 C3P", date: "2026-12-25", h: "20 h", effort: 18, pct: 15, pctWhy: "mise en page prête, questionnaire des valeurs fait, BFI en cours, tableau commencé ; restent 5 questionnaires, les 2 entretiens, leur retranscription et les attestations, les 2 synthèses, le CV et la lettre", sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
     consignes: [
-      "Dépôt du lun. 14 déc. 0 h au ven. 18 déc. 20 h, en un seul PDF nommé nom_prénom_ct1. Word, plusieurs dépôts ou mauvais nom : 1 à 4 points de pénalité. Rien déposé : défaillant, l'année est invalidée.",
+      "Dépôt jusqu'au ven. 25 déc. 20 h (date repoussée sur Moodle, initialement le 18), en un seul PDF nommé nom_prénom_ct1. Word, plusieurs dépôts ou mauvais nom : 1 à 4 points de pénalité. Rien déposé : défaillant, l'année est invalidée.",
       "Partie 1 (note de CMP) : pourquoi ces deux professionnels, retranscription verbatim des deux entretiens, synthèse de 1 à 2 pages sur « En quoi les entretiens ont-ils fait évoluer mon projet ? », attestations tamponnées et signées, tableau « Mon parcours de formation ».",
       "Les professionnels doivent être extérieurs à l'UFR STAPS de Lyon et exercer un métier STAPS à temps plein (métier non STAPS : au cas par cas).",
       "Partie 2 (note de PPP) : synthèse de 3 pages maximum (TD 09 à 12) sur « Sur la base de mon profil professionnel, quelle stratégie d'orientation pour l'an prochain et pour mon insertion ? », intro, 2 ou 3 parties titrées, conclusion.",
@@ -394,10 +394,10 @@ const RENDUS = [
 ];
 // avancement d'un dossier : celui choisi sur le site (« dos|id|pct », gardé avec l'emploi du temps), sinon l'estimation de départ
 function renduPct(r){ if (typeof edtLoad === "function") edtLoad(); const k = [...(typeof EDT !== "undefined" ? EDT.off : [])].filter(x => x.startsWith("dos|" + r.id + "|")).pop(); return k ? +k.split("|")[2] : (r.pct || 0); }
-function renduLeft(r){ return r.effort * (1 - renduPct(r) / 100); }
+function renduLeft(r){ if (r.rendu) return 0; return r.effort * (1 - renduPct(r) / 100); }
 function rendusData(){
   if (!Object.values(SUBJECTS).some(x => fmtList(x).length && modOn(x.id))) return [];
-  return RENDUS.map(r => ({r, d: daysTo(r.date)})).filter(o => o.d >= 0).sort((a, b) => a.d - b.d);
+  return RENDUS.filter(r => !r.rendu).map(r => ({r, d: daysTo(r.date)})).filter(o => o.d >= 0).sort((a, b) => a.d - b.d);
 }
 function planHtml(P){
   const RD = rendusData();

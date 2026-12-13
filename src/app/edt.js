@@ -99,7 +99,7 @@ function edtExams(){
   Object.values(SUBJECTS).forEach(x => (x.TARGETS || []).forEach(t => { // contrôles retirés à la main ou matière désactivée : pas affichés
     if (!t.date || (typeof tOff === "function" && tOff(x, t)) || (typeof modOn === "function" && !modOn(x.id))) return;
     out.push({...at(t.date, t.where), t: `${t.label} ${x.name.toLowerCase()}`, sub: x.id, week: !!t.week, where: (t.where || "").replace(/^[^,]*\d\s*h[^,]*,?\s*/, ""), kind: "exam"}); }));
-  (typeof RENDUS !== "undefined" ? RENDUS : []).forEach(r => out.push({...at(r.date), t: r.label, h: r.h, kind: "rendu"}));
+  (typeof RENDUS !== "undefined" ? RENDUS : []).filter(r => !r.rendu).forEach(r => out.push({...at(r.date), t: r.label, h: r.h, kind: "rendu"}));
   return out;
 }
 // Cours qui se chevauchent (ou contrôle posé sur un cours) : côte à côte plutôt que l'un sur l'autre
