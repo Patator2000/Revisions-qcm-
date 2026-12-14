@@ -5572,7 +5572,8 @@ const SPORT = {
     {d: "2026-11-19", k: "25x6", label: "6 x 25 m, départ 40 s", t: [13.05, 13.70, 14.24, 14.42, 14.29, 14.70]},
     {d: "2026-12-07", k: "50", label: "50 m", t: [28.34]},
     {d: "2026-12-07", k: "100", label: "100 m (passage 31,39)", t: [64.55], p: 31.39},
-    {d: "2026-12-10", k: "200", label: "200 m (par 50)", t: [142], s: [32, 36, 38, 36]}
+    {d: "2026-12-10", k: "200", label: "200 m (par 50)", t: [142], s: [32, 36, 38, 36]},
+    {d: "2026-12-14", k: "serie1412", label: "200 + 100 max + 100 max, 1 min de récup", t: [152, 71, 72], goal: [[150, 155], [68, 73], [68, 73]]}
   ],
   // repères du groupe : v = Thomas, med = médiane, best = meilleur, n = nageurs, rank = rang de Thomas (1 = meilleur)
   grp: {"cs":{"med":1.318,"best":1.419,"n":9,"rank":6},"dp":{"med":13.413,"best":15.757,"n":9,"rank":4},"t400":{"med":293.724,"best":272.558,"n":9,"rank":5},"res":{"med":1.341,"best":1.395,"n":9,"rank":5},"f50x4":{"med":8.804,"best":1.329,"n":14,"rank":11},"f25x6":{"med":11.094,"best":1.499,"n":11,"rank":9},"f15":{"med":1.117,"best":-6.25,"n":14,"rank":10},"ps":{"med":7,"best":0,"n":9,"rank":2},"cv":{"med":7.756,"best":4.791,"n":9,"rank":3},"t200":{"med":142,"best":132,"n":9,"rank":5},"t100":{"med":64.55,"best":60.12,"n":11,"rank":6},"t50":{"med":29.03,"best":26.51,"n":11,"rank":5},"d100":{"med":3.565,"best":1.77,"n":10,"rank":1}},
@@ -5637,21 +5638,19 @@ function sportSwim(){
     ${split("100 m", [{v: h1, t: spN(h1, 2)}, {v: h2, t: spN(h2, 2)}], 47.5)}
     ${split("200 m par 100", [{v: s200[0] + s200[1], t: (s200[0] + s200[1]) + " s"}, {v: s200[2] + s200[3], t: (s200[2] + s200[3]) + " s"}])}
     ${split("200 m par 50", s200.map(v => ({v, t: v + " s"})))}
-    ${split("50 m papillon puis crawl", [{v: T.fly.t, t: spN(T.fly.t, 2)}, {v: T.free.t, t: spN(T.free.t, 2)}])}
     <p>Sur 100 m tu es à ${spN(pc1, 1)} / ${spN(100 - pc1, 1)}, avec ${spN(h2 - h1, 1)} s d'écart entre les deux 50. Comme tu pars dans l'eau (environ ${spN(dive[0], 1)} à ${spN(dive[1], 1)} s perdues sur le 1<sup>er</sup> 50), ça équivaut à ${spN(pcDive[0], 1)}-${spN(pcDive[1], 1)} % en départ plongé : le profil du haut niveau. Ta répartition est bonne.</p>
     <p>Ce qui coince : ton 1<sup>er</sup> 50 du 100 (${spN(h1, 2)}) est ${spN(gap50, 1)} s plus lent que ton 50 seul (${spN(c.t50, 2)}), alors qu'on voit plutôt 1 à 2 s d'habitude. Tu ne peux pas partir plus vite sans le payer ensuite : c'est encore la répétition des efforts.</p>`,
     "Repères tirés d'analyses de finales internationales de 100 m nage libre. L'effet du départ plongé est un ordre de grandeur : mesure-le (un 50 plongé, un 50 dans l'eau, même séance).")
-  + spBox(`Technique en crawl (fiche du ${new Date(T.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})})`, `
-    ${spBars([
-      {l: "Amplitude", v: x.amp / x.ref.amp[1] * 100, txt: `${spN(x.amp, 2)} m/cycle (réf. ${spN(x.ref.amp[0], 1)} à ${spN(x.ref.amp[1], 1)})`},
-      {l: "Fréquence", v: x.f / x.ref.f[1] * 100, txt: `${spN(x.f, 1)} c/min (réf. ${x.ref.f[0]} à ${x.ref.f[1]})`},
-      {l: "Indice de nage", v: x.ix / x.ref.ix[1] * 100, txt: `${spN(x.ix, 2)} (réf. ${x.ref.ix[0]} à ${spN(x.ref.ix[1], 1)})`}], 100)}
-    <p>En % de la référence haut niveau : ta fréquence est presque au niveau (${spN(x.f / x.ref.f[0] * 100, 0)} %), ton amplitude non (${spN(x.amp / x.ref.amp[0] * 100, 0)} %). À fréquence égale, avec ${spN(ampGoal, 1)} m par cycle au lieu de ${spN(x.amp, 2)}, ton 25 m crawl passerait de ${spN(x.t, 2)} à environ ${spN(tGoal, 1)} s. C'est là que se trouve le gain le plus simple : allonger chaque cycle (prise d'appui loin devant, poussée jusqu'à la cuisse) sans ralentir.</p>`,
-    "Mesures prises sur 25 m après un 25 m papillon : la fatigue réduit un peu l'amplitude.")
   + spBox("Ton moteur aérobie : la vitesse critique", `
     <p>La pente de la droite distance-temps de ton 50, 100 et 200 donne la vitesse que tu peux tenir longtemps (proche du seuil).</p>
     ${spKpi([[`${spN(c.cs, 2)} m/s`, `soit ${spT(P)} au 100`, spRank("cs", "", 2)], [`${spN(c.dp, 1)} m`, "réserve anaérobie (D')", spRank("dp")], [spT(c.t400), "400 m prédit", spRank("t400", "t")], [spT(c.t800), "800 m prédit (indicatif)"]])}`,
     `Estimation sur 3 tests de jours différents, à vérifier par un vrai 400 m. Meilleur du groupe : ${spN(SPORT.grp.cs.best, 2)} m/s (${spT(100 / SPORT.grp.cs.best)} au 100).`)
+  + (() => { const t = spGet("serie1412"); if (!t) return ""; const [a, b, c2] = t.t;
+    const inG = (v, g) => v >= g[0] && v <= g[1];
+    return spBox("Série du 14 déc. : 200 + 2 x 100 max", `
+    ${spBars([{l: "200 m", v: a, txt: `${spT(a)} (objectif ${spT(t.goal[0][0])} à ${spT(t.goal[0][1])})`}, {l: "1er 100 max", v: b * 2, txt: `${spT(b)} (objectif ${spT(t.goal[1][0])} à ${spT(t.goal[1][1])})`}, {l: "2e 100 max", v: c2 * 2, txt: `${spT(c2)}`}], 160)}
+    <p>${[a, b, c2].every((v, i) => inG(v, t.goal[i])) ? "Les trois temps sont dans tes objectifs." : "Un temps est hors objectif."} Ton 200 à ${spT(a)} correspond à ${spT(a / 2)} au 100 : c'est pile ta vitesse critique (${spT(c.p100)}), donc un vrai 200 au seuil. Avec une minute de récup seulement, tes 100 max sortent à ${spT(b)} et ${spT(c2)}, soit ${spN((b / c.t100 - 1) * 100, 0)} à ${spN((c2 / c.t100 - 1) * 100, 0)} % au-dessus de ton meilleur 100 (${spT(c.t100)}).</p>
+    <p>Le plus intéressant : tu ne perds que ${spN(c2 - b, 1)} s (${spN((c2 / b - 1) * 100, 1)} %) entre les deux 100, alors que sur le 4 x 50 de novembre tu perdais ${spN(c.f50x4, 0)} % entre la 1<sup>re</sup> et la dernière répétition. Les efforts sont plus longs, mais c'est le signe que tu gères mieux l'enchaînement quand tu pars à une allure maîtrisée. Prochain palier : passer les deux 100 sous ${spT(t.goal[1][0] + 2)}.</p>`); })()
   + spBox("Tes allures d'entraînement", `<table class="sp-tab"><tr><th>Zone</th><th>Allure au 100</th><th>Exemple</th></tr>
     <tr><td>Récupération</td><td>${z(12, 16)}</td><td>400 souple</td></tr>
     <tr><td>Endurance</td><td>${z(6, 9)}</td><td>4 x 300, récup 20 s</td></tr>
