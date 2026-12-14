@@ -5583,13 +5583,13 @@ const SPORT = {
   // Repères publiés (haut niveau, départ plongé, 100 m NL) : 1er 50 = 47 à 48 % du temps, 2e 50 environ 1,5 à 2 s plus lent.
   ref100: {first: [47, 48], gap: [1.5, 2]},
   // Salle (Hevy, relevé du 13 déc. 2026) : meilleur 1RM estimé par mois (Epley, kg ; tractions = charge ajoutée), séances par mois
-  gym: {at: "2026-12-13", bw: 62.3, height: 180, // poids de corps (kg) et taille (cm) donnés par Thomas le 13 déc.
+  gym: {at: "2026-12-14", bw: 62.3, height: 180, // poids de corps (kg) et taille (cm) donnés par Thomas le 13 déc.
     bench: {"2025-12":77.3,"2026-01":71.5,"2026-02":75.2,"2026-03":81,"2026-04":77.5,"2026-05":80,"2026-06":76.7,"2026-07":76,"2026-08":78,"2026-09":80,"2026-10":78,"2026-11":76},
     pull: {"2025-12":18,"2026-01":20,"2026-02":34,"2026-03":24,"2026-04":40,"2026-05":6.7,"2026-06":6.5,"2026-07":20,"2026-08":20,"2026-09":33,"2026-10":32.5,"2026-11":35,"2026-12":19},
     // séries de travail des 10 dernières séances (5 oct. au 11 déc.), par zone
     split: {from: "2026-10-05", to: "2026-12-11", push: 38, pull: 39, legs: 15, arms: 10, delts: 6},
-    lifts: {mil: {k: "Développé militaire barre", best: "35 kg x 6", e: 42, sets: 3}, squat: {k: "Squat avant", best: "30 kg x 6", e: 36, sets: 2}, bulg: {k: "Split squat bulgare", best: "10 kg x 10 aux haltères", sets: 19}},
-    n: {"2025-12":5,"2026-01":5,"2026-02":8,"2026-03":6,"2026-04":6,"2026-05":5,"2026-06":4,"2026-07":6,"2026-08":4,"2026-09":7,"2026-10":4,"2026-11":5}}
+    lifts: {mil: {k: "Développé militaire barre", best: "35 kg x 6", e: 42, sets: 3}, squat: {k: "Squat avant", best: "30 kg x 6", e: 36, sets: 2}, bulg: {k: "Split squat bulgare", best: "10 kg x 10 aux haltères", sets: 21}},
+    n: {"2025-12":10,"2026-01":10,"2026-02":11,"2026-03":11,"2026-04":9,"2026-05":8,"2026-06":4,"2026-07":9,"2026-08":4,"2026-09":7,"2026-10":5,"2026-11":5,"2026-12":1}}
 };
 function spT(s){ s = Math.round(s * 10) / 10; const m = Math.floor(s / 60), r = s - m * 60; const rs = r.toFixed(Math.abs(r % 1) > 0.04 ? 1 : 0).replace(".", ","); return m ? `${m}'${r < 10 ? "0" : ""}${rs}` : rs + " s"; }
 function spN(x, d){ return (Math.round(x * 10 ** (d || 0)) / 10 ** (d || 0)).toString().replace(".", ","); }
