@@ -121,6 +121,10 @@ function weight(qi){
   return WEIGHT[l];
 }
 // résultat d'une réponse : "ok" | "partial" | "ko" | "nsp" | null
+// questions ouvertes : la note sur 20 que tu te mets donne la catégorie (14 et plus : su, 8 à 13,5 : à moitié, moins de 8 : pas su)
+function noteCat(n){ return n >= 14 ? "ok" : n >= 8 ? "partial" : "ko"; }
+// valeur entre 0 et 1 d'une question ouverte notée (null si pas de note chiffrée)
+function openVal(i){ const a = answers[i]; return fmt === "open" && a && typeof a.note === "number" ? a.note / 20 : null; }
 function resultOf(i){
   const q = items()[deck[i]], a = answers[i];
   if (a === null || a === undefined) return null;
@@ -133,7 +137,7 @@ function resultOf(i){
   }
   return a.self || null;
 }
-function applyResult(prev, res, isLuck){
+function applyResult(prev, res, isLuck, val){
   const st = prev ? {...prev} : {l:1, s:0, g:0, p:0, k:0, n:0};
   st.s++; st.t = Date.now();
   if (res === "nsp") { st.n++; st.l = 0; }
@@ -144,13 +148,13 @@ function applyResult(prev, res, isLuck){
   else if (res === "partial") { st.k++; st.l = Math.min(st.l, 1); }
   else { st.k++; st.l = 0; }
   // questions ouvertes : les 3 dernières auto-évaluations (1 = je savais, 0,5 = à moitié, 0 = pas su) pour la note estimée
-  if (fmt === "open") st.r = [...(st.r || []), res === "ok" ? 1 : res === "partial" ? 0.5 : 0].slice(-3);
+  if (fmt === "open") st.r = [...(st.r || []), typeof val === "number" ? val : res === "ok" ? 1 : res === "partial" ? 0.5 : 0].slice(-3);
   return st;
 }
 function commit(i){
   const key = keys()[deck[i]], res = resultOf(i);
   if (res === null) { if (base[i]) S.mem[key] = base[i]; else delete S.mem[key]; }
-  else S.mem[key] = applyResult(base[i], res, luck[i]);
+  else S.mem[key] = applyResult(base[i], res, luck[i], openVal(i));
   try { histRecord(i, res); } catch(e) {}
   saveSession(); scheduleSave(S);
 }
@@ -797,9 +801,13 @@ Donne : une note sur 20, les éléments acquis, les éléments manquants, les er
   if (a.ai) out.innerHTML = aiHtml(a.ai);
   if (a.shown) {
     $("fb").innerHTML = `${copieHtml(q)}<div class="fb ok"><b>Corrigé type : éléments attendus</b><ul class="kp">${q[3].map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
-      <div class="selfeval"><span class="small"><b>Ton auto-évaluation :</b></span>
-      <button data-s="ok" class="${a.self==="ok"?"on":""}">Je savais</button><button data-s="partial" class="${a.self==="partial"?"on":""}">À moitié</button><button data-s="ko" class="${a.self==="ko"?"on":""}">Pas su</button></div>`;
-    $("fb").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { a.self = b.dataset.s; commit(cur); render(); });
+      <div class="selfeval"><label class="small" for="selfNote"><b>Ta note :</b></label>
+      <input id="selfNote" type="text" inputmode="decimal" maxlength="5" placeholder="?" autocomplete="off" value="${typeof a.note === "number" ? fr(a.note) : ""}"><span class="small">/ 20</span>
+      <span class="small muted" id="selfCat">${typeof a.note === "number" ? (a.self === "ok" ? "comptée comme sue" : a.self === "partial" ? "comptée à moitié" : "comptée comme pas sue") : "Compare avec le corrigé et mets-toi une note, puis Entrée"}</span></div>`;
+    const ni = $("selfNote");
+    const setNote = () => { const v = parseFloat(String(ni.value).replace(",", ".")); if (isNaN(v)) return;
+      a.note = Math.max(0, Math.min(20, Math.round(v * 2) / 2)); a.self = noteCat(a.note); commit(cur); render(); };
+    ni.onchange = setNote; ni.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); setNote(); } };
     renderAsk($("askBox"), deck[cur]);
   }
 }
@@ -820,7 +828,7 @@ Réponds uniquement avec un objet JSON : {"note": nombre de 0 à 20, "acquis": [
     const r = await sampleFn.json(prompt, {cache: false});
     if (!r || typeof r.note !== "number") throw {code: "invalid_json"};
     a.ai = r;
-    if (!a.self) a.self = r.note >= 14 ? "ok" : r.note >= 8 ? "partial" : "ko";
+    if (typeof a.note !== "number") { a.note = Math.max(0, Math.min(20, Math.round(r.note * 2) / 2)); a.self = noteCat(a.note); }
     a.shown = true; commit(cur);
   } catch(e) {
     if (e && ["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e.code)) { sampleOff = true; }
@@ -903,7 +911,7 @@ function finish(timeUp){
     else { k++; t.k++; review.push(i); }
     if (fmt === "vf") { const v = r === "ok" ? 1 : r === "ko" ? -1 : 0; pts += v; t.pts += v; }
     if (fmt === "qcm" && !a.nsp) { const v = mcqScore(q, a.sel); pts += v; t.pts += v; ptsPos += mcqPositive(q, a.sel); }
-    if (fmt === "open") { const v = r === "ok" ? 1 : r === "partial" ? 0.5 : 0; pts += v; t.pts += v; }
+    if (fmt === "open") { const ov = openVal(i); const v = ov !== null ? ov : r === "ok" ? 1 : r === "partial" ? 0.5 : 0; pts += v; t.pts += v; }
   });
   const tot = sim ? mxAll : mxAns;
   $("score").textContent = tot ? `${fr(pts)} / ${fr(tot)}` : "Aucune réponse";
