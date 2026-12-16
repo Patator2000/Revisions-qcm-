@@ -209,6 +209,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .kp{margin:.4em 0 0;padding-left:1.2em} .kp li{margin:2px 0}
 .schema{margin:4px 0 12px;background:#f6f7fb;border-radius:12px;padding:8px;line-height:0}
 .schema svg{width:100%;height:auto;max-height:340px;display:block}
+.schema.own{background:#fff}
+.schema img{width:100%;height:auto;max-height:420px;object-fit:contain;display:block;border-radius:8px}
+.fig-bar{margin:-6px 0 12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:.85em}
+.figbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 .relances{background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:8px 0}
 .manq summary{cursor:pointer}
 .selfeval{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -1849,7 +1853,7 @@ PHYSIO_MCQ.push(
 ["P3","C2","À propos du cholestérol :",["Le cholestérol est hydrosoluble","Le cholestérol est un stéroïde à 4 anneaux carbonés","Le cholestérol est un phospholipide","Le cholestérol est le précurseur des hormones sexuelles","Le cholestérol n'a aucun rôle utile dans l'organisme"],[1,3],"A : faux. Il est hydrophobe. B : vrai. Structure du CM. C : faux. C'est un stéroïde. D : vrai. Et du cortisol, de l'aldostérone, de la vitamine D, des sels biliaires. E : faux. Il est indispensable (membranes, hormones)."],
 ["P3","C2","Rôles des stéroïdes cités en cours :",["Le cortisol règle principalement les sels et l'eau","L'aldostérone fait retenir le sodium par le rein","Les sels biliaires aident à digérer les graisses","La testostérone intervient dans la coagulation","La vitamine D est produite par le foie sous l'effet des UV"],[1,2],"A : faux. C'est l'aldostérone ; le cortisol agit sur la glycémie. B : vrai. Et l'eau suit. C : vrai. Ils émulsionnent les graisses. D : faux. Hormone sexuelle masculine. E : faux. Elle est produite dans la PEAU sous les UV."],
 ["P3","C2","Un acide aminé comprend toujours :",["Un groupement amine","Un groupement phosphate","Un groupement carboxyle (acide)","Un noyau à 4 anneaux carbonés","Une base azotée"],[0,2],"A : vrai. -NH2. B : faux. C'est dans les nucléotides et les phospholipides. C : vrai. -COOH. D : faux. C'est la structure des stéroïdes. E : faux. C'est dans les nucléotides."],
-["P3","C2","Rôles des protéines cités en cours :",["Les enzymes sont des protéines","Les protéines sont la principale réserve d'énergie","L'hémoglobine est une protéine de transport","La membrane est formée surtout de protéines","Les protéines ne jouent aucun rôle de structure"],[0,2],"A : vrai. Rôle physiologique. B : faux. Ce sont les lipides. C : vrai. Elle transporte l'O2. D : faux. Elle est formée surtout de phospholipides, avec des protéines insérées. E : faux. Collagène, actine, myosine..."],
+["P3","C2","Rôles des protéines cités en cours :",["Les enzymes sont des protéines","Les protéines sont la principale réserve d'énergie","L'hémoglobine est une protéine de transport","La membrane est formée surtout de protéines","Les protéines ne jouent aucun rôle de structure"],[0,2],"A : vrai. Les enzymes sont des protéines qui catalysent (accélèrent) les réactions chimiques sans être consommées, par exemple l'ATPase de la tête de myosine ou les enzymes de la glycolyse : c'est le rôle catalytique. B : faux. La principale réserve d'énergie, ce sont les lipides (triglycérides du tissu adipeux), puis le glycogène ; les protéines ne servent de carburant qu'en dernier recours (jeûne, exercice très long). C : vrai. L'hémoglobine des globules rouges transporte l'O2 (et une partie du CO2) dans le sang : rôle de transport, comme les transporteurs membranaires (GLUT pour le glucose). D : faux. La membrane plasmique est une bicouche de phospholipides ; les protéines y sont insérées (canaux, transporteurs, pompes, récepteurs) mais ne sont pas son constituant principal. E : faux. Elles ont un rôle de structure majeur : collagène des tendons et des os, kératine, actine et myosine du muscle (rôle contractile). À retenir, les rôles des protéines : structure, contraction, catalyse (enzymes), transport, défense (anticorps), signalisation (hormones peptidiques comme l'insuline, récepteurs)."],
 ["P3","C3","À propos de l'ARN :",["L'ARNt constitue les ribosomes","L'ARNm est copié à partir d'un brin d'ADN","L'ARN contient de la thymine","L'ARNt apporte les acides aminés au ribosome","L'ARNr transporte les acides aminés"],[1,3],"A : faux. L'ARNr constitue les ribosomes. B : vrai. Transcription. C : faux. Uracile. D : vrai. Chaque ARNt porte un acide aminé. E : faux. C'est l'ARNt."],
 ["P3","C3","À propos de la chromatine et du noyau :",["Le nucléole assemble les ribosomes","Le nucléole est entouré d'une membrane","Le nucléole se trouve dans le cytoplasme","La chromatine se condense en chromosomes lors de la division","Le nucléole synthétise l'ATP"],[0,3],"A : vrai. B : faux. Il n'a pas de membrane propre. C : faux. Il est dans le noyau. D : vrai. E : faux. ATP : mitochondrie."],
 ["P3","C3","À propos du réticulum endoplasmique granuleux :",["Il porte des ribosomes","Ses granules sont des lysosomes","Il envoie des vésicules vers l'appareil de Golgi","Il synthétise surtout les lipides","C'est le principal lieu de synthèse de l'ATP"],[0,2],"A : vrai. D'où « granuleux ». B : faux. Ce sont des ribosomes. C : vrai. Vésicules de transition. D : faux. Les lipides, c'est le REL. E : faux. Mitochondrie."],
@@ -3480,7 +3484,37 @@ function summary(Sx, f){
 // une matière peut avoir le sien (S.QCM = {ok, ko} : points par proposition juste / fausse cochée)
 // Barème propre à un examen (ex. 2e chance natation : 0,6 point par question entièrement juste, rien sinon)
 function qcmPerQ(){ const t = S && S.TARGETS && S.TARGETS.find(x => x.id === S.target); return t && t.perQ ? t.perQ : 0; }
-function schemaHtml(q){ const c = q[4]; return c && c.schema ? `<div class="schema">${c.schema}</div>` : ""; }
+function schemaHtml(q){ const c = q[4]; return c && c.schema ? `<div class="schema" data-fk="${hkey(q[2])}">${c.schema}</div>` : ""; }
+// Figure du cours ajoutée par l'étudiant à la place du schéma redessiné : gardée seulement sur cet appareil (IndexedDB),
+// jamais envoyée en ligne ni publiée (droits d'auteur des figures du cours)
+const FIG = {
+  db: null,
+  open(){ return this.db || (this.db = new Promise((ok, ko) => { try { const r = indexedDB.open("kinesis-figures", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); } catch(e) { ko(e); } })); },
+  async op(mode, fn){ const db = await this.open(); return new Promise((ok, ko) => { const tx = db.transaction("f", mode), st = tx.objectStore("f"); const r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); }); },
+  get(k){ return this.op("readonly", st => st.get(k)); }, set(k, v){ return this.op("readwrite", st => st.put(v, k)); }, del(k){ return this.op("readwrite", st => st.delete(k)); }
+};
+function figHydrate(root){
+  if (!root || typeof indexedDB === "undefined") return;
+  root.querySelectorAll(".schema[data-fk]").forEach(async el => {
+    if (el.dataset.fh) return; el.dataset.fh = "1";
+    const k = el.dataset.fk, svg = el.innerHTML;
+    const bar = document.createElement("div"); bar.className = "fig-bar"; el.after(bar);
+    const draw = async () => {
+      let blob = null; try { blob = await FIG.get(k); } catch(e) {}
+      const showOwn = blob && el.dataset.own !== "0";
+      if (showOwn) { const url = URL.createObjectURL(blob); el.innerHTML = `<img src="${url}" alt="Figure du cours">`; el.classList.add("own"); }
+      else { el.innerHTML = svg; el.classList.remove("own"); }
+      bar.innerHTML = blob
+        ? `<button class="figbtn" data-fa="sw">${showOwn ? "Voir le schéma Kinésis" : "Voir ma figure du cours"}</button><label class="figbtn">Changer<input type="file" accept="image/*" hidden></label><button class="figbtn" data-fa="rm">Retirer ma figure</button>`
+        : `<label class="figbtn">Mettre la figure de mon cours à la place<input type="file" accept="image/*" hidden></label><span class="small muted"> (capture du TD, gardée sur cet appareil seulement)</span>`;
+      const inp = bar.querySelector("input"); inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; try { await FIG.set(k, f); el.dataset.own = "1"; } catch(e) {} draw(); };
+      const sw = bar.querySelector('[data-fa="sw"]'); if (sw) sw.onclick = () => { el.dataset.own = showOwn ? "0" : "1"; draw(); };
+      const rm = bar.querySelector('[data-fa="rm"]'); if (rm) rm.onclick = async () => { try { await FIG.del(k); } catch(e) {} draw(); };
+    };
+    draw();
+  });
+}
 function copieHtml(q){ const c = q[4]; if (!c || !c.ecrit) return "";
   return `<div class="copie"><div><b>Sur ta copie</b>${c.note ? ` <span class="copie-n">${esc(c.note)}</span>` : ""}</div><div class="copie-e">« ${esc(c.ecrit)} »</div><div class="copie-f">${esc(c.faux)}</div></div>`; }
 function mcqExact(q, sel){ return sel.length === q[4].length && sel.every(j => q[4].includes(j)); }
@@ -3700,6 +3734,7 @@ function renderCours(){
       ${ch.sections.map(sec => `<h3>${esc(sec.h)}</h3><ul class="fiche-l">${sec.pts.map(p => `<li>${coursMd(p)}</li>`).join("")}</ul>`).join("")}${sujets(ch)}
       <button class="btn primary small cours-go" data-ch="${n}">M'entraîner sur ce chapitre</button></details>`).join("");
     $("coursBody").querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { const ch = C.chapitres[+b.dataset.ch]; train(ch.themes, ch.fmt); });
+    figHydrate($("coursBody"));
     return;
   }
   $("coursBody").innerHTML = `<p class="cours-intro">${esc(C.intro)}</p>` + C.parties.map(p => `<h3>${esc(p.titre)}</h3><ul class="frise">${p.reperes.map(r => `<li><b>${esc(r[0])}</b>${esc(r[1])}</li>`).join("")}</ul>`).join("")
@@ -4091,7 +4126,7 @@ function renderOpen(q){
   ta.placeholder = schemaHtml(q) ? "Écris une légende par numéro : 1. ... 2. ... 3. ..." : "Rédige ta réponse comme à l'écrit : phrases courtes, mots clés, valeurs chiffrées, exemples.";
   ta.value = a.text; ta.oninput = () => { a.text = ta.value; };
   ta.addEventListener("keydown", e => e.stopPropagation());
-  box.appendChild(ta);
+  box.appendChild(ta); figHydrate(box);
   const act = document.createElement("div"); act.className = "row"; act.style.marginTop = "10px";
   if (sampleFn && !sampleOff && !EXTERNAL_AI) {
     const c = document.createElement("button"); c.className = "btn primary"; c.textContent = a.ai ? "Recorriger avec Claude" : "Faire corriger par Claude";
