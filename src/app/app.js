@@ -808,8 +808,11 @@ ${q[3].map((k,i) => `${i+1}. ${k}`).join("\n")}
 Copie de l'étudiant :
 """${a.text.slice(0, 3500)}"""
 
-Donne : une note sur 20, les éléments acquis, les éléments manquants, les erreurs éventuelles, et un conseil pour améliorer la copie. Réponds en français, sans tiret long.`, $("aiOut"));
-      a.shown = true; render();
+Procède en deux temps, pour m'aider à retrouver moi-même ce que j'ai oublié :
+1. D'abord, pour chaque élément important du corrigé absent ou incomplet dans ma copie (3 au maximum, les plus importants), pose-moi une relance courte : une question ou un indice qui me met sur la piste, sans jamais donner la réponse (par exemple « Que se passe-t-il pour le calcium à la fin de la contraction ? »). Signale aussi d'une phrase toute erreur scientifique, sans la corriger. Puis arrête-toi et attends ma réponse.
+2. Quand j'ai répondu, donne : une note sur 20 de ma copie de départ, ce que j'ai retrouvé grâce aux relances, ce qui manque encore (avec la bonne réponse cette fois), les erreurs corrigées, et un conseil pour améliorer la copie.
+Si je n'ai rien oublié, passe directement à l'étape 2. Réponds en français, sans tiret long, de façon brève.`, $("aiOut"));
+      render();
     };
     act.appendChild(c);
   }
@@ -842,13 +845,14 @@ Copie de l'étudiant :
 """${a.text.slice(0, 6000)}"""
 
 Corrige avec bienveillance mais exigence, uniquement par rapport au corrigé type (ne pénalise pas une formulation différente si l'idée est juste ; signale toute erreur scientifique).
-Réponds uniquement avec un objet JSON : {"note": nombre de 0 à 20, "acquis": [éléments du corrigé présents, formulés court], "manquants": [éléments absents ou incomplets], "erreurs": [erreurs ou confusions, liste vide si aucune], "conseil": "une ou deux phrases pour améliorer la copie"}. Français, sans tiret long.`;
+Aide aussi l'étudiant à retrouver lui-même ce qu'il a oublié : pour les éléments importants absents (3 au maximum), écris une relance courte, une question ou un indice qui le met sur la piste sans donner la réponse.
+Réponds uniquement avec un objet JSON : {"note": nombre de 0 à 20, "relances": [questions-indices sans la réponse, liste vide si rien ne manque], "acquis": [éléments du corrigé présents, formulés court], "manquants": [éléments absents ou incomplets], "erreurs": [erreurs ou confusions, liste vide si aucune], "conseil": "une ou deux phrases pour améliorer la copie"}. Français, sans tiret long.`;
   try {
     const r = await sampleFn.json(prompt, {cache: false});
     if (!r || typeof r.note !== "number") throw {code: "invalid_json"};
     a.ai = r;
     if (typeof a.note !== "number") { a.note = Math.max(0, Math.min(20, Math.round(r.note * 2) / 2)); a.self = noteCat(a.note); }
-    a.shown = true; commit(cur);
+    a.shown = !(r.relances && r.relances.length); commit(cur);
   } catch(e) {
     if (e && ["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e.code)) { sampleOff = true; }
     a.aiErr = e && e.code === "rate_limited" ? "Limite atteinte : réessaie dans un moment." : "La correction n'a pas pu arriver. Réessaie, ou utilise le corrigé type.";
@@ -859,7 +863,8 @@ Réponds uniquement avec un objet JSON : {"note": nombre de 0 à 20, "acquis": [
 function aiHtml(r){
   const li = arr => (arr && arr.length) ? `<ul>${arr.map(x => `<li>${esc(String(x))}</li>`).join("")}</ul>` : `<p class="small muted">Aucun.</p>`;
   return `<div class="aicor"><div class="row" style="justify-content:space-between"><b>Correction de Claude</b><span class="note20">${fr(Math.max(0,Math.min(20,r.note)),1)} / 20</span></div>
-    <div class="cols"><div><span class="small ok-t">Acquis</span>${li(r.acquis)}</div><div><span class="small ko-t">Manquants</span>${li(r.manquants)}</div></div>
+    ${(r.relances && r.relances.length) ? `<div class="relances"><span class="small"><b>Avant de regarder ce qui manque, essaie de répondre :</b></span>${li(r.relances)}<p class="small muted">Complète ta réponse au-dessus puis clique sur « Recorriger avec Claude ».</p></div>` : ""}
+    <div class="cols"><div><span class="small ok-t">Acquis</span>${li(r.acquis)}</div><details class="manq"><summary class="small ko-t">Manquants (à ouvrir après les relances)</summary>${li(r.manquants)}</details></div>
     ${(r.erreurs && r.erreurs.length) ? `<div><span class="small ko-t">Erreurs</span>${li(r.erreurs)}</div>` : ""}
     ${r.conseil ? `<p class="small"><b>Conseil :</b> ${esc(String(r.conseil))}</p>` : ""}</div>`;
 }
