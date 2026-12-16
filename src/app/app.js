@@ -27,12 +27,12 @@ const SUBJECTS = {
   },
   physio: {
     name: "Physiologie", desc: "Physiologie de l'exercice L1 : généralités, homéostasie, molécules, cellule, transport membranaire, système nerveux, fonction musculaire, bioénergétique",
-    F: {vf: PHYSIO_Q, qcm: PHYSIO_MCQ, open: PHYSIO_OPEN}, PLAN_FMT: "qcm", THEMES: PHYSIO_THEMES, PARTS: PHYSIO_PARTS, COURS: typeof PHYSIO_COURS !== "undefined" ? PHYSIO_COURS : null,
+    F: {vf: PHYSIO_Q, qcm: PHYSIO_MCQ, open: PHYSIO_OPEN}, PLAN_FMT: "qcm", THEMES: PHYSIO_THEMES, PARTS: PHYSIO_PARTS, COURS: typeof PHYSIO_COURS !== "undefined" ? PHYSIO_COURS : null, ESS: typeof PHYSIO_ESS !== "undefined" ? PHYSIO_ESS : null,
     FOCUS: [], doc: "qcm-physio-A", ls: "qcm-physio-A-progress-v1",
     RATE: {vf: 27, qcm: 60},
     TARGETS: [
       {id:"ct", label:"CT (QCM)", date:"2027-01-20", where:"17 h 30, amphi Gouy", desc:"QCM sur tous les CM et TD", fmt:"qcm", themes:"all", sim:{n:60, sec:3600}},
-      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes ; compte pour 40 % seulement s'il est meilleur que le CT", fmt:"open", themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
+      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes ; compte pour 40 % seulement s'il est meilleur que le CT", fmt:"open", ess:true, themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
     ],
     exam: "CP : vendredi 18 décembre à 9 h (amphi Thémis 10), questions ouvertes sur les CM et TD 1 à 6 (40 % de la note si elle est supérieure à celle du CT). CT : mercredi 20 janvier à 17 h 30 (amphi Gouy), QCM d'1 h sur tous les CM et TD."
   },
@@ -72,6 +72,14 @@ for (const id in SUBJECTS) {
   S.mem = {}; S.ref = null; S.saving = false; S.dirty = false; S.timer = null;
   S.sel = new Set(Object.keys(S.THEMES)); S.fmt = (S.FMT0 && S.F[S.FMT0] && S.F[S.FMT0].length) ? S.FMT0 : ["vf","qcm","open"].find(f => S.F[f] && S.F[f].length) || "vf"; S.target = null; S.sess = null;
   S.TARGETS = S.TARGETS || []; S.RATE = S.RATE || {vf: 30, qcm: 60};
+  S.ESSSET = S.ESS ? new Set(S.ESS.map(hkey)) : null; S.essOn = true;
+}
+// à l'ouverture d'une matière : le prochain contrôle (dans les 21 jours) est présélectionné, avec son format et ses thèmes
+function autoTarget(x){
+  if (x.autoDone) return; x.autoDone = true;
+  const up = x.TARGETS.filter(t => t.date && daysTo(t.date) >= 0 && daysTo(t.date) <= 21 && !(typeof tOff === "function" && tOff(x, t))).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  if (!up) return; x.target = up.id; if (up.fmt && x.F[up.fmt] && x.F[up.fmt].length) x.fmt = up.fmt;
+  const all = Object.keys(x.THEMES); x.sel = new Set(up.themes === "all" ? all : up.themes.filter(z => all.includes(z)));
 }
 // Question Kinésis+ pas encore chargée : [partie, thème, {lock: clé}] (voir tools/contenu.js)
 function qImg(q){ const v = fmt === "vf" ? q[5] : fmt === "qcm" ? q[6] : null; return typeof v === "string" && /^img\//.test(v) ? v : ""; }
@@ -311,6 +319,7 @@ function renderHome(){
 
 // ================= Matière =================
 function renderSubject(){
+  if (!S.autoDone) { autoTarget(S); fmt = S.fmt; }
   if (!fmtList(S).includes(fmt)) fmt = S.fmt = fmtList(S)[0]; // format disparu (ex. vrai/faux de physio devenus des QCM)
   $("s-title").textContent = S.name;
   $("s-lead").textContent = "";
@@ -326,7 +335,7 @@ function renderSubject(){
   // un contrôle choisi impose son format (CP = écrit, CT = QCM) : inutile de proposer le choix
   const tg = S.TARGETS.find(x => x.id === S.target); if (tg && tg.fmt) $("fmtCard").classList.add("hidden");
   const cfg = simConfig();
-  $("simCard").classList.toggle("hidden", !cfg);
+  $("simCard").classList.toggle("hidden", !cfg || fmt === "open");
   if (cfg) { $("simTitle").textContent = cfg.label; $("simTxt").textContent = cfg.txt; }
   renderSessCard();
   renderReports();
@@ -374,7 +383,8 @@ function renderCours(){
   if (card.dataset.s === S.id) return; card.dataset.s = S.id; card.open = false;
   $("coursTitle").textContent = C.titre; card.style.setProperty("--cc", `var(--${S.id})`);
   const train = (themes, f) => {
-    const t = S.TARGETS.find(x => x.themes && x.themes.join && [...x.themes].sort().join() === [...themes].sort().join() && (!f || x.fmt === f));
+    const t = S.TARGETS.find(x => x.themes && x.themes.join && [...x.themes].sort().join() === [...themes].sort().join() && (!f || x.fmt === f))
+      || (f && S.TARGETS.find(x => x.fmt === f && x.date && daysTo(x.date) >= 0 && x.themes.join && themes.every(z => x.themes.includes(z))));
     S.target = t ? t.id : null; S.sel = new Set(themes.filter(x => S.THEMES[x]));
     if (f && S.F[f] && S.F[f].length) fmt = S.fmt = f; else if (t && t.fmt) fmt = S.fmt = t.fmt; else if (C.type !== "fiches" && S.F.qcm.length) fmt = S.fmt = "qcm";
     card.open = false; renderSubject(); $("start").scrollIntoView({behavior: "smooth", block: "center"});
@@ -415,6 +425,13 @@ function renderTargets(){
   if (t.date) { const d = daysTo(t.date), j = (t.week ? "semaine du " : "") + new Date(t.date + "T08:00:00").toLocaleDateString("fr-FR", {weekday: t.week ? undefined : "long", day: "numeric", month: "long"});
     when = " · " + (d < 0 ? "passé" : j + (t.where ? ", " + t.where : "") + (d > 1 ? `, dans ${d} jours` : d === 1 ? ", demain" : ", aujourd'hui")); }
   $("targetInfo").textContent = `${t.desc}${when}`;
+  const eb = $("essSeg");
+  if (t.ess && S.ESSSET && fmt === "open") {
+    const nAll = S.F.open.filter(q => targetThemes(t).includes(q[1])).length, nE = S.F.open.filter(q => targetThemes(t).includes(q[1]) && S.ESSSET.has(hkey(q[2]))).length;
+    eb.classList.remove("hidden");
+    eb.innerHTML = `<div class="seg"><button data-e="1" class="${S.essOn ? "on" : ""}">L'essentiel (${nE})</button><button data-e="0" class="${S.essOn ? "" : "on"}">Tout le programme (${nAll})</button></div><p class="small muted" style="margin:8px 0 0">${S.essOn ? "Les questions les plus probables, sans doublons : à maîtriser en priorité." : "Toutes les questions ouvertes du CP, y compris celles qui se recoupent."}</p>`;
+    eb.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { S.essOn = b.dataset.e === "1"; renderSubject(); });
+  } else eb.classList.add("hidden");
 }
 // Examen blanc : toutes les questions des QCM d'entraînement (partie 1) que couvre le contrôle, dans le désordre,
 // maîtrisées ou pas. Rien si la matière n'a pas de partie « QCM d'entraînement » (on garde alors la simulation classique).
@@ -506,7 +523,8 @@ function renderSessCard(){
   const when = new Date(s.at).toLocaleString("fr-FR", {weekday:"long", hour:"2-digit", minute:"2-digit"});
   $("sessTxt").textContent = `${s.label || fmtName(s.fmt)} : ${done} réponse${done>1?"s":""} sur ${s.keys.length}${s.left != null ? `, ${Math.ceil(s.left/60)} min restantes` : ""} (mise en pause ${when}).`;
 }
-function selected(){ const Q = items(); return Q.map((q,i) => i).filter(i => S.sel.has(Q[i][1]) && !qLocked(Q[i])); }
+function essActive(){ const t = S.TARGETS.find(x => x.id === S.target); return !!(S.ESSSET && S.essOn && fmt === "open" && t && t.ess); }
+function selected(){ const Q = items(), ess = essActive(); return Q.map((q,i) => i).filter(i => S.sel.has(Q[i][1]) && !qLocked(Q[i]) && (!ess || S.ESSSET.has(hkey(Q[i][2])))); }
 function updCount(){
   const n = selected().length, lim = opts.count ? Math.min(n, opts.count) : n;
   $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""}${n > lim ? ` sur ${n}` : ""}`;

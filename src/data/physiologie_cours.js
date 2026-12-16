@@ -2,7 +2,7 @@
 // mise à niveau biologie (CM 1-3), fonction musculaire (CM 4-6), bioénergétique (CM 7-8), bioénergétique appliquée (CM 9-10).
 // **mot** = mis en gras à l'affichage.
 const PHYSIO_COURS = {
-  titre: "Fiches de cours",
+  titre: "Fiches de cours (dont la fiche CP et les schémas)",
   type: "fiches",
   chapitres: [
   {
@@ -20,7 +20,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C1", titre: "CM 1-3 · Généralités et homéostasie", themes: ["C1", "T1"],
+    id: "C1", titre: "CM 1-3 · Généralités et homéostasie", fmt: "open", themes: ["C1", "T1"],
     sections: [
       {h: "Définitions", pts: [
         "**Anatomie** : étude de la structure du corps. **Physiologie** : étude du rôle des fonctions de l'organisme dans le maintien de la vie.",
@@ -61,7 +61,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C2", titre: "CM 1-3 · Niveau chimique : les molécules de la vie", themes: ["C2", "T2"],
+    id: "C2", titre: "CM 1-3 · Niveau chimique : les molécules de la vie", fmt: "open", themes: ["C2", "T2"],
     sections: [
       {h: "Éléments et atomes", pts: [
         "Le corps contient 26 des 92 éléments naturels. **O, C, H, N = 96 %** de la masse ; Ca, P, K, S, Na, Cl, Mg = 3,9 % ; plus les oligo-éléments (Fe, I).",
@@ -106,7 +106,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C3", titre: "CM 1-3 · La cellule et la synthèse protéique", themes: ["C3", "T3"],
+    id: "C3", titre: "CM 1-3 · La cellule et la synthèse protéique", fmt: "open", themes: ["C3", "T3"],
     sections: [
       {h: "Les trois parties de la cellule", pts: [
         "**Noyau** : centre de contrôle. **Cytoplasme** : lieu de la plupart des activités. **Membrane plasmique** : contrôle les entrées et sorties.",
@@ -139,7 +139,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C4", titre: "CM 1-3 · Transport membranaire et système nerveux", themes: ["C4", "T1", "T3"],
+    id: "C4", titre: "CM 1-3 · Transport membranaire et système nerveux", fmt: "open", themes: ["C4", "T1", "T3"],
     sections: [
       {h: "Transports passifs (sans énergie)", pts: [
         "Les molécules suivent leur **gradient de concentration**, du plus concentré vers le moins concentré.",
@@ -180,7 +180,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C5", titre: "CM 4-6 · Fonction musculaire", themes: ["C5", "T4", "T5", "T6"],
+    id: "C5", titre: "CM 4-6 · Fonction musculaire", fmt: "open", themes: ["C5", "T4", "T5", "T6"],
     sections: [
       {h: "Trois tissus musculaires", pts: [
         "**Squelettique** : strié, **volontaire** ; contraction rapide et forte mais **très fatigable**.",

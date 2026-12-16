@@ -673,6 +673,7 @@ input,select,textarea{background:var(--surface2);color:var(--ink);border:1px sol
     <h2>Je révise pour</h2>
     <div class="seg wrap" id="segTarget"></div>
     <p class="small muted" id="targetInfo" style="margin:10px 0 0"></p>
+    <div class="hidden" id="essSeg" style="margin-top:12px"></div>
   </div>
   <div class="card" id="fmtCard">
     <h2>Format d'entraînement</h2>
@@ -2419,6 +2420,20 @@ const PHYSIO_SCHEMAS = [];
   PHYSIO_OPEN.push(...PHYSIO_SCHEMAS);
 }
 
+// L'essentiel du CP : une question par notion, sans doublons (les questions qui se recoupent sont dans « Tout le programme »)
+const PHYSIO_ESS = (() => {
+  const pre = ["Définissez l'homéostasie", "Décrivez une boucle de régulation", "Comparez les différents types de transports", "Expliquez le fonctionnement de la pompe Na+/K+",
+    "Décrivez le potentiel de repos et le potentiel d'action", "Quels facteurs influencent la vitesse", "Comparez la synapse chimique", "Comparez les effets des systèmes sympathique",
+    "Décrivez les étapes de la synthèse d'une protéine", "Présentez les grandes familles de molécules", "Citez les principaux organites", "Expliquez les différences entre structures primaire",
+    "Qu'est-ce qu'une hormone", "Décrivez l'organisation du muscle squelettique", "Décrivez les étapes du couplage excitation-contraction", "Définissez l'unité motrice",
+    "Comparez les fibres lentes", "Décrivez la secousse musculaire", "TD4 : comparez un sarcomère", "TD5 : expliquez la théorie des filaments glissants", "TD5 : définissez le site actif",
+    "TD5 : quelle est la source d'énergie", "Schéma TD1 : légendez la boucle", "Schéma TD3 : légendez le tracé du potentiel", "Schéma TD3 : légendez la synapse", "Schéma TD4 : légendez le sarcomère",
+    "Schéma TD5 : légendez le couplage", "Schéma TD5 : nommez les 4 étapes", "Schéma TD6 : décrivez la relation entre seuil"];
+  const out = PHYSIO_OPEN.filter(q => pre.some(p => q[2].startsWith(p))).map(q => q[2]);
+  if (out.length !== pre.length) console.warn("PHYSIO_ESS : " + out.length + " questions trouvées pour " + pre.length + " attendues");
+  return out;
+})();
+
 // Partie 1 : les QCM d'entraînement posés par le prof sur Slido, rangés par séance (comme en anatomie)
 Object.assign(PHYSIO_THEMES, {
   Q1: "QCM CM 4 - Muscle (partie A)",
@@ -2511,7 +2526,7 @@ PHYSIO_MCQ.push(
 // mise à niveau biologie (CM 1-3), fonction musculaire (CM 4-6), bioénergétique (CM 7-8), bioénergétique appliquée (CM 9-10).
 // **mot** = mis en gras à l'affichage.
 const PHYSIO_COURS = {
-  titre: "Fiches de cours",
+  titre: "Fiches de cours (dont la fiche CP et les schémas)",
   type: "fiches",
   chapitres: [
   {
@@ -2529,7 +2544,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C1", titre: "CM 1-3 · Généralités et homéostasie", themes: ["C1", "T1"],
+    id: "C1", titre: "CM 1-3 · Généralités et homéostasie", fmt: "open", themes: ["C1", "T1"],
     sections: [
       {h: "Définitions", pts: [
         "**Anatomie** : étude de la structure du corps. **Physiologie** : étude du rôle des fonctions de l'organisme dans le maintien de la vie.",
@@ -2570,7 +2585,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C2", titre: "CM 1-3 · Niveau chimique : les molécules de la vie", themes: ["C2", "T2"],
+    id: "C2", titre: "CM 1-3 · Niveau chimique : les molécules de la vie", fmt: "open", themes: ["C2", "T2"],
     sections: [
       {h: "Éléments et atomes", pts: [
         "Le corps contient 26 des 92 éléments naturels. **O, C, H, N = 96 %** de la masse ; Ca, P, K, S, Na, Cl, Mg = 3,9 % ; plus les oligo-éléments (Fe, I).",
@@ -2615,7 +2630,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C3", titre: "CM 1-3 · La cellule et la synthèse protéique", themes: ["C3", "T3"],
+    id: "C3", titre: "CM 1-3 · La cellule et la synthèse protéique", fmt: "open", themes: ["C3", "T3"],
     sections: [
       {h: "Les trois parties de la cellule", pts: [
         "**Noyau** : centre de contrôle. **Cytoplasme** : lieu de la plupart des activités. **Membrane plasmique** : contrôle les entrées et sorties.",
@@ -2648,7 +2663,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C4", titre: "CM 1-3 · Transport membranaire et système nerveux", themes: ["C4", "T1", "T3"],
+    id: "C4", titre: "CM 1-3 · Transport membranaire et système nerveux", fmt: "open", themes: ["C4", "T1", "T3"],
     sections: [
       {h: "Transports passifs (sans énergie)", pts: [
         "Les molécules suivent leur **gradient de concentration**, du plus concentré vers le moins concentré.",
@@ -2689,7 +2704,7 @@ const PHYSIO_COURS = {
     ]
   },
   {
-    id: "C5", titre: "CM 4-6 · Fonction musculaire", themes: ["C5", "T4", "T5", "T6"],
+    id: "C5", titre: "CM 4-6 · Fonction musculaire", fmt: "open", themes: ["C5", "T4", "T5", "T6"],
     sections: [
       {h: "Trois tissus musculaires", pts: [
         "**Squelettique** : strié, **volontaire** ; contraction rapide et forte mais **très fatigable**.",
@@ -3312,12 +3327,12 @@ const SUBJECTS = {
   },
   physio: {
     name: "Physiologie", desc: "Physiologie de l'exercice L1 : généralités, homéostasie, molécules, cellule, transport membranaire, système nerveux, fonction musculaire, bioénergétique",
-    F: {vf: PHYSIO_Q, qcm: PHYSIO_MCQ, open: PHYSIO_OPEN}, PLAN_FMT: "qcm", THEMES: PHYSIO_THEMES, PARTS: PHYSIO_PARTS, COURS: typeof PHYSIO_COURS !== "undefined" ? PHYSIO_COURS : null,
+    F: {vf: PHYSIO_Q, qcm: PHYSIO_MCQ, open: PHYSIO_OPEN}, PLAN_FMT: "qcm", THEMES: PHYSIO_THEMES, PARTS: PHYSIO_PARTS, COURS: typeof PHYSIO_COURS !== "undefined" ? PHYSIO_COURS : null, ESS: typeof PHYSIO_ESS !== "undefined" ? PHYSIO_ESS : null,
     FOCUS: [], doc: "qcm-physio-A", ls: "qcm-physio-A-progress-v1",
     RATE: {vf: 27, qcm: 60},
     TARGETS: [
       {id:"ct", label:"CT (QCM)", date:"2027-01-20", where:"17 h 30, amphi Gouy", desc:"QCM sur tous les CM et TD", fmt:"qcm", themes:"all", sim:{n:60, sec:3600}},
-      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes ; compte pour 40 % seulement s'il est meilleur que le CT", fmt:"open", themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
+      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes ; compte pour 40 % seulement s'il est meilleur que le CT", fmt:"open", ess:true, themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
     ],
     exam: "CP : vendredi 18 décembre à 9 h (amphi Thémis 10), questions ouvertes sur les CM et TD 1 à 6 (40 % de la note si elle est supérieure à celle du CT). CT : mercredi 20 janvier à 17 h 30 (amphi Gouy), QCM d'1 h sur tous les CM et TD."
   },
@@ -3357,6 +3372,14 @@ for (const id in SUBJECTS) {
   S.mem = {}; S.ref = null; S.saving = false; S.dirty = false; S.timer = null;
   S.sel = new Set(Object.keys(S.THEMES)); S.fmt = (S.FMT0 && S.F[S.FMT0] && S.F[S.FMT0].length) ? S.FMT0 : ["vf","qcm","open"].find(f => S.F[f] && S.F[f].length) || "vf"; S.target = null; S.sess = null;
   S.TARGETS = S.TARGETS || []; S.RATE = S.RATE || {vf: 30, qcm: 60};
+  S.ESSSET = S.ESS ? new Set(S.ESS.map(hkey)) : null; S.essOn = true;
+}
+// à l'ouverture d'une matière : le prochain contrôle (dans les 21 jours) est présélectionné, avec son format et ses thèmes
+function autoTarget(x){
+  if (x.autoDone) return; x.autoDone = true;
+  const up = x.TARGETS.filter(t => t.date && daysTo(t.date) >= 0 && daysTo(t.date) <= 21 && !(typeof tOff === "function" && tOff(x, t))).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  if (!up) return; x.target = up.id; if (up.fmt && x.F[up.fmt] && x.F[up.fmt].length) x.fmt = up.fmt;
+  const all = Object.keys(x.THEMES); x.sel = new Set(up.themes === "all" ? all : up.themes.filter(z => all.includes(z)));
 }
 // Question Kinésis+ pas encore chargée : [partie, thème, {lock: clé}] (voir tools/contenu.js)
 function qImg(q){ const v = fmt === "vf" ? q[5] : fmt === "qcm" ? q[6] : null; return typeof v === "string" && /^img\//.test(v) ? v : ""; }
@@ -3596,6 +3619,7 @@ function renderHome(){
 
 // ================= Matière =================
 function renderSubject(){
+  if (!S.autoDone) { autoTarget(S); fmt = S.fmt; }
   if (!fmtList(S).includes(fmt)) fmt = S.fmt = fmtList(S)[0]; // format disparu (ex. vrai/faux de physio devenus des QCM)
   $("s-title").textContent = S.name;
   $("s-lead").textContent = "";
@@ -3611,7 +3635,7 @@ function renderSubject(){
   // un contrôle choisi impose son format (CP = écrit, CT = QCM) : inutile de proposer le choix
   const tg = S.TARGETS.find(x => x.id === S.target); if (tg && tg.fmt) $("fmtCard").classList.add("hidden");
   const cfg = simConfig();
-  $("simCard").classList.toggle("hidden", !cfg);
+  $("simCard").classList.toggle("hidden", !cfg || fmt === "open");
   if (cfg) { $("simTitle").textContent = cfg.label; $("simTxt").textContent = cfg.txt; }
   renderSessCard();
   renderReports();
@@ -3659,7 +3683,8 @@ function renderCours(){
   if (card.dataset.s === S.id) return; card.dataset.s = S.id; card.open = false;
   $("coursTitle").textContent = C.titre; card.style.setProperty("--cc", `var(--${S.id})`);
   const train = (themes, f) => {
-    const t = S.TARGETS.find(x => x.themes && x.themes.join && [...x.themes].sort().join() === [...themes].sort().join() && (!f || x.fmt === f));
+    const t = S.TARGETS.find(x => x.themes && x.themes.join && [...x.themes].sort().join() === [...themes].sort().join() && (!f || x.fmt === f))
+      || (f && S.TARGETS.find(x => x.fmt === f && x.date && daysTo(x.date) >= 0 && x.themes.join && themes.every(z => x.themes.includes(z))));
     S.target = t ? t.id : null; S.sel = new Set(themes.filter(x => S.THEMES[x]));
     if (f && S.F[f] && S.F[f].length) fmt = S.fmt = f; else if (t && t.fmt) fmt = S.fmt = t.fmt; else if (C.type !== "fiches" && S.F.qcm.length) fmt = S.fmt = "qcm";
     card.open = false; renderSubject(); $("start").scrollIntoView({behavior: "smooth", block: "center"});
@@ -3700,6 +3725,13 @@ function renderTargets(){
   if (t.date) { const d = daysTo(t.date), j = (t.week ? "semaine du " : "") + new Date(t.date + "T08:00:00").toLocaleDateString("fr-FR", {weekday: t.week ? undefined : "long", day: "numeric", month: "long"});
     when = " · " + (d < 0 ? "passé" : j + (t.where ? ", " + t.where : "") + (d > 1 ? `, dans ${d} jours` : d === 1 ? ", demain" : ", aujourd'hui")); }
   $("targetInfo").textContent = `${t.desc}${when}`;
+  const eb = $("essSeg");
+  if (t.ess && S.ESSSET && fmt === "open") {
+    const nAll = S.F.open.filter(q => targetThemes(t).includes(q[1])).length, nE = S.F.open.filter(q => targetThemes(t).includes(q[1]) && S.ESSSET.has(hkey(q[2]))).length;
+    eb.classList.remove("hidden");
+    eb.innerHTML = `<div class="seg"><button data-e="1" class="${S.essOn ? "on" : ""}">L'essentiel (${nE})</button><button data-e="0" class="${S.essOn ? "" : "on"}">Tout le programme (${nAll})</button></div><p class="small muted" style="margin:8px 0 0">${S.essOn ? "Les questions les plus probables, sans doublons : à maîtriser en priorité." : "Toutes les questions ouvertes du CP, y compris celles qui se recoupent."}</p>`;
+    eb.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { S.essOn = b.dataset.e === "1"; renderSubject(); });
+  } else eb.classList.add("hidden");
 }
 // Examen blanc : toutes les questions des QCM d'entraînement (partie 1) que couvre le contrôle, dans le désordre,
 // maîtrisées ou pas. Rien si la matière n'a pas de partie « QCM d'entraînement » (on garde alors la simulation classique).
@@ -3791,7 +3823,8 @@ function renderSessCard(){
   const when = new Date(s.at).toLocaleString("fr-FR", {weekday:"long", hour:"2-digit", minute:"2-digit"});
   $("sessTxt").textContent = `${s.label || fmtName(s.fmt)} : ${done} réponse${done>1?"s":""} sur ${s.keys.length}${s.left != null ? `, ${Math.ceil(s.left/60)} min restantes` : ""} (mise en pause ${when}).`;
 }
-function selected(){ const Q = items(); return Q.map((q,i) => i).filter(i => S.sel.has(Q[i][1]) && !qLocked(Q[i])); }
+function essActive(){ const t = S.TARGETS.find(x => x.id === S.target); return !!(S.ESSSET && S.essOn && fmt === "open" && t && t.ess); }
+function selected(){ const Q = items(), ess = essActive(); return Q.map((q,i) => i).filter(i => S.sel.has(Q[i][1]) && !qLocked(Q[i]) && (!ess || S.ESSSET.has(hkey(Q[i][2])))); }
 function updCount(){
   const n = selected().length, lim = opts.count ? Math.min(n, opts.count) : n;
   $("selCount").textContent = !storeReady ? "Chargement de ta progression..." : `${lim} question${lim>1?"s":""}${n > lim ? ` sur ${n}` : ""}`;

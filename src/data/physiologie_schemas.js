@@ -263,3 +263,17 @@ const PHYSIO_SCHEMAS = [];
 
   PHYSIO_OPEN.push(...PHYSIO_SCHEMAS);
 }
+
+// L'essentiel du CP : une question par notion, sans doublons (les questions qui se recoupent sont dans « Tout le programme »)
+const PHYSIO_ESS = (() => {
+  const pre = ["Définissez l'homéostasie", "Décrivez une boucle de régulation", "Comparez les différents types de transports", "Expliquez le fonctionnement de la pompe Na+/K+",
+    "Décrivez le potentiel de repos et le potentiel d'action", "Quels facteurs influencent la vitesse", "Comparez la synapse chimique", "Comparez les effets des systèmes sympathique",
+    "Décrivez les étapes de la synthèse d'une protéine", "Présentez les grandes familles de molécules", "Citez les principaux organites", "Expliquez les différences entre structures primaire",
+    "Qu'est-ce qu'une hormone", "Décrivez l'organisation du muscle squelettique", "Décrivez les étapes du couplage excitation-contraction", "Définissez l'unité motrice",
+    "Comparez les fibres lentes", "Décrivez la secousse musculaire", "TD4 : comparez un sarcomère", "TD5 : expliquez la théorie des filaments glissants", "TD5 : définissez le site actif",
+    "TD5 : quelle est la source d'énergie", "Schéma TD1 : légendez la boucle", "Schéma TD3 : légendez le tracé du potentiel", "Schéma TD3 : légendez la synapse", "Schéma TD4 : légendez le sarcomère",
+    "Schéma TD5 : légendez le couplage", "Schéma TD5 : nommez les 4 étapes", "Schéma TD6 : décrivez la relation entre seuil"];
+  const out = PHYSIO_OPEN.filter(q => pre.some(p => q[2].startsWith(p))).map(q => q[2]);
+  if (out.length !== pre.length) console.warn("PHYSIO_ESS : " + out.length + " questions trouvées pour " + pre.length + " attendues");
+  return out;
+})();
