@@ -170,6 +170,7 @@ function summary(Sx, f){
 // une matière peut avoir le sien (S.QCM = {ok, ko} : points par proposition juste / fausse cochée)
 // Barème propre à un examen (ex. 2e chance natation : 0,6 point par question entièrement juste, rien sinon)
 function qcmPerQ(){ const t = S && S.TARGETS && S.TARGETS.find(x => x.id === S.target); return t && t.perQ ? t.perQ : 0; }
+function schemaHtml(q){ const c = q[4]; return c && c.schema ? `<div class="schema">${c.schema}</div>` : ""; }
 function copieHtml(q){ const c = q[4]; if (!c || !c.ecrit) return "";
   return `<div class="copie"><div><b>Sur ta copie</b>${c.note ? ` <span class="copie-n">${esc(c.note)}</span>` : ""}</div><div class="copie-e">« ${esc(c.ecrit)} »</div><div class="copie-f">${esc(c.faux)}</div></div>`; }
 function mcqExact(q, sel){ return sel.length === q[4].length && sel.every(j => q[4].includes(j)); }
@@ -381,7 +382,7 @@ function renderCours(){
   if (C.type === "fiches") {
     const sujets = ch => !ch.sujets ? "" : ch.themes.filter(t => S.THEMES[t]).map(t => {
       const qs = (S.F.open || []).filter(q => q[1] === t); if (!qs.length) return "";
-      return `<h3>${esc(S.THEMES[t])}</h3>` + qs.map(q => `<p class="fiche-q">${esc(q[2])}</p>${copieHtml(q)}<p class="small muted fiche-att">Ce qu'il fallait écrire :</p><ul class="fiche-l">${q[3].map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("");
+      return `<h3>${esc(S.THEMES[t])}</h3>` + qs.map(q => `<p class="fiche-q">${esc(q[2])}</p>${schemaHtml(q)}${copieHtml(q)}<p class="small muted fiche-att">Ce qu'il fallait écrire :</p><ul class="fiche-l">${q[3].map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("");
     }).join("");
     $("coursBody").innerHTML = C.chapitres.map((ch, n) => `<details class="fiche${ch.sujets ? " fiche-cp" : ""}"><summary>${esc(ch.titre)}</summary>
       ${ch.sections.map(sec => `<h3>${esc(sec.h)}</h3><ul class="fiche-l">${sec.pts.map(p => `<li>${coursMd(p)}</li>`).join("")}</ul>`).join("")}${sujets(ch)}
@@ -765,9 +766,9 @@ function renderMCQ(q){
 // ---- Questions ouvertes
 function renderOpen(q){
   const a = answers[cur] || (answers[cur] = {text:"", shown:false, self:null, ai:null});
-  const box = $("answers"); box.className = "openq"; box.innerHTML = "";
+  const box = $("answers"); box.className = "openq"; box.innerHTML = schemaHtml(q);
   const ta = document.createElement("textarea"); ta.className = "answer"; ta.rows = 7;
-  ta.placeholder = "Rédige ta réponse comme à l'écrit : phrases courtes, mots clés, valeurs chiffrées, exemples.";
+  ta.placeholder = schemaHtml(q) ? "Écris une légende par numéro : 1. ... 2. ... 3. ..." : "Rédige ta réponse comme à l'écrit : phrases courtes, mots clés, valeurs chiffrées, exemples.";
   ta.value = a.text; ta.oninput = () => { a.text = ta.value; };
   ta.addEventListener("keydown", e => e.stopPropagation());
   box.appendChild(ta);
