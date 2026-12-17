@@ -7,7 +7,7 @@ const PHYSIO_COURS = {
   chapitres: [
   {
     id: "CP", titre: "Fiche CP · tout ce qu'il faut savoir écrire (CM 1-6, TD 1-6)", fmt: "open", sujets: true,
-    themes: ["C1", "T1", "C2", "T2", "C3", "T3", "C4", "C5", "T4", "T5", "T6"],
+    themes: ["AN", "C1", "T1", "C2", "T2", "C3", "T3", "C4", "C5", "T4", "T5", "T6"],
     sections: [
       {h: "Méthode pour l'écrit", pts: [
         "Commence toujours par une **définition** précise du mot clé de la question (homéostasie, unité motrice, potentiel d'action...).",

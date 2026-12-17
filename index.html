@@ -2449,6 +2449,81 @@ const PHYSIO_ESS = (() => {
     if (TD[n]) q[4].src = {url: "https://moodle.univ-lyon1.fr/pluginfile.php/" + TD[n] + "#page=" + PAGE[i], td: n, page: PAGE[i], fig: !/synapse/.test(q[2])}; });
 }
 
+// Sujets d'annales du CP et des contrôles continus de physiologie (L1 STAPS Lyon 1), reformulés pour l'entraînement.
+// Presque tous suivent le même modèle : un cas (maladie génétique, poison, situation d'effort) puis
+// 1) le couplage excitation-contraction (8 pts), 2) la synthèse protéique et l'effet de la mutation (6 pts), 3) le lien avec les symptômes (6 pts).
+// thème placé en tête de la liste
+{ const old = {...PHYSIO_THEMES}; for (const k of Object.keys(PHYSIO_THEMES)) delete PHYSIO_THEMES[k]; PHYSIO_THEMES.AN = "Sujets d'annales du CP (cas cliniques)"; Object.assign(PHYSIO_THEMES, old); }
+const PHYSIO_ANNALES = [
+["P2","AN","Annales : rappelez toutes les étapes du couplage excitation-contraction, de l'arrivée du potentiel d'action sur la terminaison axonale du motoneurone alpha jusqu'au raccourcissement des sarcomères (la question à 8 points qui revient dans presque tous les sujets).",
+ ["1. Le potentiel d'action arrive sur la terminaison axonale (bouton synaptique) du motoneurone alpha",
+  "2. Ouverture des canaux Ca2+ voltage-dépendants de la terminaison : entrée de Ca2+",
+  "3. Le Ca2+ déclenche l'exocytose des vésicules d'acétylcholine dans la fente synaptique",
+  "4. L'acétylcholine se fixe sur ses récepteurs (nicotiniques) de la plaque motrice : ouverture de canaux, entrée de Na+, dépolarisation (potentiel de plaque motrice)",
+  "5. Le seuil est atteint : potentiel d'action musculaire, qui se propage le long du sarcolemme (canaux Na+ puis K+ voltage-dépendants)",
+  "6. Le potentiel d'action pénètre dans la fibre par les tubules transverses (tubules T)",
+  "7. Dans la triade, le DHPR (récepteur sensible au voltage du tubule T) change de forme et ouvre mécaniquement les canaux calciques du réticulum sarcoplasmique (récepteurs à la ryanodine)",
+  "8. Le Ca2+ du réticulum (citernes terminales) est libéré dans le sarcoplasme",
+  "9. Le Ca2+ se fixe sur la troponine (troponine C) : changement de forme du complexe, la tropomyosine se déplace et libère les sites actifs de l'actine",
+  "10. Les têtes de myosine (chargées d'ADP + Pi) se fixent sur l'actine : formation des ponts",
+  "11. Coup de rame : libération de Pi et d'ADP, la tête pivote et tire l'actine vers la ligne M",
+  "12. Un nouvel ATP détache la tête, son hydrolyse la réarme : le cycle recommence tant qu'il y a Ca2+ et ATP",
+  "13. Les filaments glissent sans raccourcir : les stries Z se rapprochent, le sarcomère raccourcit (bandes I et zone H diminuent, bande A constante)",
+  "Bonus apprécié : un schéma légendé (jonction neuromusculaire, tubule T, réticulum, actine-troponine-tropomyosine, myosine) et le relâchement (acétylcholinestérase, Ca2+ repompé par SERCA avec de l'ATP)"]],
+["P2","AN","Annales (myotonie congénitale de Thomsen et Becker) : la maladie est due à une mutation du gène CLCN1 qui code un canal chlorure du sarcolemme, dont le rôle est de faciliter la repolarisation de la cellule musculaire. Elle se traduit par un retard du relâchement après une contraction (myotonie). Après avoir rappelé le couplage excitation-contraction, expliquez pourquoi la décontraction est difficile.",
+ ["Couplage excitation-contraction : voir la question à 8 points (de la terminaison axonale au raccourcissement des sarcomères)",
+  "Normalement, au repos et après un potentiel d'action, les canaux Cl- (entrée de Cl-, charges négatives) aident à repolariser et stabilisent la membrane au potentiel de repos",
+  "Avec la mutation, les canaux Cl- sont non fonctionnels : la repolarisation est plus lente et la membrane reste proche du seuil (hyperexcitabilité)",
+  "Le K+ qui s'accumule dans les tubules T pendant l'effort suffit alors à redéclencher des potentiels d'action, même après l'arrêt de la commande nerveuse",
+  "Ces potentiels d'action entretiennent la libération de Ca2+ par le réticulum sarcoplasmique",
+  "Le Ca2+ reste fixé sur la troponine, les sites actifs restent libres, les ponts actine-myosine continuent de se former : le muscle ne se relâche pas",
+  "Le relâchement ne vient que quand les potentiels d'action cessent et que le Ca2+ est repompé dans le réticulum (pompes SERCA, ATP)"]],
+["P2","AN","Annales (troponine anormale, gène TNNT1) : un nageur de 19 ans présente une faiblesse musculaire et une fatigabilité accrue lors des efforts prolongés ; une mutation du gène TNNT1, qui code la troponine, est découverte. 1) Couplage excitation-contraction. 2) Rappelez les étapes de la synthèse protéique et expliquez comment la mutation donne une troponine anormale. 3) Expliquez les symptômes à partir du rôle du complexe troponine-tropomyosine.",
+ ["1) Couplage excitation-contraction : voir la question à 8 points",
+  "2) Transcription dans le noyau : l'ARN polymérase copie le gène (ADN) en ARN messager, qui sort par les pores nucléaires",
+  "2) Traduction dans le cytoplasme (ribosomes, réticulum rugueux) : lecture de l'ARNm codon par codon, les ARNt apportent les acides aminés, liaisons peptidiques",
+  "2) Repliement : structure primaire (séquence d'acides aminés), secondaire (hélices, feuillets), tertiaire (forme 3D) qui donne la fonction",
+  "2) Mutation = modification de la séquence de l'ADN, donc de l'ARNm, donc d'un codon : un acide aminé change (ou un codon stop apparaît), la structure primaire change, le repliement 3D est modifié : troponine anormale ou non fonctionnelle",
+  "3) Rôle normal : au repos la tropomyosine masque les sites actifs de l'actine ; le Ca2+ se fixe sur la troponine, qui déplace la tropomyosine et libère les sites actifs",
+  "3) Troponine anormale : fixation du Ca2+ moins efficace ou déplacement incomplet de la tropomyosine, moins de sites actifs libérés",
+  "3) Moins de ponts actine-myosine formés en même temps : force plus faible (faiblesse musculaire)",
+  "3) Pour produire la même force, il faut recruter plus d'unités motrices et décharger plus vite : fatigue plus rapide lors des efforts prolongés"]],
+["P2","AN","Annales (maladie de Brody, pompe SERCA1, gène ATP2A1) : la mutation touche la pompe SERCA1 et empêche les muscles de se relâcher normalement après une contraction. 1) Couplage excitation-contraction. 2) Comment la mutation conduit-elle à une protéine SERCA1 anormale ? 3) Pourquoi les muscles ne se relâchent-ils pas, et quel type de transport la pompe SERCA1 réalise-t-elle ?",
+ ["1) Couplage excitation-contraction : voir la question à 8 points",
+  "2) Même raisonnement que pour toute protéine : mutation de l'ADN, ARNm modifié à la transcription, codon et acide aminé modifiés à la traduction, structure primaire puis forme 3D modifiées, pompe SERCA1 peu ou pas fonctionnelle",
+  "3) Rôle normal : la pompe SERCA1, dans la membrane du réticulum sarcoplasmique, repompe le Ca2+ du sarcoplasme vers le réticulum à la fin de la contraction",
+  "3) Avec la mutation, le Ca2+ reste dans le sarcoplasme, fixé sur la troponine : la tropomyosine ne recouvre pas les sites actifs, les ponts actine-myosine continuent de se former, le muscle reste contracté (crampes, raideur à l'effort)",
+  "3) Type de transport : transport actif primaire, contre le gradient de concentration du Ca2+, qui consomme directement de l'ATP (ATPase), environ 2 Ca2+ par ATP"]],
+["P2","AN","Annales (curare) : le curare, poison des flèches d'Amérique du Sud, se fixe sur les récepteurs à l'acétylcholine et empêche l'acétylcholine de s'y lier. Quelle est la conséquence ? Pourquoi ?",
+ ["Le curare se fixe sur les récepteurs nicotiniques de la plaque motrice à la place de l'acétylcholine, sans les ouvrir (antagoniste)",
+  "Le potentiel d'action arrive bien au bouton synaptique et l'acétylcholine est bien libérée, mais elle ne peut plus se fixer",
+  "Pas d'ouverture des canaux, pas d'entrée de Na+ : pas de dépolarisation de la plaque motrice, donc pas de potentiel d'action musculaire",
+  "Pas de potentiel d'action dans les tubules T : pas de libération de Ca2+ par le réticulum sarcoplasmique",
+  "Les sites actifs de l'actine restent masqués par la tropomyosine : pas de ponts actine-myosine, pas de contraction",
+  "Conséquence : paralysie flasque des muscles squelettiques ; la mort vient de la paralysie des muscles respiratoires (diaphragme), par asphyxie"]],
+["P2","AN","Annales (hyponatrémie d'effort) : un marathonien boit beaucoup d'eau sans sels minéraux par temps chaud ; il présente une fatigue musculaire extrême, des crampes et une confusion, et une baisse du sodium dans le plasma. À partir du potentiel de membrane de repos, du potentiel d'action, de la synapse neuromusculaire et du couplage excitation-contraction, expliquez comment l'hyponatrémie perturbe la contraction.",
+ ["Rappel : le Na+ est très concentré à l'extérieur (environ 140 à 150 mM) et peu à l'intérieur ; ce gradient, maintenu par la pompe Na+/K+, est la force qui fait entrer le Na+ lors de la dépolarisation",
+  "Potentiel de repos : il dépend surtout du K+ (fuite de K+), il est peu modifié, mais l'excitabilité devient instable",
+  "Potentiel d'action : avec moins de Na+ dehors, le gradient est plus faible, l'entrée de Na+ est réduite : dépolarisation plus lente, potentiel d'action de plus faible amplitude, seuil plus difficile à atteindre",
+  "Synapse neuromusculaire : la dépolarisation de la plaque motrice (entrée de Na+ après fixation de l'acétylcholine) est plus faible : transmission moins fiable",
+  "Couplage : moins de potentiels d'action musculaires efficaces, moins de Ca2+ libéré par le réticulum, moins de ponts actine-myosine : force réduite, fatigue musculaire",
+  "Les déséquilibres d'excitabilité de la membrane favorisent les décharges anarchiques : crampes",
+  "Confusion : le plasma devient moins concentré que les cellules, l'eau entre dans les cellules par osmose ; les neurones gonflent (œdème cérébral) et fonctionnent mal",
+  "Un schéma légendé (membrane, Na+ dehors, K+ dedans, pompe, plaque motrice) est attendu"]],
+["P2","AN","Annales (CP 2025) : un étudiant pense avoir noté « L'unité fonctionnelle fondamentale du muscle cardiaque est le sarcomère, c'est ce qui explique sa contraction automatique ». 1) Définissez chaque terme et les niveaux d'organisation. 2) Décrivez l'organisation et le fonctionnement du sarcomère avec des schémas. 3) Discutez la validité de la phrase en précisant l'enchaînement des mécanismes électriques qui déclenchent la contraction.",
+ ["1) Niveaux : chimique (myofilaments d'actine et de myosine), cellulaire (cellule musculaire, avec ses myofibrilles), tissulaire (tissu musculaire), organique (le cœur, un organe)",
+  "1) Le cœur est un muscle strié mais pas squelettique : c'est un muscle cardiaque (myocarde), involontaire ; ses cellules (cardiomyocytes) sont reliées entre elles",
+  "1) Le sarcomère est l'unité contractile de la myofibrille, d'une strie Z à l'autre",
+  "2) Schéma relâché puis contracté : stries Z, ligne M, actine (fin, ancrée en Z), myosine (épais, au centre), bande A, bande I, zone H",
+  "2) À la contraction, l'actine glisse le long de la myosine grâce aux têtes de myosine (ponts, ATP) : stries Z rapprochées, bandes I et zone H raccourcies, bande A constante, filaments de même longueur",
+  "3) La phrase est en partie fausse : le sarcomère explique comment la cellule se raccourcit, pas pourquoi elle se contracte seule ; le muscle squelettique a lui aussi des sarcomères et ne se contracte pas automatiquement",
+  "3) Muscle squelettique : il faut une commande nerveuse : potentiel d'action du motoneurone, libération d'acétylcholine, plaque motrice, potentiel d'action musculaire, tubules T, libération de Ca2+, ponts actine-myosine",
+  "3) Cœur : l'automatisme vient de cellules spécialisées (cellules du nœud sinusal, pacemaker) qui se dépolarisent spontanément et déclenchent des potentiels d'action propagés à tout le myocarde ; le système nerveux ne fait que moduler la fréquence (sympathique accélère, parasympathique ralentit)",
+  "3) Conclusion : unité contractile = sarcomère ; origine de l'automatisme = activité électrique spontanée des cellules pacemaker"]]
+];
+PHYSIO_OPEN.push(...PHYSIO_ANNALES);
+PHYSIO_ESS.unshift(...PHYSIO_ANNALES.map(q => q[2]));
+
 // Partie 1 : les QCM d'entraînement posés par le prof sur Slido, rangés par séance (comme en anatomie)
 Object.assign(PHYSIO_THEMES, {
   Q1: "QCM CM 4 - Muscle (partie A)",
@@ -2546,7 +2621,7 @@ const PHYSIO_COURS = {
   chapitres: [
   {
     id: "CP", titre: "Fiche CP · tout ce qu'il faut savoir écrire (CM 1-6, TD 1-6)", fmt: "open", sujets: true,
-    themes: ["C1", "T1", "C2", "T2", "C3", "T3", "C4", "C5", "T4", "T5", "T6"],
+    themes: ["AN", "C1", "T1", "C2", "T2", "C3", "T3", "C4", "C5", "T4", "T5", "T6"],
     sections: [
       {h: "Méthode pour l'écrit", pts: [
         "Commence toujours par une **définition** précise du mot clé de la question (homéostasie, unité motrice, potentiel d'action...).",
@@ -3347,7 +3422,7 @@ const SUBJECTS = {
     RATE: {vf: 27, qcm: 60},
     TARGETS: [
       {id:"ct", label:"CT (QCM)", date:"2027-01-20", where:"17 h 30, amphi Gouy", desc:"QCM sur tous les CM et TD", fmt:"qcm", themes:"all", sim:{n:60, sec:3600}},
-      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes ; compte pour 40 % seulement s'il est meilleur que le CT", fmt:"open", ess:true, themes:["Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
+      {id:"cp", label:"CP (écrit)", date:"2026-12-18", where:"9 h, amphi Thémis 10", desc:"CM 1 à 6 et TD 1 à 6, questions ouvertes ; compte pour 40 % seulement s'il est meilleur que le CT", fmt:"open", ess:true, themes:["AN","Q1","T1","T2","T3","T4","T5","T6","C1","C2","C3","C4","C5"]}
     ],
     exam: "CP : vendredi 18 décembre à 9 h (amphi Thémis 10), questions ouvertes sur les CM et TD 1 à 6 (40 % de la note si elle est supérieure à celle du CT). CT : mercredi 20 janvier à 17 h 30 (amphi Gouy), QCM d'1 h sur tous les CM et TD."
   },
