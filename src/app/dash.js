@@ -330,8 +330,11 @@ function planData(){
       const d = daysTo(t.date); if (d < 0) continue;
       const all = Object.keys(x.THEMES), th = new Set(t.themes === "all" ? all : t.themes.filter(z => all.includes(z)));
       let total = 0, m = 0, unseen = 0; const R = planRate(x), costs = [], perF = {};
-      for (const f of (x.PLAN_FMT && !t.note ? [x.PLAN_FMT] : fmtList(x))) x.F[f].forEach((q, i) => { // tous les formats : vrai/faux, QCM et questions ouvertes préparent tous à l'examen
-        if (!th.has(q[1]) || qLocked(q)) return;
+      // tous les formats préparent à l'examen (vrai/faux, QCM, questions ouvertes), sauf pour un écrit (CP) : seulement ses questions ouvertes,
+      // et seulement « L'essentiel » si la sélection est active (comme dans la page de la matière)
+      const openOnly = t.fmt === "open" && !t.note && x.F.open && x.F.open.length, essOnly = openOnly && t.ess && x.ESSSET && x.essOn !== false;
+      for (const f of (openOnly ? ["open"] : x.PLAN_FMT && !t.note ? [x.PLAN_FMT] : fmtList(x))) x.F[f].forEach((q, i) => {
+        if (!th.has(q[1]) || qLocked(q) || (essOnly && !x.ESSSET.has(hkey(q[2])))) return;
         total++; const l = levelK(x, x.K[f][i]); if (l === null) unseen++;
         if (SEEN ? l === null : !(l !== null && l >= 4)) perF[f] = (perF[f] || 0) + 1;
         if (l !== null && l >= 4) m++; else costs.push(planCost(4 - (l === null ? 1 : l), R.p)); // jamais vue : la 1re bonne réponse la met déjà au niveau 2
@@ -352,10 +355,10 @@ function planData(){
         out.push({x, t, d, Sc, total, m, left: Sc.need, goal, next, skip, doneToday: dn, themes: [...th], R, sig: x.id + ":" + [...th].sort().join(), bestFmt: Sc.fmt});
         continue;
       }
-      const sig = x.id + ":" + [...th].sort().join();
+      const sig = x.id + ":" + [...th].sort().join() + (essOnly ? ":ess" : openOnly ? ":open" : "");
       // on vise les questions les plus proches de la maîtrise en premier : c'est le chemin le plus court vers l'objectif
       const aim = Math.ceil(total * G), toDo = SEEN ? unseen : Math.max(0, aim - m);
-      const need = SEEN ? unseen : costs.sort((a, b) => a - b).slice(0, toDo).reduce((a, b) => a + b, 0);
+      const need = SEEN ? unseen : openOnly ? toDo : costs.sort((a, b) => a - b).slice(0, toDo).reduce((a, b) => a + b, 0); // écrit : une rédaction par question à revoir
       const h = (x.mem._h || {})[today] || {}, doneToday = h.a || 0;
       const days = Math.max(1, d - 1); // la veille : simulation
       const n0 = planNeed0(sig + ":" + goalSet, need + doneToday);
@@ -531,14 +534,15 @@ function planLaunch(p, mins){ {
     S = p.x; S.target = p.t.id; S.sel = new Set(p.themes);
     fmt = S.fmt = p.bestFmt;
     const rest = p.N ? (p.N.seen ? Math.max(p.N.left, 5) : p.x.F.open.filter(q => p.themes.includes(q[1])).length) : p.goal - p.doneToday;
-    Object.assign(opts, {mode: "train", count: rest > 0 ? rest : 20, weighted: true, shuffle: true, voice: true});
+    const open = fmt === "open"; // questions ouvertes : séries de 10 au plus, pas d'oral
+    Object.assign(opts, {mode: "train", count: open ? Math.min(10, rest > 0 ? rest : 10) : rest > 0 ? rest : 20, weighted: true, shuffle: true, voice: !open});
     go("subject");
     $("segMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "train"));
     $("segCount").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === opts.count));
-    $("swWeighted").classList.toggle("on", opts.weighted); $("swShuffle").classList.add("on"); $("swVoice").classList.add("on");
+    $("swWeighted").classList.toggle("on", opts.weighted); $("swShuffle").classList.add("on"); $("swVoice").classList.toggle("on", opts.voice);
     if (typeof updCount === "function") updCount();
     if (!S.sess && !$("start").disabled) $("start").click(); // une série en pause : on ne l'écrase pas, la page propose de la reprendre
-    blocStart(p, mins);
+    if (!open) blocStart(p, mins); else { BLOC = null; blocRender(); } // pas de compte à rebours sur des questions ouvertes : on prend le temps de rédiger
   }
 }
 // ===== Bloc de révision lancé depuis le programme ou l'objectif du jour =====
