@@ -277,3 +277,12 @@ const PHYSIO_ESS = (() => {
   if (out.length !== pre.length) console.warn("PHYSIO_ESS : " + out.length + " questions trouvées pour " + pre.length + " attendues");
   return out;
 })();
+
+// Où trouver la figure d'origine : le sujet du TD sur Moodle (connexion Lyon 1 nécessaire), à la bonne page
+{
+  const TD = {1: "142817/mod_resource/content/1/TD1%20L1%202022.pdf", 2: "142869/mod_resource/content/1/TD2%20L1.pdf", 3: "142882/mod_resource/content/1/TD3%20L1.pdf",
+    4: "215301/mod_resource/content/1/TD4%20L1.pdf", 5: "215316/mod_resource/content/1/TD5%20L1.pdf", 6: "215318/mod_resource/content/1/TD6%20L1.pdf"};
+  const PAGE = [1, 2, 3, 3, 1, 2, 3, 1, 3, 2, 2, 1, 2, 2]; // dans l'ordre de PHYSIO_SCHEMAS
+  PHYSIO_SCHEMAS.forEach((q, i) => { const n = +(q[2].match(/^Schéma TD(\d)/) || [])[1];
+    if (TD[n]) q[4].src = {url: "https://moodle.univ-lyon1.fr/pluginfile.php/" + TD[n] + "#page=" + PAGE[i], td: n, page: PAGE[i], fig: !/synapse/.test(q[2])}; });
+}

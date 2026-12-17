@@ -178,7 +178,9 @@ function summary(Sx, f){
 // une matière peut avoir le sien (S.QCM = {ok, ko} : points par proposition juste / fausse cochée)
 // Barème propre à un examen (ex. 2e chance natation : 0,6 point par question entièrement juste, rien sinon)
 function qcmPerQ(){ const t = S && S.TARGETS && S.TARGETS.find(x => x.id === S.target); return t && t.perQ ? t.perQ : 0; }
-function schemaHtml(q){ const c = q[4]; return c && c.schema ? `<div class="schema" data-fk="${hkey(q[2])}">${c.schema}</div>` : ""; }
+function schemaHtml(q){ const c = q[4]; if (!c || !c.schema) return "";
+  const src = c.src ? ` data-src="${esc(c.src.url)}" data-srcl="${esc(c.src.fig ? `Voir la figure du cours (TD${c.src.td}, page ${c.src.page})` : `Voir l'exercice dans le TD${c.src.td} (page ${c.src.page}, schéma à faire soi-même)`)}"` : "";
+  return `<div class="schema" data-fk="${hkey(q[2])}"${src}>${c.schema}</div>`; }
 // Figure du cours ajoutée par l'étudiant à la place du schéma redessiné : gardée seulement sur cet appareil (IndexedDB),
 // jamais envoyée en ligne ni publiée (droits d'auteur des figures du cours)
 const FIG = {
@@ -199,9 +201,10 @@ function figHydrate(root){
       const showOwn = blob && el.dataset.own !== "0";
       if (showOwn) { const url = URL.createObjectURL(blob); el.innerHTML = `<img src="${url}" alt="Figure du cours">`; el.classList.add("own"); }
       else { el.innerHTML = svg; el.classList.remove("own"); }
-      bar.innerHTML = blob
-        ? `<button class="figbtn" data-fa="sw">${showOwn ? "Voir le schéma Kinésis" : "Voir ma figure du cours"}</button><label class="figbtn">Changer<input type="file" accept="image/*" hidden></label><button class="figbtn" data-fa="rm">Retirer ma figure</button>`
-        : `<label class="figbtn">Mettre la figure de mon cours à la place<input type="file" accept="image/*" hidden></label><span class="small muted"> (capture du TD, gardée sur cet appareil seulement)</span>`;
+      const moodle = el.dataset.src ? `<a class="figbtn" href="${el.dataset.src}" target="_blank" rel="noopener">${el.dataset.srcl}</a>` : "";
+      bar.innerHTML = moodle + (blob
+        ? `<button class="figbtn" data-fa="sw">${showOwn ? "Voir le schéma Kinésis" : "Voir ma capture"}</button><label class="figbtn">Changer ma capture<input type="file" accept="image/*" hidden></label><button class="figbtn" data-fa="rm">Retirer ma capture</button>`
+        : `<label class="figbtn">Remplacer par ma capture<input type="file" accept="image/*" hidden></label>`);
       const inp = bar.querySelector("input"); inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; try { await FIG.set(k, f); el.dataset.own = "1"; } catch(e) {} draw(); };
       const sw = bar.querySelector('[data-fa="sw"]'); if (sw) sw.onclick = () => { el.dataset.own = showOwn ? "0" : "1"; draw(); };
       const rm = bar.querySelector('[data-fa="rm"]'); if (rm) rm.onclick = async () => { try { await FIG.del(k); } catch(e) {} draw(); };
