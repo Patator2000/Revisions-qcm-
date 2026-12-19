@@ -5402,7 +5402,7 @@ function notesVal(v){ const s = String(v).trim(), m = s.match(/^(\d+(?:[.,]\d+)?
   const n = s.match(/^\d+(?:[.,]\d+)?$/) ? +s.replace(",", ".") : NaN; return n >= 0 && n <= 20 ? {a: n, b: 20} : null; }
 // Seconde chance (« 2e chance », « seconde chance », « rattrapage ») : elle remplace la pire note de l'UE si elle est meilleure ;
 // moins bonne, elle ne compte pas (elle ne peut qu'aider)
-const NOTES_2C = /(2[\s_]*e|2[\s_]*nde|seconde|deuxi[eè]me)[\s_-]*chance|rattrap/i;
+const NOTES_2C = /(2[\s_]*(?:[eè]me|e|è|nde?|nd)|seconde?|deuxi[eè]me)[\s_-]*chance|rattrap/i; // 2e, 2ème, 2EME, 2nde, 2nd, seconde, deuxième chance, rattrapage
 function notesReplaced(list){
   const isN = n => { const v = notesVal(n.val); return v && (v.b === 20 || !list.some(m => (notesVal(m.val) || {}).b === 20)); };
   const out = new Set(), pool = list.filter(n => isN(n) && !NOTES_2C.test(n.col)), r = n => { const v = notesVal(n.val); return v.a / v.b; };
