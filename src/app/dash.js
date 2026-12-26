@@ -384,7 +384,7 @@ const RENDUS = [
       "Barème : au-dessus de 14, les évolutions, continuités et ruptures structurent le plan, le contexte des CM explique, les faits sont précis. Consignes non respectées : directement entre 0 et 5.",
       "Dépôt : un seul PDF dans la zone « Groupe TD B03 » du cours d'histoire. Hors délai, pas évalué. Pour un DA : même épreuve."
     ]},
-  {id: "c3p", label: "Dossier CT1 C3P", date: "2026-12-25", h: "20 h", effort: 18, pct: 15, pctWhy: "mise en page prête, questionnaire des valeurs fait, BFI en cours, tableau commencé ; restent 5 questionnaires, les 2 entretiens, leur retranscription et les attestations, les 2 synthèses, le CV et la lettre", sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
+  {id: "c3p", label: "Dossier CT1 C3P", date: "2026-12-25", h: "20 h", rendu: "2026-12-25", effort: 18, pct: 15, pctWhy: "mise en page prête, questionnaire des valeurs fait, BFI en cours, tableau commencé ; restent 5 questionnaires, les 2 entretiens, leur retranscription et les attestations, les 2 synthèses, le CV et la lettre", sub: "c3p", from: "2026-12-14", note: "un seul PDF, dépôt possible dès le lun. 14 déc.",
     consignes: [
       "Dépôt jusqu'au ven. 25 déc. 20 h (date repoussée sur Moodle, initialement le 18), en un seul PDF nommé nom_prénom_ct1. Word, plusieurs dépôts ou mauvais nom : 1 à 4 points de pénalité. Rien déposé : défaillant, l'année est invalidée.",
       "Partie 1 (note de CMP) : pourquoi ces deux professionnels, retranscription verbatim des deux entretiens, synthèse de 1 à 2 pages sur « En quoi les entretiens ont-ils fait évoluer mon projet ? », attestations tamponnées et signées, tableau « Mon parcours de formation ».",
